@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
-import { ENABLED_LOCALES } from '@pos/shared/i18n';
+import { enabledLocales } from '@pos/shared/config';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@pos/shared'],
   // "/ur" → "/ur/login". Done here (before rendering) instead of redirect() inside a page.
   async redirects() {
-    return [{ source: `/:locale(${ENABLED_LOCALES.join('|')})`, destination: '/:locale/login', permanent: false }];
+    return [{ source: `/:locale(${enabledLocales.join('|')})`, destination: '/:locale/login', permanent: false }];
   },
   turbopack: {
     rules: {

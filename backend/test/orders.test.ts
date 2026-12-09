@@ -60,3 +60,23 @@ test('staff login: right PIN ok, wrong PIN 401, PIN hash never exposed', async (
   const bad = await app.inject({ method: 'POST', url: '/api/v1/staff/login', payload: { staffId: ali.id, pin: '0000' } });
   assert.equal(bad.statusCode, 401);
 });
+
+test('orders respect pos.config.ts feature switches', async (t) => {
+  const { posConfig } = await import('@pos/shared/config');
+  const app = await buildTestApp();
+  const saved = posConfig.features.delivery;
+  t.after(async () => {
+    posConfig.features.delivery = saved;
+    await app.close();
+  });
+
+  const [item] = (await app.inject({ url: '/api/v1/menu/items' })).json();
+  posConfig.features.delivery = false;
+  const res = await app.inject({
+    method: 'POST',
+    url: '/api/v1/orders',
+    payload: { type: 'delivery', lines: [{ menuItemId: item.id, quantity: 1 }] },
+  });
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.json().error.code, 'FEATURE_DISABLED');
+});

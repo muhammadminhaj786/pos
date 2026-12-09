@@ -18,6 +18,7 @@ The designs are in [`design/`](design/). Start with `design/00-style-guide.png`.
 
 ```
 pos/
+├── pos.config.ts                 ⭐ Restaurant name, logo, languages, colours, features (the one file to edit)
 ├── frontend/                     Next.js app
 │   ├── messages/                 Translations: en.json (base), ur.json, bal.json
 │   └── src/
@@ -64,15 +65,37 @@ pos/
 5. **Money is whole rupees** (integers), shown with Western digits (`Rs 2,450`).
 6. **One error shape** from the API: `{ error: { code, message } }`. If MongoDB is down the API returns 503 `DB_UNAVAILABLE`, not a stack trace.
 
+## Set up a restaurant: `pos.config.ts`
+
+This codebase is a **white-label wrapper**. One file at the repo root, [`pos.config.ts`](pos.config.ts), controls each restaurant:
+
+| Section | What it changes |
+|---|---|
+| `restaurant.name` | Name in the top bar and browser tab, per language |
+| `restaurant.logo` | Logo file in `frontend/public/brand/` (leave it out to show the first letter of the name) |
+| `restaurant.tableCount` | Tables on the tables screen |
+| `languages.enabled` / `default` | Language switcher and starting language. Enabling a language with no `frontend/messages/<code>.json` shows English. |
+| `currency` | Money symbol and cash-pad banknotes |
+| `theme` | Every colour. List only the ones you change. A colour that makes text hard to read gives a terminal warning. |
+| `features` | On/off switches. **Off = hidden on the tablet and refused by the API.** |
+
+The file is validated at startup (`packages/shared/src/config/schema.ts`). A typo such as `delivry: false`, or a default language that isn't enabled, stops the app with a message saying what to fix. Restart `pnpm dev` after changing it.
+
+**Adding a new feature later:**
+1. Add a switch to `featuresSchema` in `packages/shared/src/config/schema.ts` (default `false`).
+2. Add it to `pos.config.ts`.
+3. Frontend: wrap the UI in `<FeatureGate feature="myFeature">…</FeatureGate>`, or for a whole page use `if (!isFeatureEnabled('myFeature')) notFound();`.
+4. Backend: call `requireFeature('myFeature')` in the service (see `orders.service.ts`).
+
 ## Languages
 
-- The list lives in `packages/shared/src/i18n/locales.ts`, used by both frontend and backend. The default is Urdu.
+- Which languages are on, and the default, is set in `pos.config.ts`. Language names and text direction live in `packages/shared/src/i18n/locales.ts`.
 - URLs are `/ur/...`, `/bal/...`, `/en/...`. The chosen language is remembered per device in a cookie.
 - Right-to-left layout is automatic: `<html dir="rtl">` for Urdu and Balochi, and the Noto Nastaliq Urdu font is loaded for Arabic script. Use **logical** Tailwind classes (`ms-`, `me-`, `ps-`, `start-`, `end-`, `border-s`) and never `left` or `right`.
 - A key missing from `ur.json` or `bal.json` falls back to English instead of breaking the screen.
 - Menu item names are stored as `{ en, ur, bal, ps?, pnb? }` in the database, so adding a language needs no migration.
 
-**To turn on Pashto or Punjabi:** move `ps` or `pnb` from `PLANNED_LOCALES` to `ENABLED_LOCALES`, then add `frontend/messages/ps.json` or `pnb.json`.
+**To turn on Pashto or Punjabi:** add `'ps'` or `'pnb'` to `languages.enabled` in `pos.config.ts`, then add `frontend/messages/ps.json` or `pnb.json`. Until that file exists, the screens show English.
 
 > ⚠️ **The Balochi (`bal.json`) and Urdu translations are first drafts.** Have a native speaker review them before release. Balochi in particular varies by region.
 

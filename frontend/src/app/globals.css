@@ -1,26 +1,31 @@
 @import 'tailwindcss';
 
 /*
- * "Warm Paper" design tokens — same values as design/00-style-guide.png.
+ * Colours come from /pos.config.ts → theme (set as --pos-* variables on <html> in app/[locale]/layout.tsx).
+ * Utility name   → config key
+ *   paper          background      ink        text        go        primary
+ *   card           surface         ink-soft   textSoft    go-dark   primaryDark
+ *   edge           border          line       divider     ok-tint   successBg
+ *   danger(-tint)  danger(Bg)      warn(-tint) warning(Bg) info(-tint) info(Bg)   topbar topBar
  * Rule: green = go (one per screen), red = remove only, amber = warning with dark text.
  */
-@theme {
-  --color-paper: #f4f1ea;
-  --color-card: #ffffff;
-  --color-ink: #1c1917;
-  --color-ink-soft: #57534e;
-  --color-edge: #8a847c;
-  --color-line: #ddd6c9;
-
-  --color-go: #166534;
-  --color-go-dark: #14532d;
-  --color-ok-tint: #dcfce7;
-  --color-danger: #b91c1c;
-  --color-danger-tint: #fee2e2;
-  --color-warn: #f59e0b;
-  --color-warn-tint: #fef3c7;
-  --color-info: #1d4ed8;
-  --color-info-tint: #dbeafe;
+@theme inline {
+  --color-paper: var(--pos-background);
+  --color-card: var(--pos-surface);
+  --color-ink: var(--pos-text);
+  --color-ink-soft: var(--pos-text-soft);
+  --color-edge: var(--pos-border);
+  --color-line: var(--pos-divider);
+  --color-go: var(--pos-primary);
+  --color-go-dark: var(--pos-primary-dark);
+  --color-ok-tint: var(--pos-success-bg);
+  --color-danger: var(--pos-danger);
+  --color-danger-tint: var(--pos-danger-bg);
+  --color-warn: var(--pos-warning);
+  --color-warn-tint: var(--pos-warning-bg);
+  --color-info: var(--pos-info);
+  --color-info-tint: var(--pos-info-bg);
+  --color-topbar: var(--pos-top-bar);
 
   --font-sans: var(--font-latin), 'Segoe UI', system-ui, sans-serif;
   /* Latin first: English names/numbers use Noto Sans, Arabic-script letters fall through to Nastaliq. */

@@ -1,7 +1,16 @@
-import type { CreateOrderInput, PayOrderInput } from '@pos/shared/schemas';
+import { isFeatureEnabled, type FeatureKey } from '@pos/shared/config';
+import type { CreateOrderInput, OrderType, PayOrderInput, PaymentMethod } from '@pos/shared/schemas';
 import { nextSequence, OrderModel } from '../../db/models/index.ts';
 import { badRequest, notFound } from '../../lib/errors.ts';
 import { menuRepository } from '../menu/menu.repository.ts';
+
+/** pos.config.ts → features: switched-off features are refused here, not just hidden in the UI. */
+const ORDER_TYPE_FEATURE: Record<OrderType, FeatureKey> = { dine_in: 'dineIn', takeaway: 'takeaway', delivery: 'delivery' };
+const PAYMENT_FEATURE: Record<PaymentMethod, FeatureKey> = { cash: 'cashPayment', card: 'cardPayment', wallet: 'walletPayment' };
+
+const requireFeature = (key: FeatureKey) => {
+  if (!isFeatureEnabled(key)) throw badRequest('FEATURE_DISABLED', `"${key}" is turned off for this restaurant`);
+};
 
 /**
  * Business rules live here. Prices and totals are ALWAYS computed on the server —
@@ -9,6 +18,7 @@ import { menuRepository } from '../menu/menu.repository.ts';
  */
 export const ordersService = {
   async create(input: CreateOrderInput, staffId?: string) {
+    requireFeature(ORDER_TYPE_FEATURE[input.type]);
     if (input.type === 'dine_in' && !input.tableNo) {
       throw badRequest('TABLE_REQUIRED', 'Dine-in orders need a table number');
     }
@@ -36,6 +46,7 @@ export const ordersService = {
   },
 
   async pay(orderId: string, input: PayOrderInput, staffId?: string) {
+    requireFeature(PAYMENT_FEATURE[input.method]);
     const order = await OrderModel.findById(orderId);
     if (!order) throw notFound('Order');
     if (input.received < order.total) throw badRequest('NOT_ENOUGH', 'Received less than total');

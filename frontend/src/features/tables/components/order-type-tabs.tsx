@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { isFeatureEnabled, type FeatureKey } from '@pos/shared/config';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { cn } from '@/lib/cn';
 
@@ -8,11 +9,15 @@ const tabs: { key: 'dineIn' | 'takeaway' | 'delivery'; icon: IconName }[] = [
   { key: 'delivery', icon: 'bike' },
 ];
 
+/** Only order types switched on in pos.config.ts → features are shown. */
 export function OrderTypeTabs({ active = 'dineIn' }: { active?: (typeof tabs)[number]['key'] }) {
   const t = useTranslations('tables');
+  const visible = tabs.filter((tab) => isFeatureEnabled(tab.key satisfies FeatureKey));
+  if (visible.length < 2) return null; // nothing to choose
+
   return (
     <nav className="flex w-56 flex-col gap-3">
-      {tabs.map((tab) => (
+      {visible.map((tab) => (
         <button
           key={tab.key}
           type="button"

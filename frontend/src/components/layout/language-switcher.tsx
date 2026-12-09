@@ -1,19 +1,22 @@
 'use client';
 
 import { useLocale } from 'next-intl';
-import { ENABLED_LOCALES, LOCALE_META } from '@pos/shared/i18n';
+import { LOCALE_META } from '@pos/shared/i18n';
+import { enabledLocales } from '@pos/shared/config';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 
-/** Big tap-friendly language pills, each written in its own language. */
+/** Big tap-friendly language pills, each written in its own language. Hidden if only one language is on. */
 export function LanguageSwitcher() {
   const current = useLocale();
   const router = useRouter();
   const pathname = usePathname();
 
+  if (enabledLocales.length < 2) return null;
+
   return (
     <div className="flex gap-1 rounded-xl bg-white/10 p-1">
-      {ENABLED_LOCALES.map((l) => (
+      {enabledLocales.map((l) => (
         <button
           key={l}
           type="button"
