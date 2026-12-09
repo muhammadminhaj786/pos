@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+
+/*
+ * "Warm Paper" design tokens — same values as design/00-style-guide.png.
+ * Rule: green = go (one per screen), red = remove only, amber = warning with dark text.
+ */
+@theme {
+  --color-paper: #f4f1ea;
+  --color-card: #ffffff;
+  --color-ink: #1c1917;
+  --color-ink-soft: #57534e;
+  --color-edge: #8a847c;
+  --color-line: #ddd6c9;
+
+  --color-go: #166534;
+  --color-go-dark: #14532d;
+  --color-ok-tint: #dcfce7;
+  --color-danger: #b91c1c;
+  --color-danger-tint: #fee2e2;
+  --color-warn: #f59e0b;
+  --color-warn-tint: #fef3c7;
+  --color-info: #1d4ed8;
+  --color-info-tint: #dbeafe;
+
+  --font-sans: var(--font-latin), 'Segoe UI', system-ui, sans-serif;
+  /* Latin first: English names/numbers use Noto Sans, Arabic-script letters fall through to Nastaliq. */
+  --font-arabic: var(--font-latin), var(--font-nastaliq), serif;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  /* Touch device: no text selection or callouts while tapping fast. */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* Urdu / Balochi / Pashto / Punjabi all use Arabic script. Nastaliq needs extra line height. */
+html[data-script='arabic'] body {
+  font-family: var(--font-arabic);
+  line-height: 1.9;
+}
+
+/* Numbers and prices always in Latin digits for readability. */
+.num {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}

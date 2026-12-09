@@ -1,0 +1,54 @@
+{
+  "common": {
+    "appName": "کراچی دربار",
+    "help": "مدد",
+    "back": "واپس",
+    "cancel": "منسوخ",
+    "done": "مکمل",
+    "total": "کل",
+    "language": "زبان",
+    "minutes": "{count} منٹ",
+    "comingSoon": "یہ اسکرین جلد آ رہی ہے",
+    "serverDown": "سرور سے رابطہ نہیں ہو رہا۔ وائی فائی چیک کریں اور دوبارہ کوشش کریں۔"
+  },
+  "roles": {
+    "waiter": "ویٹر",
+    "cashier": "کیشیئر",
+    "manager": "مینیجر"
+  },
+  "auth": {
+    "title": "اپنی شفٹ شروع کریں",
+    "tapPhoto": "1۔ اپنی تصویر دبائیں",
+    "enterPin": "2۔ اپنا پن لکھیں",
+    "startShift": "شفٹ شروع کریں",
+    "wrongPin": "غلط پن۔ دوبارہ کوشش کریں۔",
+    "clear": "صاف کریں",
+    "deleteDigit": "ایک نمبر مٹائیں"
+  },
+  "tables": {
+    "title": "میز چنیں",
+    "dineIn": "ہال",
+    "takeaway": "پارسل",
+    "delivery": "ڈیلیوری",
+    "free": "خالی",
+    "eating": "کھانا جاری",
+    "wantsBill": "بل چاہیے",
+    "tapToStart": "شروع کرنے کے لیے دبائیں"
+  },
+  "order": {
+    "title": "میز {table} · نیا آرڈر",
+    "sendToKitchen": "کچن بھیجیں",
+    "pay": "بل",
+    "remove": "ہٹائیں"
+  },
+  "payment": {
+    "title": "ادائیگی لیں",
+    "cash": "نقد",
+    "card": "کارڈ",
+    "wallet": "موبائل والٹ",
+    "toPay": "ادا کرنا ہے",
+    "received": "وصول",
+    "giveBack": "واپس دیں",
+    "finish": "مکمل اور پرنٹ"
+  }
+}

@@ -1,0 +1,58 @@
+import type { CreateOrderInput, PayOrderInput } from '@pos/shared/schemas';
+import { nextSequence, OrderModel } from '../../db/models/index.ts';
+import { badRequest, notFound } from '../../lib/errors.ts';
+import { menuRepository } from '../menu/menu.repository.ts';
+
+/**
+ * Business rules live here. Prices and totals are ALWAYS computed on the server —
+ * the tablet only sends item ids and quantities.
+ */
+export const ordersService = {
+  async create(input: CreateOrderInput, staffId?: string) {
+    if (input.type === 'dine_in' && !input.tableNo) {
+      throw badRequest('TABLE_REQUIRED', 'Dine-in orders need a table number');
+    }
+    const items = await menuRepository.findItemsByIds(input.lines.map((l) => l.menuItemId));
+    const byId = new Map(items.map((i) => [String(i._id), i]));
+
+    const lines = input.lines.map((l) => {
+      const item = byId.get(l.menuItemId);
+      if (!item) throw notFound(`Menu item ${l.menuItemId}`);
+      if (!item.isAvailable) throw badRequest('ITEM_UNAVAILABLE', `${item.name.en} is not available`);
+      return { menuItemId: item._id, name: item.name, unitPrice: item.price, quantity: l.quantity, note: l.note };
+    });
+    const total = lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
+
+    // Single document insert → atomic, no transaction needed.
+    const order = await OrderModel.create({
+      number: await nextSequence('order'),
+      type: input.type,
+      tableNo: input.tableNo,
+      staffId,
+      lines,
+      total,
+    });
+    return order.toJSON();
+  },
+
+  async pay(orderId: string, input: PayOrderInput, staffId?: string) {
+    const order = await OrderModel.findById(orderId);
+    if (!order) throw notFound('Order');
+    if (input.received < order.total) throw badRequest('NOT_ENOUGH', 'Received less than total');
+
+    const change = input.received - order.total;
+    // Conditional update: if two tablets press "Pay" at once, only one wins.
+    const paid = await OrderModel.findOneAndUpdate(
+      { _id: orderId, status: { $ne: 'paid' } },
+      {
+        $set: {
+          status: 'paid',
+          payment: { method: input.method, amount: order.total, received: input.received, change, staffId },
+        },
+      },
+      { returnDocument: 'after' },
+    );
+    if (!paid) throw badRequest('ALREADY_PAID', 'Order is already paid');
+    return { orderId, total: order.total, received: input.received, change };
+  },
+};

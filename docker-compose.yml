@@ -1,0 +1,11 @@
+# Optional: real MongoDB for local dev (`pnpm db:up`). Not needed when USE_MEMORY_DB=true.
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - pos-mongo:/data/db
+volumes:
+  pos-mongo:

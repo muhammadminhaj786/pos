@@ -1,0 +1,54 @@
+{
+  "common": {
+    "appName": "Karachi Darbar",
+    "help": "Help",
+    "back": "Back",
+    "cancel": "Cancel",
+    "done": "Done",
+    "total": "Total",
+    "language": "Language",
+    "minutes": "{count} min",
+    "comingSoon": "This screen is coming next",
+    "serverDown": "Cannot reach the server. Check Wi-Fi and try again."
+  },
+  "roles": {
+    "waiter": "Waiter",
+    "cashier": "Cashier",
+    "manager": "Manager"
+  },
+  "auth": {
+    "title": "Start your shift",
+    "tapPhoto": "1. Tap your photo",
+    "enterPin": "2. Enter your PIN",
+    "startShift": "Start shift",
+    "wrongPin": "Wrong PIN. Try again.",
+    "clear": "Clear",
+    "deleteDigit": "Delete one number"
+  },
+  "tables": {
+    "title": "Choose a table",
+    "dineIn": "Dine-in",
+    "takeaway": "Takeaway",
+    "delivery": "Delivery",
+    "free": "Free",
+    "eating": "Eating",
+    "wantsBill": "Wants bill",
+    "tapToStart": "Tap to start"
+  },
+  "order": {
+    "title": "Table {table} · New order",
+    "sendToKitchen": "Send to Kitchen",
+    "pay": "Pay",
+    "remove": "Remove"
+  },
+  "payment": {
+    "title": "Take payment",
+    "cash": "Cash",
+    "card": "Card",
+    "wallet": "Mobile",
+    "toPay": "To pay",
+    "received": "Received",
+    "giveBack": "Give back",
+    "finish": "Finish & Print"
+  }
+}

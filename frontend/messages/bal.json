@@ -1,0 +1,54 @@
+{
+  "common": {
+    "appName": "کراچی دربار",
+    "help": "کمک",
+    "back": "پدا",
+    "cancel": "بس کن",
+    "done": "ھلاس",
+    "total": "سرجم",
+    "language": "زبان",
+    "minutes": "{count} منٹ",
+    "comingSoon": "اے اسکرین زوت کئیت",
+    "serverDown": "سرور گوں رابطہ نہ بیت۔ وائی فائی ءَ بچار و پدا کوشش کن۔"
+  },
+  "roles": {
+    "waiter": "ویٹر",
+    "cashier": "کیشیئر",
+    "manager": "مینیجر"
+  },
+  "auth": {
+    "title": "وتی ڈیوٹی ءَ بنا کن",
+    "tapPhoto": "1۔ وتی عکس ءَ دست جن",
+    "enterPin": "2۔ وتی پِن ءَ نبشتہ کن",
+    "startShift": "ڈیوٹی بنا کن",
+    "wrongPin": "پِن رد اِنت۔ پدا کوشش کن۔",
+    "clear": "پاک کن",
+    "deleteDigit": "یک نمبرے در کن"
+  },
+  "tables": {
+    "title": "میزے گچین کن",
+    "dineIn": "ھال",
+    "takeaway": "پارسل",
+    "delivery": "ڈیلیوری",
+    "free": "خالی",
+    "eating": "ورگ ءَ اِنت",
+    "wantsBill": "بِل لوٹیت",
+    "tapToStart": "بنا کنگ ءِ واستا دست جن"
+  },
+  "order": {
+    "title": "میز {table} · نوکیں آرڈر",
+    "sendToKitchen": "کچن ءَ راہ دئے",
+    "pay": "بِل",
+    "remove": "در کن"
+  },
+  "payment": {
+    "title": "پیسہ بگر",
+    "cash": "نغد",
+    "card": "کارڈ",
+    "wallet": "موبائل والٹ",
+    "toPay": "دیگی اِنت",
+    "received": "رسِت",
+    "giveBack": "پدا دئے",
+    "finish": "ھلاس و پرنٹ"
+  }
+}
