@@ -9,7 +9,7 @@ The designs are in [`design/`](design/). Start with `design/00-style-guide.png`.
 | Part | Tech |
 |---|---|
 | Monorepo | pnpm workspaces + Turborepo |
-| Frontend | Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4, next-intl |
+| Frontend | Next.js 16 (App Router, Cache Components), React 19, Tailwind CSS 4, shadcn/ui (Radix, RTL), next-intl |
 | Backend | Node.js, Fastify 5, Zod (validation through `fastify-type-provider-zod`), Mongoose 9 |
 | Database | MongoDB 8. Local, Atlas, or **in-memory for dev** (`USE_MEMORY_DB=true`, no install) |
 | Shared | `@pos/shared`: languages, money helpers and Zod schemas used by both apps |
@@ -32,10 +32,10 @@ pos/
 │       │       ├── types.ts
 │       │       └── index.ts      Public API. Import only from here (ESLint enforces this).
 │       ├── components/           Shared UI that knows nothing about business logic
-│       │   ├── ui/               Button, Icon (design-system primitives)
+│       │   ├── ui/               shadcn/ui components (Button, Dialog, Tabs, …) + Icon
 │       │   └── layout/           TopBar, LanguageSwitcher
 │       ├── i18n/                 routing, navigation, request config, initLocale()
-│       ├── lib/                  api-client, env, cn
+│       ├── lib/                  api-client, env, theme, utils (cn)
 │       ├── types/                Global type declarations (typed translation keys)
 │       └── proxy.ts              Adds the language prefix to URLs (Next 16 renamed middleware → proxy)
 │
@@ -86,6 +86,22 @@ The file is validated at startup (`packages/shared/src/config/schema.ts`). A typ
 2. Add it to `pos.config.ts`.
 3. Frontend: wrap the UI in `<FeatureGate feature="myFeature">…</FeatureGate>`, or for a whole page use `if (!isFeatureEnabled('myFeature')) notFound();`.
 4. Backend: call `requireFeature('myFeature')` in the service (see `orders.service.ts`).
+
+## UI components: shadcn/ui
+
+Components live in `frontend/src/components/ui/` and are our own code (shadcn copies them in; it is not a library you update).
+
+```bash
+cd frontend
+pnpm dlx shadcn@latest add select     # add a component (see ui.shadcn.com/docs/components)
+```
+
+- **Colours:** shadcn's tokens (`primary`, `destructive`, `muted`, `border`, …) are mapped to the `pos.config.ts` theme in `src/app/globals.css`, so a new component picks up the restaurant's colours automatically. Never paste shadcn's grey `oklch` values back in.
+- **No dark mode.** `dark:` classes only apply under a `.dark` parent, which we never set.
+- **Right-to-left:** `components.json` has `"rtl": true`, so the CLI writes logical classes (`ms-`, `start-`), and `<DirectionProvider>` in the layout tells dialogs, tabs and menus the direction.
+- **Button is adapted for touch:** default height 64px, default look `outline`. Use `variant="go"` for the one main action on a screen, and `danger` / `dangerOutline` only to remove or cancel. Extra props: `icon` (our icon set) and `hint` (second line of text). shadcn's own names (`default`, `destructive`, `ghost`, …) still work.
+- `cn()` comes from shadcn's [`cn`](https://github.com/shadcn-ui/cn) package (a drop-in for clsx + tailwind-merge). New components import it from `"cn"`; our code imports from `@/lib/utils`. Both are the same function.
+- If `shadcn add button` asks to overwrite `button.tsx`, say **no**. It would remove the POS sizes and variants.
 
 ## Languages
 

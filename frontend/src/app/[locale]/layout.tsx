@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { LOCALE_META } from '@pos/shared/i18n';
 import { posConfig, restaurantName } from '@pos/shared/config';
+import { DirectionProvider } from '@/components/ui/direction';
 import { routing } from '@/i18n/routing';
 import { themeStyle } from '@/lib/theme';
 import '../globals.css';
@@ -43,7 +44,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
     >
       {/* Browser extensions (e.g. ColorZilla adds cz-shortcut-listen) edit <body> before React loads. */}
       <body className="flex min-h-full flex-col font-sans" suppressHydrationWarning>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        {/* Radix/shadcn parts (dialogs, tabs, scroll areas) read direction from here, not from <html dir>. */}
+        <DirectionProvider dir={meta.dir}>
+          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        </DirectionProvider>
       </body>
     </html>
   );

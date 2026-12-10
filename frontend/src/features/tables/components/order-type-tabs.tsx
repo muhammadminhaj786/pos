@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { isFeatureEnabled, type FeatureKey } from '@pos/shared/config';
 import { Icon, type IconName } from '@/components/ui/icon';
-import { cn } from '@/lib/cn';
+import { cn } from '@/lib/utils';
 
 const tabs: { key: 'dineIn' | 'takeaway' | 'delivery'; icon: IconName }[] = [
   { key: 'dineIn', icon: 'table' },

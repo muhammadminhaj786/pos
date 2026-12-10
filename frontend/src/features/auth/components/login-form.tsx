@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api-client';
-import { cn } from '@/lib/cn';
+import { cn } from '@/lib/utils';
 import { login } from '../api/staff';
 import type { StaffTile } from '../types';
 import { PinPad } from './pin-pad';

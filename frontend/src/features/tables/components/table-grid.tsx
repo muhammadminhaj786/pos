@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import { formatMoney } from '@pos/shared/config';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { Link } from '@/i18n/navigation';
-import { cn } from '@/lib/cn';
+import { cn } from '@/lib/utils';
 import type { DiningTable, TableStatus } from '../types';
 
 // Colour + icon + word — never colour alone (design rule #4).
