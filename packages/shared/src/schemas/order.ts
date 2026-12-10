@@ -8,6 +8,8 @@ export const paymentMethodSchema = z.enum(['cash', 'card', 'wallet']);
 export const orderLineInputSchema = z.object({
   menuItemId: idSchema,
   quantity: z.number().int().min(1).max(99),
+  /** Chosen option ids, e.g. ["half", "raita"]. Missing "pick one" groups use their first choice. */
+  choiceIds: z.array(z.string().max(40)).max(20).optional(),
   note: z.string().max(120).optional(),
 });
 

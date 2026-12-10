@@ -20,7 +20,14 @@ const toMenuItem = (d: WithId<MenuItemDoc>): MenuItem => ({
   name: d.name,
   price: d.price,
   imageUrl: d.imageUrl ?? null,
+  emoji: d.emoji ?? null,
   isAvailable: d.isAvailable,
+  optionGroups: d.optionGroups.map((g) => ({
+    id: g.id,
+    name: g.name,
+    kind: g.kind,
+    choices: g.choices.map((c) => ({ id: c.id, name: c.name, priceDelta: c.priceDelta, ...(c.emoji ? { emoji: c.emoji } : {}) })),
+  })),
 });
 
 /** Only place that talks to MongoDB for menus. */
@@ -30,6 +37,6 @@ export const menuRepository = {
   listItems: async (categoryId?: string) =>
     (await MenuItemModel.find(categoryId ? { categoryId } : {}).sort({ sortOrder: 1 }).lean()).map(toMenuItem),
 
-  /** Raw docs for the orders service (needs price + name snapshot). */
-  findItemsByIds: (ids: string[]) => MenuItemModel.find({ _id: { $in: ids } }).lean(),
+  /** For the orders service: price, options and name snapshot. */
+  findItemsByIds: async (ids: string[]) => (await MenuItemModel.find({ _id: { $in: ids } }).lean()).map(toMenuItem),
 };

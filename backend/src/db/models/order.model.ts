@@ -5,11 +5,24 @@ import { localizedTextSchema } from './localized-text.ts';
  * Lines and payment are EMBEDDED in the order document.
  * One order = one document, so every write is atomic without multi-document transactions.
  */
+/** Snapshot of a chosen option (Half, + Raita) at order time. */
+const lineChoiceSchema = new Schema(
+  {
+    groupId: { type: String, required: true },
+    id: { type: String, required: true },
+    name: { type: localizedTextSchema, required: true },
+    priceDelta: { type: Number, required: true },
+  },
+  { _id: false },
+);
+
 const orderLineSchema = new Schema({
   menuItemId: { type: Schema.Types.ObjectId, ref: 'MenuItem', required: true },
   /** Snapshot of name + price at order time, so later menu edits don't change old bills. */
   name: { type: localizedTextSchema, required: true },
+  /** Item price + option deltas, for one unit. */
   unitPrice: { type: Number, required: true },
+  choices: { type: [lineChoiceSchema], default: [] },
   quantity: { type: Number, required: true, min: 1 },
   note: String,
   voidedBy: { type: Schema.Types.ObjectId, ref: 'Staff' },

@@ -11,22 +11,119 @@ export async function seedDemoData(): Promise<boolean> {
   if (await StaffModel.exists({})) return false;
 
   const cats = await CategoryModel.insertMany([
-    { name: { en: 'Karahi', ur: 'کڑاہی', bal: 'کڑاہی' }, color: '#8A5A3B', icon: 'karahi', sortOrder: 1 },
-    { name: { en: 'Rice', ur: 'چاول', bal: 'برنج' }, color: '#C9A227', icon: 'rice', sortOrder: 2 },
-    { name: { en: 'BBQ', ur: 'باربی کیو', bal: 'باربی کیو' }, color: '#E07A2F', icon: 'bbq', sortOrder: 3 },
-    { name: { en: 'Roti', ur: 'روٹی', bal: 'نگن' }, color: '#8FA33F', icon: 'bread', sortOrder: 4 },
-    { name: { en: 'Drinks', ur: 'مشروبات', bal: 'نوشیدنی' }, color: '#2F7FC1', icon: 'drink', sortOrder: 5 },
-    { name: { en: 'Sweet', ur: 'میٹھا', bal: 'شیرین' }, color: '#D47FA6', icon: 'sweet', sortOrder: 6 },
+    { name: { en: 'Karahi', ur: 'کڑاہی', bal: 'کڑاہی' }, color: '#8A5A3B', icon: '🥘', sortOrder: 1 },
+    { name: { en: 'Rice', ur: 'چاول', bal: 'برنج' }, color: '#C9A227', icon: '🍛', sortOrder: 2 },
+    { name: { en: 'BBQ', ur: 'باربی کیو', bal: 'باربی کیو' }, color: '#E07A2F', icon: '🍢', sortOrder: 3 },
+    { name: { en: 'Roti', ur: 'روٹی', bal: 'نگن' }, color: '#8FA33F', icon: '🫓', sortOrder: 4 },
+    { name: { en: 'Drinks', ur: 'مشروبات', bal: 'نوشیدنی' }, color: '#2F7FC1', icon: '🥤', sortOrder: 5 },
+    { name: { en: 'Sweet', ur: 'میٹھا', bal: 'شیرین' }, color: '#D47FA6', icon: '🍮', sortOrder: 6 },
   ]);
-  const rice = cats.find((c) => c.name.en === 'Rice')!;
-  const roti = cats.find((c) => c.name.en === 'Roti')!;
+  const cat = (en: string) => cats.find((c) => c.name.en === en)!._id;
 
-  await MenuItemModel.insertMany([
-    { categoryId: rice._id, name: { en: 'Chicken Biryani', ur: 'چکن بریانی', bal: 'مرگ بریانی' }, price: 450, sortOrder: 1 },
-    { categoryId: rice._id, name: { en: 'Beef Biryani', ur: 'بیف بریانی' }, price: 550, sortOrder: 2 },
-    { categoryId: rice._id, name: { en: 'Mutton Pulao', ur: 'مٹن پلاؤ' }, price: 750, sortOrder: 3 },
-    { categoryId: roti._id, name: { en: 'Naan', ur: 'نان', bal: 'نان' }, price: 40, sortOrder: 1 },
-  ]);
+  // Reusable option groups. "one" = pick one (first is default), "many" = pick any.
+  const fullHalf = (halfOff: number) => ({
+    id: 'size',
+    name: { en: 'Size', ur: 'سائز' },
+    kind: 'one',
+    choices: [
+      { id: 'full', name: { en: 'Full', ur: 'فل' }, priceDelta: 0 },
+      { id: 'half', name: { en: 'Half', ur: 'ہاف' }, priceDelta: -halfOff },
+    ],
+  });
+  const riceExtras = {
+    id: 'extra',
+    name: { en: 'Add extra', ur: 'اضافی' },
+    kind: 'many',
+    choices: [
+      { id: 'raita', name: { en: 'Raita', ur: 'رائتہ' }, priceDelta: 80, emoji: '🥣' },
+      { id: 'salad', name: { en: 'Salad', ur: 'سلاد' }, priceDelta: 100, emoji: '🥗' },
+      { id: 'egg', name: { en: 'Egg', ur: 'انڈا' }, priceDelta: 60, emoji: '🥚' },
+    ],
+  };
+  const bottle = {
+    id: 'size',
+    name: { en: 'Size', ur: 'سائز' },
+    kind: 'one',
+    choices: [
+      { id: 'regular', name: { en: 'Regular', ur: 'ریگولر' }, priceDelta: 0 },
+      { id: '1-5l', name: { en: '1.5 litre', ur: 'ڈیڑھ لیٹر' }, priceDelta: 100 },
+    ],
+  };
+
+  type Item = { en: string; ur: string; bal?: string; price: number; emoji: string; optionGroups?: object[]; isAvailable?: boolean };
+  const items: Record<string, Item[]> = {
+    Karahi: [
+      { en: 'Chicken Karahi', ur: 'چکن کڑاہی', bal: 'مرگ کڑاہی', price: 2000, emoji: '🥘', optionGroups: [fullHalf(900)] },
+      { en: 'Mutton Karahi', ur: 'مٹن کڑاہی', price: 3200, emoji: '🥘', optionGroups: [fullHalf(1500)], isAvailable: false },
+      { en: 'White Karahi', ur: 'وائٹ کڑاہی', price: 2200, emoji: '🍲', optionGroups: [fullHalf(1000)] },
+      { en: 'Chicken Handi', ur: 'چکن ہانڈی', price: 1900, emoji: '🍲', optionGroups: [fullHalf(850)] },
+      { en: 'Daal Mash', ur: 'دال ماش', price: 450, emoji: '🫘' },
+      { en: 'Mix Sabzi', ur: 'مکس سبزی', price: 400, emoji: '🥬' },
+    ],
+    Rice: [
+      { en: 'Chicken Biryani', ur: 'چکن بریانی', bal: 'مرگ بریانی', price: 450, emoji: '🍛', optionGroups: [fullHalf(200), riceExtras] },
+      { en: 'Beef Biryani', ur: 'بیف بریانی', price: 550, emoji: '🍛', optionGroups: [fullHalf(250), riceExtras] },
+      { en: 'Mutton Pulao', ur: 'مٹن پلاؤ', price: 750, emoji: '🍚', optionGroups: [fullHalf(350), riceExtras] },
+      { en: 'Sindhi Biryani', ur: 'سندھی بریانی', price: 500, emoji: '🍛', optionGroups: [fullHalf(220), riceExtras] },
+      { en: 'Veg Pulao', ur: 'سبزی پلاؤ', price: 350, emoji: '🍚' },
+      { en: 'Plain Rice', ur: 'سادہ چاول', price: 200, emoji: '🍚' },
+      { en: 'Egg Fried Rice', ur: 'انڈا فرائیڈ رائس', price: 400, emoji: '🍳' },
+      { en: 'Chicken Fried Rice', ur: 'چکن فرائیڈ رائس', price: 480, emoji: '🍳' },
+      { en: 'Family Biryani', ur: 'فیملی بریانی', price: 1400, emoji: '🍛', optionGroups: [riceExtras] },
+    ],
+    BBQ: [
+      {
+        en: 'Chicken Tikka', ur: 'چکن تکہ', price: 450, emoji: '🍗',
+        optionGroups: [{ id: 'piece', name: { en: 'Piece', ur: 'پیس' }, kind: 'one', choices: [
+          { id: 'leg', name: { en: 'Leg', ur: 'لیگ' }, priceDelta: 0 },
+          { id: 'chest', name: { en: 'Chest', ur: 'چیسٹ' }, priceDelta: 50 },
+        ] }],
+      },
+      { en: 'Seekh Kabab', ur: 'سیخ کباب', price: 400, emoji: '🍢' },
+      { en: 'Chicken Boti', ur: 'چکن بوٹی', price: 550, emoji: '🍢' },
+      { en: 'Malai Boti', ur: 'ملائی بوٹی', price: 650, emoji: '🍢' },
+      { en: 'Reshmi Kabab', ur: 'ریشمی کباب', price: 600, emoji: '🍢' },
+      { en: 'Fish Tikka', ur: 'فش تکہ', price: 900, emoji: '🐟' },
+    ],
+    Roti: [
+      { en: 'Naan', ur: 'نان', bal: 'نان', price: 40, emoji: '🫓' },
+      { en: 'Roti', ur: 'روٹی', bal: 'نگن', price: 25, emoji: '🫓' },
+      { en: 'Roghni Naan', ur: 'روغنی نان', price: 70, emoji: '🫓' },
+      { en: 'Garlic Naan', ur: 'گارلک نان', price: 100, emoji: '🧄' },
+      { en: 'Paratha', ur: 'پراٹھا', price: 60, emoji: '🥞' },
+    ],
+    Drinks: [
+      { en: 'Soft Drink', ur: 'کولڈ ڈرنک', price: 100, emoji: '🥤', optionGroups: [bottle] },
+      { en: 'Mineral Water', ur: 'پانی', price: 60, emoji: '💧', optionGroups: [bottle] },
+      {
+        en: 'Lassi', ur: 'لسی', price: 180, emoji: '🥛',
+        optionGroups: [{ id: 'taste', name: { en: 'Taste', ur: 'ذائقہ' }, kind: 'one', choices: [
+          { id: 'sweet', name: { en: 'Sweet', ur: 'میٹھی' }, priceDelta: 0 },
+          { id: 'salty', name: { en: 'Salty', ur: 'نمکین' }, priceDelta: 0 },
+        ] }],
+      },
+      { en: 'Chai', ur: 'چائے', bal: 'چاہ', price: 80, emoji: '☕' },
+      { en: 'Fresh Lime', ur: 'فریش لائم', price: 150, emoji: '🍋' },
+    ],
+    Sweet: [
+      { en: 'Kheer', ur: 'کھیر', price: 200, emoji: '🍮' },
+      { en: 'Zarda', ur: 'زردہ', price: 300, emoji: '🍚' },
+      { en: 'Gulab Jamun', ur: 'گلاب جامن', price: 180, emoji: '🍡' },
+      { en: 'Ice Cream', ur: 'آئس کریم', price: 250, emoji: '🍨' },
+      { en: 'Firni', ur: 'فرنی', price: 220, emoji: '🍮' },
+    ],
+  };
+
+  await MenuItemModel.insertMany(
+    Object.entries(items).flatMap(([category, list]) =>
+      list.map(({ en, ur, bal, ...rest }, i) => ({
+        categoryId: cat(category),
+        name: { en, ur, ...(bal ? { bal } : {}) },
+        sortOrder: i + 1,
+        ...rest,
+      })),
+    ),
+  );
 
   await StaffModel.insertMany([
     { name: 'Ali', role: 'waiter', pinHash: hashPin('1234'), avatarColor: '#0F766E' },

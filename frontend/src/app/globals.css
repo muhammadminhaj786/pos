@@ -87,6 +87,8 @@
   --font-heading: var(--font-sans);
   /* Latin first: English names/numbers use Noto Sans, Arabic-script letters fall through to Nastaliq. */
   --font-arabic: var(--font-latin), var(--font-nastaliq), serif;
+  /* Food pictures: the device's colour emoji (Windows, Android, iPad). */
+  --font-emoji: 'Segoe UI Emoji', 'Noto Color Emoji', 'Apple Color Emoji', sans-serif;
 }
 
 /* shadcn tokens → pos.config.ts theme. Change colours in pos.config.ts, not here. */

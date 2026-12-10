@@ -73,6 +73,27 @@
 
 ---
 
+## 5. Menu item card: research and decisions (order screen)
+
+What the card on the order screen does, and why. Code: `frontend/src/features/order/components/item-card.tsx`.
+
+| Decision | Evidence |
+|---|---|
+| **Simple drawing (emoji) by default; photo optional; coloured first letter if neither.** | Low-literacy users recognise *semi-abstract* drawings better than detailed photos or abstract icons (Medhi et al., Microsoft Research, text-free UI study in Bangalore). 75% preferred icons+images over text alone (Zambia study). |
+| **Picture in its own frame; name and price below it on a plain background. Never text on a photo.** | Text over photos fails on light areas even with a dark box (NN/g). Cards should put the image in a frame with text beside or below (Smashing Magazine). Square's white-on-photo tiles were the worst contrast in our screenshots. |
+| **Name in the screen language plus a second line in the other script** (English under Urdu, Urdu under English). | Staff who read only one script still find the dish. Design for recognition, not recall (literature review on low-literacy UI). |
+| **Category colour stripe on every card, matching the category button.** | Colour grouping helps new staff learn faster (Pineapple POS, LS Retail). |
+| **Fixed layout and position: price always bottom-start; sold-out items stay in place, greyed and marked "Finished".** | Toast servers lost orders after an update moved buttons. Muscle memory needs things to stay where they were. |
+| **One tap adds one. Items with options show a "Choose" chip; the box opens with the usual choice already picked (Full).** | Frequent items need the fewest taps (Pineapple POS). The common case stays one tap plus "Add". |
+| **Count badge and green tint once an item is in the order; the category button shows a count too.** | Immediate proof that the tap worked. No need to look at the bill panel. |
+| **Card ≈ 200 × 224 px; nothing on the screen under 48 px.** | Touch targets need at least about 1 cm (Parhi et al. 2006; NN/g). Our cards are many times that. |
+| **"−" at quantity 1 asks before removing; removal is a separate red button with a confirmation showing exactly what goes.** | A quick double tap should never delete food. Red is only for removing. |
+| **Nastaliq text gets extra line height and side room.** | Found in testing: inside `line-clamp`/`truncate`, the top bar of ک was clipped and "کولڈ" read as "لولڈ". |
+
+Sources: [Medhi, Sagar & Toyama: Text-free UI for illiterate users](https://www.microsoft.com/en-us/research/?p=160568) · [Literature review: interface design for low-literacy users (ACM)](https://dl.acm.org/doi/fullHtml/10.1145/3578837.3578842) · [Zambia comparative study](https://zenodo.org/records/18794148) · [NN/g: text over images](https://www.nngroup.com/articles/text-over-images/) · [Smashing Magazine: accessible text over images, part 2](https://smashingmagazine.com/2023/08/designing-accessible-text-over-images-part2) · [NN/g: touch target size](https://www.nngroup.com/articles/touch-target-size/) · [Parhi, Karlson & Bederson 2006](https://dx.doi.org/10.1145/1152215.1152260) · [Pineapple POS: button mapping tips](https://pineapplepos.com/designing-your-pos-layout-for-faster-service/) · [LS Retail: POS design for restaurant chains](https://www.lsretail.com/blog/pos-design-can-increase-productivity-in-chain-of-restaurants) · [Square community: setting up menu tiles](https://community.squareup.com/t5/Food-Beverage/How-do-you-set-up-your-menu-tiles-Graphics-colors-etc/td-p/845565)
+
+---
+
 ## Sources
 
 - Toast: [Capterra reviews](https://www.capterra.com/p/136301/Toast-POS/reviews/?page=15) · [Capterra p.3](https://www.capterra.com/p/136301/Toast-POS/reviews/?page=3) · ["All servers hate this update"](https://community.toasttab.com/t5/restaurant-operations/all-servers-hate-this-update/m-p/5716) · [G2](https://www.g2.com/products/toasttab-com/reviews)

@@ -156,7 +156,10 @@ Other commands: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm test`.
 ## Next steps
 
 - [ ] Sessions: `@fastify/jwt` or cookie session, and rate-limit PIN attempts
-- [ ] Build the `order` and `payment` features (see their README files and `design/03…07`)
+- [x] Order screen: categories, item cards, Half/Full and extras, remove confirmation, send to kitchen (`design/03`, `04`, `07`)
+- [ ] Payment screen (`design/05`, `06`; see `features/payment/README.md`). The order screen's Pay button already opens `/payment/<orderId>`.
+- [ ] Orders already sent for a table: load them on the order screen; removing a sent item needs the manager PIN (`design/07`)
+- [ ] Takeaway / Delivery buttons on the tables screen should open `/order/takeaway` and `/order/delivery` (the order screen already supports both)
 - [ ] Tables module in the API (the frontend uses `mockTables` for now)
 - [ ] Offline mode (service worker + local queue), since restaurant Wi-Fi drops
 - [ ] Receipt printing (ESC/POS)

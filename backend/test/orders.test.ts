@@ -39,6 +39,41 @@ test('order flow: server computes total and change; double pay is rejected', asy
   assert.equal(again.json().error.code, 'ALREADY_PAID');
 });
 
+test('options: server prices Half + Raita, snapshots choices, refuses unknown or sold-out', async (t) => {
+  const app = await buildTestApp();
+  t.after(() => app.close());
+
+  const items = (await app.inject({ url: '/api/v1/menu/items' })).json();
+  const biryani = items.find((i: { name: { en: string } }) => i.name.en === 'Chicken Biryani');
+  assert.deepEqual(biryani.optionGroups.map((g: { id: string }) => g.id), ['size', 'extra']);
+
+  const res = await app.inject({
+    method: 'POST',
+    url: '/api/v1/orders',
+    payload: { type: 'dine_in', tableNo: 3, lines: [{ menuItemId: biryani.id, quantity: 2, choiceIds: ['half', 'raita'] }] },
+  });
+  assert.equal(res.statusCode, 201);
+  const order = res.json();
+  assert.equal(order.lines[0].unitPrice, 450 - 200 + 80);
+  assert.equal(order.total, (450 - 200 + 80) * 2);
+  assert.deepEqual(order.lines[0].choices.map((c: { id: string }) => c.id), ['half', 'raita']);
+
+  const unknown = await app.inject({
+    method: 'POST',
+    url: '/api/v1/orders',
+    payload: { type: 'dine_in', tableNo: 3, lines: [{ menuItemId: biryani.id, quantity: 1, choiceIds: ['cheese'] }] },
+  });
+  assert.equal(unknown.json().error.code, 'UNKNOWN_CHOICE');
+
+  const soldOut = items.find((i: { isAvailable: boolean }) => !i.isAvailable);
+  const refused = await app.inject({
+    method: 'POST',
+    url: '/api/v1/orders',
+    payload: { type: 'dine_in', tableNo: 3, lines: [{ menuItemId: soldOut.id, quantity: 1 }] },
+  });
+  assert.equal(refused.json().error.code, 'ITEM_UNAVAILABLE');
+});
+
 test('invalid order body returns 400 VALIDATION', async (t) => {
   const app = await buildTestApp();
   t.after(() => app.close());

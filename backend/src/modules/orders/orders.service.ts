@@ -1,3 +1,4 @@
+import { priceItem } from '@pos/shared';
 import { isFeatureEnabled, type FeatureKey } from '@pos/shared/config';
 import type { CreateOrderInput, OrderType, PayOrderInput, PaymentMethod } from '@pos/shared/schemas';
 import { nextSequence, OrderModel } from '../../db/models/index.ts';
@@ -23,13 +24,17 @@ export const ordersService = {
       throw badRequest('TABLE_REQUIRED', 'Dine-in orders need a table number');
     }
     const items = await menuRepository.findItemsByIds(input.lines.map((l) => l.menuItemId));
-    const byId = new Map(items.map((i) => [String(i._id), i]));
+    const byId = new Map(items.map((i) => [i.id, i]));
 
     const lines = input.lines.map((l) => {
       const item = byId.get(l.menuItemId);
       if (!item) throw notFound(`Menu item ${l.menuItemId}`);
       if (!item.isAvailable) throw badRequest('ITEM_UNAVAILABLE', `${item.name.en} is not available`);
-      return { menuItemId: item._id, name: item.name, unitPrice: item.price, quantity: l.quantity, note: l.note };
+      // Same function the tablet uses to show the price, so the bill always matches the screen.
+      const priced = priceItem(item, l.choiceIds);
+      if (!priced.ok) throw badRequest(priced.code, `${item.name.en}: ${priced.message}`);
+      const choices = priced.choices.map(({ groupId, id, name, priceDelta }) => ({ groupId, id, name, priceDelta }));
+      return { menuItemId: item.id, name: item.name, unitPrice: priced.unitPrice, choices, quantity: l.quantity, note: l.note };
     });
     const total = lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
 

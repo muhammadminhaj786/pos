@@ -1,35 +1,56 @@
 import { Suspense } from 'react';
+import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { initLocale } from '@/i18n/server';
 import { TopBar } from '@/components/layout/top-bar';
-import { Link } from '@/i18n/navigation';
+import { getMenu, OrderScreen, OrderSkeleton, parseOrderTarget, type Menu } from '@/features/order';
+import { initLocale } from '@/i18n/server';
 
-// Placeholder route — see src/features/order/README.md
 export default async function Page({ params }: PageProps<'/[locale]/order/[tableNo]'>) {
   await initLocale();
   return (
     <main className="flex h-dvh flex-col">
-      {/* tableNo is only known at request time → stream it inside Suspense (Cache Components). */}
-      <Suspense fallback={<div className="h-16 bg-ink" />}>
-        <OrderTopBar params={params} />
+      {/* tableNo and the menu are only known at request time → stream inside Suspense (Cache Components). */}
+      <Suspense
+        fallback={
+          <>
+            <div className="h-16 shrink-0 bg-topbar" />
+            <OrderSkeleton />
+          </>
+        }
+      >
+        <OrderLoader params={params} />
       </Suspense>
-      <ComingSoon />
     </main>
   );
 }
 
-async function OrderTopBar({ params }: { params: Promise<{ tableNo: string }> }) {
+async function OrderLoader({ params }: { params: Promise<{ tableNo: string }> }) {
   const { tableNo } = await params;
-  const t = await getTranslations('order');
-  return <TopBar title={t('title', { table: tableNo })} />;
-}
+  const target = parseOrderTarget(tableNo);
+  if (!target) notFound();
 
-async function ComingSoon() {
-  const t = await getTranslations('common');
+  const t = await getTranslations();
+  const isTable = target.type === 'dine_in';
+  const title = isTable ? t('order.title', { table: target.tableNo }) : t(target.type === 'takeaway' ? 'order.takeawayTitle' : 'order.deliveryTitle');
+  const panelTitle = isTable ? t('order.table', { table: target.tableNo }) : t(target.type === 'takeaway' ? 'tables.takeaway' : 'tables.delivery');
+
+  let menu: Menu | null = null;
+  try {
+    menu = await getMenu();
+  } catch {
+    // shown below
+  }
+
   return (
-    <div className="grid flex-1 place-items-center gap-6 text-2xl text-ink-soft">
-      <p>{t('comingSoon')}</p>
-      <Link href="/tables" className="flex min-h-16 items-center rounded-2xl border-2 border-edge bg-card px-6 font-extrabold text-ink">{t('back')}</Link>
-    </div>
+    <>
+      <TopBar title={title} />
+      {menu ? (
+        <OrderScreen menu={menu} target={target} panelTitle={panelTitle} />
+      ) : (
+        <p role="alert" className="m-6 rounded-xl border-2 border-danger bg-danger-tint p-4 text-xl font-bold text-danger">
+          {t('common.serverDown')}
+        </p>
+      )}
+    </>
   );
 }
