@@ -52,6 +52,12 @@ const featuresSchema = z.strictObject({
   discounts: z.boolean().default(false),
   receiptPrinting: z.boolean().default(false),
   inventory: z.boolean().default(false),
+  // From competitor research (research/README.md) — planned:
+  creditUdhar: z.boolean().default(false), // "udhar" — pay later, tracked per customer
+  deals: z.boolean().default(false), // deal builder (e.g. burger + fries + drink)
+  openItem: z.boolean().default(false), // sell an item that is not on the menu (custom name + price)
+  taxIntegration: z.boolean().default(false), // FBR / PRA / SRB invoice reporting
+  offlineMode: z.boolean().default(false), // keep billing when the internet drops, sync later
 });
 
 export const posConfigSchema = z

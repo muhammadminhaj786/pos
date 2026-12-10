@@ -9,3 +9,10 @@ coverage
 .env.*.local
 !.env.example
 design/src/html
+
+# Third-party POS screenshots: private research reference only, do not commit or publish
+research/pos-screens/**/*.png
+research/pos-screens/**/*.jpg
+research/pos-screens/**/*.jpeg
+research/pos-screens/**/*.webp
+research/pos-screens/**/*.gif

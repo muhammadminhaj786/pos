@@ -77,5 +77,10 @@ export default defineConfig({
     discounts: false,
     receiptPrinting: false,
     inventory: false,
+    creditUdhar: false, // udhar: pay later, tracked per customer
+    deals: false, // deal builder (burger + fries + drink)
+    openItem: false, // sell something not on the menu
+    taxIntegration: false, // FBR / PRA / SRB invoices
+    offlineMode: false, // keep billing when the internet drops
   },
 });
