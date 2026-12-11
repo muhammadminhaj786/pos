@@ -9,7 +9,7 @@ export function Brand() {
   return (
     <div className="flex items-center gap-2 text-xl font-extrabold">
       {logo ? (
-        <Image src={logo} alt="" width={40} height={40} unoptimized className="size-10 rounded-xl object-contain" />
+        <Image src={logo} alt="" width={48} height={48} unoptimized className="size-12 rounded-xl object-contain" />
       ) : (
         <span className="grid size-10 place-items-center rounded-xl bg-warn text-ink">{name.charAt(0)}</span>
       )}

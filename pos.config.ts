@@ -13,12 +13,12 @@ export default defineConfig({
   restaurant: {
     /** Name in each language. `en` is required; others fall back to the default language, then English. */
     name: {
-      en: 'Karachi Darbar',
-      ur: 'کراچی دربار',
-      bal: 'کراچی دربار',
+      en: 'Raskoh',
+      ur: 'راسکوہ',
+      bal: 'راسکوہ',
     },
     /** Put the file in frontend/public/brand/. Square, at least 128×128. Remove this line to show the first letter of the name instead. */
-    logo: '/brand/logo.svg',
+    logo: '/brand/raskoh-logo.jpg',
     /** Dine-in tables shown on the tables screen. Default 12. */
     tableCount: 12,
   },
@@ -42,21 +42,17 @@ export default defineConfig({
   // Keep the rules: primary = the one main button, danger = remove only.
   // You'll get a warning in the terminal if a colour makes text hard to read.
   theme: {
-    // background: '#F4F1EA',
-    // surface:    '#FFFFFF',
-    // text:       '#1C1917',
-    // textSoft:   '#57534E',
-    // border:     '#8A847C',
-    // divider:    '#DDD6C9',
-    // primary:    '#166534',   // primaryDark is worked out automatically
-    // successBg:  '#DCFCE7',
-    // danger:     '#B91C1C',
-    // dangerBg:   '#FEE2E2',
-    // warning:    '#F59E0B',
-    // warningBg:  '#FEF3C7',
-    // info:       '#1D4ED8',
-    // infoBg:     '#DBEAFE',
-    // topBar:     '#1C1917',
+    // Raskoh brand: black, gold and cream, taken from the logo (frontend/public/brand/raskoh-logo.jpg).
+    background: '#F6F1E6', // cream paper
+    surface: '#FFFDF8',
+    text: '#1A1611',
+    textSoft: '#5C5242',
+    border: '#8C7B58', // gold-grey button outlines
+    divider: '#E4D9C0',
+    primary: '#86631F', // deep logo gold: white text on it stays readable (5.5:1)
+    successBg: '#F5E9C9', // light gold: chosen items and options
+    topBar: '#000000', // same black as the logo, so the logo sits on the bar seamlessly
+    // danger, warning and info keep their defaults: red = remove, amber = busy, blue = needs bill.
   },
 
   // ── Features (true = on, false = off) ─────────────────────
