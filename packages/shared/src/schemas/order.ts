@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { idSchema, rupeesSchema } from './common.ts';
 import { customerInputSchema } from './customer.ts';
+import { pinSchema } from './staff.ts';
 
 export const orderTypeSchema = z.enum(['dine_in', 'takeaway', 'delivery']);
 /** open = has food not yet sent to the kitchen · sent = all food sent · paid · void = cancelled. */
@@ -69,6 +70,19 @@ export const payOrderSchema = z.object({
 
 export type OrderType = z.infer<typeof orderTypeSchema>;
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
+/** Money off the whole bill. Always approved by a manager (their own login, or their PIN on this tablet). */
+export const discountSchema = z
+  .object({
+    kind: z.enum(['percent', 'amount']),
+    value: z.number().int().positive(),
+    reason: z.string().trim().min(1).max(120),
+    managerId: idSchema.optional(),
+    managerPin: pinSchema.optional(),
+  })
+  .refine((d) => d.kind !== 'percent' || d.value <= 100, { message: 'A percent discount is 1 to 100', path: ['value'] });
+
+export type DiscountRequest = z.infer<typeof discountSchema>;
+
 /** Kitchen: a dish is ready (or, by mistake, not ready after all). */
 export const lineReadySchema = z.object({ ready: z.boolean().default(true) });
 

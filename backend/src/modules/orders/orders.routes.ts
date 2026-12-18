@@ -3,6 +3,7 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import {
   addLinesSchema,
   createOrderSchema,
+  discountSchema,
   idSchema,
   lineReadySchema,
   listOrdersQuerySchema,
@@ -48,6 +49,11 @@ export const ordersRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post('/:id/void', { schema: { params: orderParams, body: voidOrderSchema } }, (req) =>
     service.voidOrder(req.params.id, req.body, currentStaff(req)),
   );
+
+  app.post('/:id/discount', { schema: { params: orderParams, body: discountSchema } }, (req) =>
+    service.setDiscount(req.params.id, req.body, currentStaff(req)),
+  );
+  app.post('/:id/discount/remove', { schema: { params: orderParams } }, (req) => service.removeDiscount(req.params.id));
 
   // Kitchen screen
   const kitchenOnly = { preHandler: requireRole('kitchen', 'manager') };

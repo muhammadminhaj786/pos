@@ -82,6 +82,22 @@ const orderSchema = new Schema(
      */
     tableLock: { type: Number, default: undefined },
     payment: { type: paymentSchema, default: null },
+    /** Money off the whole bill, approved by a manager. `amount` is the rupees taken off (kept in step by refresh). */
+    discount: {
+      type: new Schema(
+        {
+          kind: { type: String, enum: ['percent', 'amount'], required: true },
+          value: { type: Number, required: true },
+          amount: { type: Number, required: true, default: 0 },
+          reason: { type: String, required: true },
+          approvedBy: { type: Schema.Types.ObjectId, ref: 'Staff', required: true },
+          approvedByName: String,
+          at: { type: Date, default: Date.now },
+        },
+        { _id: false },
+      ),
+      default: null,
+    },
   },
   // optimisticConcurrency: two tablets editing the same order → the second save fails and is retried.
   { timestamps: true, optimisticConcurrency: true },

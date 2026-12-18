@@ -28,5 +28,8 @@ export const removeLine = (orderId: string, lineId: string, approval?: ManagerAp
 export const voidOrder = (orderId: string, reason: string, approval?: ManagerApproval) =>
   api<ServerOrder>(`/orders/${orderId}/void`, { method: 'POST', body: { reason, ...approval } });
 
+export const setDiscount = (orderId: string, body: { kind: 'percent' | 'amount'; value: number; reason: string; managerId?: string; managerPin?: string }) =>
+  api<ServerOrder>(`/orders/${orderId}/discount`, { method: 'POST', body });
+export const removeDiscount = (orderId: string) => api<ServerOrder>(`/orders/${orderId}/discount/remove`, { method: 'POST' });
 export const pickedUp = (orderId: string) => api<ServerOrder>(`/orders/${orderId}/picked-up`, { method: 'POST' });
 export const requestBill = (orderId: string) => api<ServerOrder>(`/orders/${orderId}/request-bill`, { method: 'POST' });

@@ -237,5 +237,28 @@
     "paid": "ادا شدہ",
     "allReady": "سب تیار",
     "turnedOff": "کچن اسکرین pos.config.ts میں بند ہے۔"
+  },
+  "discount": {
+    "title": "رعایت",
+    "button": "رعایت",
+    "percent": "فیصد (%)",
+    "amount": "روپے کم",
+    "percentLabel": "کتنے فیصد کم",
+    "amountLabel": "کتنے روپے کم",
+    "before": "رعایت سے پہلے",
+    "off": "رعایت",
+    "after": "نیا کل",
+    "next": "آگے: مینیجر",
+    "apply": "رعایت دیں",
+    "confirmPercent": "{value}% رعایت دیں؟",
+    "confirmAmount": "{amount} رعایت دیں؟",
+    "linePercent": "رعایت {value}%",
+    "lineAmount": "رعایت",
+    "remove": "رعایت ہٹائیں",
+    "reasonRegular": "پرانا گاہک",
+    "reasonStaff": "عملے کا کھانا",
+    "reasonComplaint": "کھانے کی شکایت",
+    "reasonGuest": "مالک کا مہمان",
+    "reasonOther": "کوئی اور وجہ"
   }
 }

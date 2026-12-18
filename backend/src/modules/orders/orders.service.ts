@@ -2,6 +2,7 @@ import { mongo, type HydratedDocument } from 'mongoose';
 import { orderTotals, priceItem } from '@pos/shared';
 import { isFeatureEnabled, type FeatureKey } from '@pos/shared/config';
 import type {
+  DiscountRequest,
   AddLinesInput,
   CreateOrderInput,
   ListOrdersQuery,
@@ -65,14 +66,17 @@ async function priceLines(input: CreateOrderInput['lines'], staffId: string, sen
   });
 }
 
-/** Totals and open/sent status always follow the lines. */
+/**
+ * Totals and open/sent status always follow the lines. A paid or cancelled order keeps the
+ * totals it had (the kitchen can still mark its dishes ready).
+ */
 function refresh(order: OrderDoc) {
-  const totals = orderTotals(order.lines);
+  if (order.status !== 'open' && order.status !== 'sent') return;
+  const totals = orderTotals(order.lines, order.discount);
   order.subtotal = totals.subtotal;
   order.total = totals.total;
-  if (order.status === 'open' || order.status === 'sent') {
-    order.status = order.lines.some((l) => l.status === 'new') ? 'open' : 'sent';
-  }
+  if (order.discount) order.discount.amount = totals.discount;
+  order.status = order.lines.some((l) => l.status === 'new') ? 'open' : 'sent';
 }
 
 async function load(orderId: string): Promise<OrderDoc> {
@@ -268,6 +272,32 @@ export const ordersService = {
       if (order.status === 'void') throw badRequest('ORDER_VOID', 'Order was cancelled');
       const now = new Date();
       for (const line of order.lines) if (line.status === 'ready' && !line.servedAt) line.servedAt = now;
+    });
+  },
+
+  /** Money off the bill. Always needs a manager: their own login, or their PIN on this tablet. */
+  async setDiscount(orderId: string, input: DiscountRequest, staff: SessionStaff) {
+    requireFeature('discounts');
+    const approver = await staffService.approveAsManager(staff, input);
+    return mutate(orderId, (order) => {
+      requireActive(order);
+      order.set('discount', {
+        kind: input.kind,
+        value: input.value,
+        amount: 0,
+        reason: input.reason,
+        approvedBy: approver.id,
+        approvedByName: approver.name,
+        at: new Date(),
+      });
+    });
+  },
+
+  /** Take the discount off again (no manager needed: the bill only goes up). */
+  async removeDiscount(orderId: string) {
+    return mutate(orderId, (order) => {
+      requireActive(order);
+      order.set('discount', null);
     });
   },
 

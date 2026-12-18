@@ -237,5 +237,28 @@
     "paid": "Paid",
     "allReady": "All ready",
     "turnedOff": "The kitchen screen is turned off in pos.config.ts."
+  },
+  "discount": {
+    "title": "Discount",
+    "button": "Discount",
+    "percent": "Percent (%)",
+    "amount": "Rupees off",
+    "percentLabel": "Percent off",
+    "amountLabel": "Rupees off",
+    "before": "Before discount",
+    "off": "Discount",
+    "after": "New total",
+    "next": "Next: manager",
+    "apply": "Give discount",
+    "confirmPercent": "Give {value}% off?",
+    "confirmAmount": "Give {amount} off?",
+    "linePercent": "Discount {value}%",
+    "lineAmount": "Discount",
+    "remove": "Remove discount",
+    "reasonRegular": "Regular customer",
+    "reasonStaff": "Staff meal",
+    "reasonComplaint": "Complaint about food",
+    "reasonGuest": "Owner's guest",
+    "reasonOther": "Other"
   }
 }

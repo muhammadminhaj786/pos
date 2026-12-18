@@ -33,6 +33,10 @@ export function OrderPanel({
   onAskRemoveSaved,
   onRequestBill,
   onPickedUp,
+  onDiscount,
+  onRemoveDiscount,
+  subtotal,
+  discountAmount,
   onCancelOrder,
   customer,
   onEditCustomer,
@@ -54,6 +58,11 @@ export function OrderPanel({
   onAskRemoveSaved: (line: ServerLine) => void;
   onRequestBill: () => void;
   onPickedUp: () => void;
+  /** undefined = discounts are turned off. */
+  onDiscount?: () => void;
+  onRemoveDiscount: () => void;
+  subtotal: number;
+  discountAmount: number;
   onCancelOrder: () => void;
   /** Takeaway / delivery: who the order is for. undefined = not shown (tables). */
   customer?: CustomerDraft | null;
@@ -115,6 +124,11 @@ export function OrderPanel({
           {readyWaiting > 0 && (
             <Button size="xs" variant="go" icon="check" disabled={busy !== null} onClick={onPickedUp}>
               {t('order.pickedUp', { count: readyWaiting })}
+            </Button>
+          )}
+          {onDiscount && !order.discount && (
+            <Button size="xs" disabled={busy !== null} onClick={onDiscount}>
+              {t('discount.button')}
             </Button>
           )}
           <Button size="xs" variant="dangerOutline" icon="x" className="ms-auto" disabled={busy !== null} onClick={onCancelOrder}>
@@ -197,6 +211,24 @@ export function OrderPanel({
           <p role="alert" className="rounded-xl border-2 border-danger bg-danger-tint p-3 text-lg font-bold text-danger">
             {error}
           </p>
+        )}
+        {order?.discount && (
+          <div className="grid gap-1 text-lg">
+            <div className="flex justify-between">
+              <span>{t('discount.before')}</span>
+              <span className="num">{formatMoney(subtotal)}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2 font-bold">
+              <span>
+                {order.discount.kind === 'percent' ? t('discount.linePercent', { value: order.discount.value }) : t('discount.lineAmount')}
+                <span className="ms-1 font-normal text-ink-soft">· {order.discount.reason}</span>
+              </span>
+              <span className="num">−{formatMoney(discountAmount)}</span>
+            </div>
+            <Button size="xs" className="justify-self-start" disabled={busy !== null} onClick={onRemoveDiscount}>
+              {t('discount.remove')}
+            </Button>
+          </div>
         )}
         <div className="flex items-baseline justify-between">
           <span className="text-2xl font-bold">{t('common.total')}</span>

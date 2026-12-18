@@ -44,6 +44,7 @@ export type ServerOrder = {
   lines: ServerLine[];
   subtotal: number;
   total: number;
+  discount: { kind: 'percent' | 'amount'; value: number; amount: number; reason: string; approvedByName?: string } | null;
   billRequestedAt: string | null;
   createdAt: string;
   customer: CustomerDraft | null;

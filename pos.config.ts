@@ -70,7 +70,7 @@ export default defineConfig({
 
     // Coming later — switch on when the feature is released:
     kitchenDisplay: true, // kitchen screen at /kitchen (log in as a kitchen staff member)
-    discounts: false,
+    discounts: true, // money off a bill, always approved by a manager
     receiptPrinting: false,
     inventory: false,
     creditUdhar: false, // udhar: pay later, tracked per customer
