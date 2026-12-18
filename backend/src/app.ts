@@ -20,6 +20,8 @@ import { kitchenRoutes } from './modules/kitchen/kitchen.routes.ts';
 import { creditRoutes } from './modules/credit/credit.routes.ts';
 import { receiptsRoutes } from './modules/receipts/receipts.routes.ts';
 import { tablesRoutes } from './modules/tables/tables.routes.ts';
+import { fiscalRoutes } from './modules/fiscal/fiscal.routes.ts';
+import { fiscalService } from './modules/fiscal/fiscal.service.ts';
 
 /**
  * App factory — builds a configured Fastify instance without listening.
@@ -58,10 +60,23 @@ export async function buildApp(env: Env = defaultEnv, opts: FastifyServerOptions
       await v1.register(kitchenRoutes, { prefix: '/kitchen' });
       await v1.register(receiptsRoutes, { prefix: '/orders' });
       await v1.register(creditRoutes, { prefix: '/credit' });
+      await v1.register(fiscalRoutes, { prefix: '/fiscal' });
       await v1.register(staffRoutes, { prefix: '/staff', secret: env.SESSION_SECRET, hours: env.SESSION_HOURS });
     },
     { prefix: '/api/v1' },
   );
+
+  // Tax reporting: stop at startup if it is on but not set up, and resend failed invoices every 5 minutes.
+  if (fiscalService.enabled()) {
+    fiscalService.checkSetup();
+    if (env.NODE_ENV !== 'test') {
+      const timer = setInterval(() => {
+        fiscalService.retryDue().catch((e: unknown) => app.log.warn({ err: e }, 'tax invoice retry failed'));
+      }, 5 * 60_000);
+      timer.unref();
+      app.addHook('onClose', async () => clearInterval(timer));
+    }
+  }
 
   return app;
 }

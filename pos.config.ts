@@ -53,6 +53,13 @@ export default defineConfig({
     width: 42, // characters per line: 32 for 58 mm paper, 42 or 48 for 80 mm
   },
 
+  // ── Sales tax ─────────────────────────────────────────────
+  // Added to every bill after any discount. Leave percent at 0 if you don't charge tax.
+  tax: {
+    percent: 0, // e.g. 16
+    label: 'Sales tax', // printed on the bill, e.g. 'GST 16%'
+  },
+
   // ── Colours ───────────────────────────────────────────────
   // Only list the colours you want to change. Defaults = "Warm Paper" (design/00-style-guide.png).
   // Keep the rules: primary = the one main button, danger = remove only.
@@ -92,7 +99,7 @@ export default defineConfig({
     creditUdhar: false, // udhar: pay later, tracked per customer
     deals: true, // deal builder (burger + fries + drink)
     openItem: true, // sell something not on the menu
-    taxIntegration: false, // FBR / PRA / SRB invoices
+    taxIntegration: false, // send each paid bill to FBR / PRA / SRB: needs TAX_* in backend/.env (see README)
     offlineMode: false, // keep billing when the internet drops
   },
 });

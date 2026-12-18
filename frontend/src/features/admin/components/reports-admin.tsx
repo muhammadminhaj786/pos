@@ -3,13 +3,14 @@
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { businessDate } from '@pos/shared';
-import { formatMoney, posConfig } from '@pos/shared/config';
+import { formatMoney, isFeatureEnabled, posConfig } from '@pos/shared/config';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useErrorText } from '@/lib/use-error-text';
 import * as adminApi from '../api/admin';
 import { field, localName } from '../lib/text';
 import type { DayClose, DayCloseStatus } from '../types';
+import { UnsentInvoices } from './unsent-invoices';
 
 const { timeZone, dayStartsAtHour } = posConfig.business;
 const todayDate = () => businessDate(new Date(), timeZone, dayStartsAtHour);
@@ -58,6 +59,7 @@ export function ReportsAdmin() {
         )}
         <span className="ms-auto text-ink-soft">{t('dayStartsAt', { hour: dayStartsAtHour })}</span>
       </div>
+      {isFeatureEnabled('taxIntegration') && <UnsentInvoices />}
 
       {error !== null && <p className="rounded-xl bg-danger-tint p-3 text-lg font-bold text-danger">{errorText(error)}</p>}
       {!data || data.date !== date ? (

@@ -46,6 +46,8 @@ export type ServerOrder = {
   status: 'open' | 'sent' | 'paid' | 'void';
   lines: ServerLine[];
   subtotal: number;
+  /** Sales tax in rupees (0 when pos.config.ts → tax.percent is 0). */
+  tax?: number;
   total: number;
   discount: { kind: 'percent' | 'amount'; value: number; amount: number; reason: string; approvedByName?: string } | null;
   billRequestedAt: string | null;

@@ -1,5 +1,5 @@
 import { useLocale, useTranslations } from 'next-intl';
-import { formatMoney, isFeatureEnabled } from '@pos/shared/config';
+import { formatMoney, isFeatureEnabled, posConfig } from '@pos/shared/config';
 import type { Locale } from '@pos/shared/i18n';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -50,6 +50,7 @@ export function OrderPanel({
   onRemoveDiscount,
   subtotal,
   discountAmount,
+  taxAmount,
   onCancelOrder,
   customer,
   onEditCustomer,
@@ -78,6 +79,8 @@ export function OrderPanel({
   onRemoveDiscount: () => void;
   subtotal: number;
   discountAmount: number;
+  /** Sales tax in rupees (pos.config.ts → tax). 0 hides the line. */
+  taxAmount: number;
   onCancelOrder: () => void;
   /** Takeaway / delivery: who the order is for. undefined = not shown (tables). */
   customer?: CustomerDraft | null;
@@ -253,6 +256,20 @@ export function OrderPanel({
             <Button size="xs" className="justify-self-start" disabled={busy !== null} onClick={onRemoveDiscount}>
               {t('discount.remove')}
             </Button>
+          </div>
+        )}
+        {taxAmount > 0 && (
+          <div className="grid gap-1 text-lg">
+            {!order?.discount && (
+              <div className="flex justify-between">
+                <span>{t('discount.before')}</span>
+                <span className="num">{formatMoney(subtotal)}</span>
+              </div>
+            )}
+            <div className="flex justify-between">
+              <span>{posConfig.tax.label}</span>
+              <span className="num">+{formatMoney(taxAmount)}</span>
+            </div>
           </div>
         )}
         <div className="flex items-baseline justify-between">

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { orderTotals, type DiscountInput } from '@pos/shared';
-import { formatMoney, isFeatureEnabled } from '@pos/shared/config';
+import { formatMoney, isFeatureEnabled, posConfig } from '@pos/shared/config';
 import type { MenuItem } from '@pos/shared/schemas';
 import { isManagerLoggedIn, ManagerPinDialog, type ManagerApproval } from '@/features/auth';
 import { useRouter } from '@/i18n/navigation';
@@ -95,6 +95,7 @@ export function OrderScreen({
   const totals = orderTotals(
     [...savedActive, ...cart.lines.map((l) => ({ unitPrice: l.unitPrice, quantity: l.quantity }))],
     order?.discount ?? null,
+    posConfig.tax.percent,
   );
   const total = totals.total;
   const kitchenHasFood = savedActive.some((l) => l.status !== 'new');
@@ -262,6 +263,7 @@ export function OrderScreen({
         onRemoveDiscount={takeOffDiscount}
         subtotal={totals.subtotal}
         discountAmount={totals.discount}
+        taxAmount={totals.tax}
         onCancelOrder={() => setPinStep({ kind: 'cancel', needPin: kitchenHasFood && !isManagerLoggedIn() })}
         customer={target.type === 'dine_in' ? undefined : customer}
         onEditCustomer={() => setEditingCustomer(true)}

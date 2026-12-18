@@ -39,8 +39,8 @@ export const receiptsService = {
   async receipt(orderId: string, format: Format = 'json') {
     const o = await load(orderId);
     const r = posConfig.receipt;
-    const fiscal = (o as { fiscal?: { invoiceNumber?: string | null } | null }).fiscal;
-    const tax = (o as { tax?: number | null }).tax ?? 0;
+    const fiscal = o.fiscal?.status === 'sent' ? o.fiscal : null;
+    const tax = o.tax ?? 0;
     const receipt: Receipt = {
       restaurant: posConfig.restaurant.name.en,
       address: r.address,
@@ -59,10 +59,11 @@ export const receiptsService = {
       discount: o.discount?.amount ?? 0,
       discountLabel: o.discount ? (o.discount.kind === 'percent' ? `Discount ${o.discount.value}%` : 'Discount') : undefined,
       tax,
-      taxLabel: 'Sales tax',
+      taxLabel: posConfig.tax.label,
       total: o.total,
       payment: o.payment ? { method: METHOD_NAMES[o.payment.method] ?? o.payment.method, received: o.payment.received, change: o.payment.change } : null,
       fiscalNumber: fiscal?.invoiceNumber ?? null,
+      fiscalLabel: fiscal ? `${fiscal.authority.toUpperCase()} invoice` : undefined,
       currency: posConfig.currency.symbol,
     };
     return render(receiptText(receipt, r.width), receipt, format);

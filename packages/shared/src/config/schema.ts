@@ -56,7 +56,7 @@ const featuresSchema = z.strictObject({
   creditUdhar: z.boolean().default(false), // "udhar" — pay later, tracked per customer
   deals: z.boolean().default(false), // deal builder (e.g. burger + fries + drink)
   openItem: z.boolean().default(false), // sell an item that is not on the menu (custom name + price)
-  taxIntegration: z.boolean().default(false), // FBR / PRA / SRB invoice reporting
+  taxIntegration: z.boolean().default(false), // send each paid bill to FBR / PRA / SRB (set TAX_* in backend/.env)
   offlineMode: z.boolean().default(false), // keep billing when the internet drops, sync later
 });
 
@@ -102,6 +102,15 @@ export const posConfigSchema = z
         footer: z.string().default('Thank you! Please come again.'),
         /** Characters per line: 32 for 58 mm paper, 42 or 48 for 80 mm paper. */
         width: z.number().int().min(24).max(64).default(42),
+      })
+      .prefault({}),
+    /** Sales tax added to every bill (after any discount). 0 = no tax line. */
+    tax: z
+      .strictObject({
+        /** Percent of the bill after discount, e.g. 16. Ask your accountant which rate applies to you. */
+        percent: z.number().min(0).max(50).default(0),
+        /** Name printed on the bill, e.g. "GST 16%" or "PST". */
+        label: z.string().min(1).default('Sales tax'),
       })
       .prefault({}),
     theme: themeSchema.prefault({}),

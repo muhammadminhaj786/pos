@@ -39,6 +39,8 @@ export type Receipt = {
   payment: { method: string; received: number; change: number } | null;
   /** Fiscal invoice number from FBR / PRA / SRB, when sent. */
   fiscalNumber?: string | null;
+  /** e.g. "FBR invoice". Defaults to "Invoice". */
+  fiscalLabel?: string;
   currency: string;
 };
 
@@ -97,7 +99,7 @@ export function receiptText(r: Receipt, width = 42): string {
   } else {
     out.push(center('*** NOT PAID ***', width));
   }
-  if (r.fiscalNumber) out.push(...leftRight('Invoice', r.fiscalNumber, width));
+  if (r.fiscalNumber) out.push(...leftRight(r.fiscalLabel ?? 'Invoice', r.fiscalNumber, width));
   out.push(rule);
   out.push(center(r.footer, width));
   return out.join('\n') + '\n';

@@ -122,7 +122,9 @@ export function ReceiptView({ orderId }: { orderId: string }) {
           ) : (
             <p className="mt-2 text-center font-bold">{t('notPaid')}</p>
           )}
-          {receipt.fiscalNumber && <p className="mt-2 text-center">Invoice {receipt.fiscalNumber}</p>}
+          {receipt.fiscalNumber && <p className="mt-2 text-center">
+              {receipt.fiscalLabel ?? 'Invoice'} {receipt.fiscalNumber}
+            </p>}
           <hr className="my-2 border-dashed border-black" />
           <p className="text-center">{receipt.footer}</p>
         </article>

@@ -61,3 +61,14 @@ export type DayClose = {
 };
 
 export type DayCloseStatus = { date: string; summary: Summary; cashSales: number; udharCash: number; closed: DayClose | null };
+
+/** A paid bill the tax authority has not accepted yet. */
+export type UnsentInvoice = {
+  orderId: string;
+  number: number;
+  total: number;
+  paidAt: string | null;
+  status: 'pending' | 'failed';
+  attempts: number;
+  lastError: string | null;
+};

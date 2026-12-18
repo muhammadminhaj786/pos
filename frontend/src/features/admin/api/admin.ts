@@ -1,6 +1,6 @@
 import type { CategoryInput, MenuItemInput, MenuItemPatch, StaffInput, StaffPatch } from '@pos/shared/schemas';
 import { api } from '@/lib/api-client';
-import type { AdminStaff, Category, CreditCustomer, CreditEntry, DayClose, DayCloseStatus, MenuItem, Summary } from '../types';
+import type { AdminStaff, Category, CreditCustomer, CreditEntry, DayClose, DayCloseStatus, MenuItem, Summary, UnsentInvoice } from '../types';
 
 // ── Menu ───────────────────────────────────────────────
 export const listCategories = () => api<Category[]>('/menu/categories');
@@ -46,3 +46,7 @@ export const adjustCredit = (id: string, body: { amount: number; note: string })
   api<unknown>(`/credit/customers/${id}/adjust`, { method: 'POST', body });
 /** Find any customer (to give them an udhar limit the first time). */
 export const searchCustomers = (q: string) => api<CreditCustomer[]>(`/customers?q=${encodeURIComponent(q)}`);
+
+/** Tax authority invoices (features.taxIntegration). */
+export const listUnsentInvoices = () => api<UnsentInvoice[]>('/fiscal/unsent');
+export const retryInvoice = (orderId: string) => api<unknown>(`/fiscal/orders/${orderId}/retry`, { method: 'POST' });

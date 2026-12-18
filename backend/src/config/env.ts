@@ -21,6 +21,19 @@ const envSchema = z.object({
   SESSION_SECRET: z.preprocess((v) => (v === '' ? undefined : v), z.string().min(32).optional()),
   /** How long a login lasts (one shift). */
   SESSION_HOURS: z.coerce.number().positive().max(72).default(14),
+  /**
+   * Tax authority for features.taxIntegration: fbr (federal), pra (Punjab), srb (Sindh).
+   * 'fake' gives made-up invoice numbers for trying it out. Leave empty when the feature is off.
+   */
+  TAX_AUTHORITY: z.preprocess((v) => (v === '' ? undefined : v), z.enum(['fbr', 'pra', 'srb', 'fake']).optional()),
+  /** Invoice endpoint the authority gave you (sandbox first, then live). */
+  TAX_API_URL: z.preprocess((v) => (v === '' ? undefined : v), z.url().optional()),
+  /** Access token the authority issued for this POS. Never commit it. */
+  TAX_API_TOKEN: z.preprocess((v) => (v === '' ? undefined : v), z.string().optional()),
+  /** POS ID the authority registered for this counter. */
+  TAX_POS_ID: z.preprocess((v) => (v === '' ? undefined : v), z.string().optional()),
+  /** PCT (tariff) code for restaurant sales, if your authority asks for one per item. */
+  TAX_PCT_CODE: z.preprocess((v) => (v === '' ? undefined : v), z.string().optional()),
   CORS_ORIGINS: z
     .string()
     .default('http://localhost:3000')

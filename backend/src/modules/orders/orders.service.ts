@@ -1,6 +1,6 @@
 import { mongo, type HydratedDocument } from 'mongoose';
 import { orderTotals, priceItem } from '@pos/shared';
-import { isFeatureEnabled, type FeatureKey } from '@pos/shared/config';
+import { isFeatureEnabled, posConfig, type FeatureKey } from '@pos/shared/config';
 import type {
   DiscountRequest,
   AddLinesInput,
@@ -19,6 +19,7 @@ import { AppError, badRequest, conflict, notFound } from '../../lib/errors.ts';
 import type { SessionStaff } from '../../lib/session.ts';
 import { creditService } from '../credit/credit.service.ts';
 import { customersService } from '../customers/customers.service.ts';
+import { fiscalService } from '../fiscal/fiscal.service.ts';
 import { menuRepository } from '../menu/menu.repository.ts';
 import { stockService } from '../menu/stock.service.ts';
 import { staffService } from '../staff/staff.service.ts';
@@ -82,8 +83,9 @@ async function priceLines(input: CreateOrderInput['lines'], staffId: string, sen
  */
 function refresh(order: OrderDoc) {
   if (order.status !== 'open' && order.status !== 'sent') return;
-  const totals = orderTotals(order.lines, order.discount);
+  const totals = orderTotals(order.lines, order.discount, posConfig.tax.percent);
   order.subtotal = totals.subtotal;
+  order.tax = totals.tax;
   order.total = totals.total;
   if (order.discount) order.discount.amount = totals.discount;
   order.status = order.lines.some((l) => l.status === 'new') ? 'open' : 'sent';
@@ -399,6 +401,8 @@ export const ordersService = {
       throw conflict('ORDER_CHANGED', 'The bill changed. Check the new total and try again');
     }
     await credit?.commit();
-    return { orderId, total: order.total, received, change };
+    // Tax invoice: tried once now; if the authority is down the bill stays paid and is retried later.
+    const fiscal = fiscalService.enabled() ? await fiscalService.send(orderId) : null;
+    return { orderId, total: order.total, received, change, fiscal };
   },
 };

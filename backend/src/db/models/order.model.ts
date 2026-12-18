@@ -84,6 +84,26 @@ const orderSchema = new Schema(
     /** Lines that are not void. total = subtotal − discount + tax (see orderTotals in @pos/shared). */
     subtotal: { type: Number, required: true, default: 0 },
     total: { type: Number, required: true, default: 0 },
+    /** Sales tax in rupees (pos.config.ts → tax.percent), kept in step by refresh. */
+    tax: { type: Number, default: 0 },
+    /**
+     * Tax authority invoice (features.taxIntegration). Set when the bill is paid.
+     * pending → being sent, sent → invoiceNumber is printed on the bill, failed → retried later.
+     */
+    fiscal: {
+      type: new Schema(
+        {
+          authority: { type: String, required: true },
+          status: { type: String, enum: ['pending', 'sent', 'failed'], required: true },
+          invoiceNumber: { type: String, default: null },
+          attempts: { type: Number, default: 0 },
+          lastError: { type: String, default: null },
+          sentAt: { type: Date, default: null },
+        },
+        { _id: false },
+      ),
+      default: null,
+    },
     /** The table asked for the bill (blue on the tables screen). */
     billRequestedAt: { type: Date, default: null },
     /** Whole order cancelled before payment. */
@@ -121,6 +141,7 @@ orderSchema.index({ status: 1, tableNo: 1 });
 orderSchema.index({ 'payment.paidAt': 1 });
 orderSchema.index({ status: 1, type: 1 });
 orderSchema.index({ createdAt: -1 });
+orderSchema.index({ 'fiscal.status': 1 }, { sparse: true });
 orderSchema.index({ 'lines.status': 1, createdAt: -1 });
 
 export type Order = InferSchemaType<typeof orderSchema>;
