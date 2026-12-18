@@ -1,7 +1,7 @@
-import type { ManagerApproval } from '@pos/shared/schemas';
+import type { ManagerApproval, StaffInput, StaffPatch } from '@pos/shared/schemas';
 import { StaffModel } from '../../db/models/index.ts';
-import { AppError } from '../../lib/errors.ts';
-import { verifyPin } from '../../lib/pin.ts';
+import { AppError, conflict, notFound } from '../../lib/errors.ts';
+import { hashPin, verifyPin } from '../../lib/pin.ts';
 import type { SessionStaff } from '../../lib/session.ts';
 
 /**
@@ -58,6 +58,35 @@ export const staffService = {
     const manager = await checkPin(approval.managerId, approval.managerPin, 'WRONG_MANAGER_PIN');
     if (manager.role !== 'manager') throw new AppError(403, 'NOT_A_MANAGER', 'Only a manager can approve this');
     return manager;
+  },
+
+  // ── Manager screen ────────────────────────────────────────
+  /** Everyone, including people who left (isActive false). Never the PIN hash. */
+  listAll: async () => (await StaffModel.find().sort({ isActive: -1, name: 1 })).map((s) => s.toJSON()),
+
+  async create(input: StaffInput) {
+    const doc = await StaffModel.create({ name: input.name, role: input.role, avatarColor: input.avatarColor, pinHash: hashPin(input.pin) });
+    const { pinHash: _hidden, ...safe } = doc.toJSON() as Record<string, unknown>;
+    return safe;
+  },
+
+  /** The restaurant must always keep at least one active manager, or nobody could approve anything. */
+  async update(id: string, patch: StaffPatch) {
+    const doc = await StaffModel.findById(id);
+    if (!doc) throw notFound('Staff member');
+    const losesManager = doc.role === 'manager' && doc.isActive && ((patch.role && patch.role !== 'manager') || patch.isActive === false);
+    if (losesManager && (await StaffModel.countDocuments({ role: 'manager', isActive: true })) <= 1) {
+      throw conflict('LAST_MANAGER', 'Keep at least one active manager');
+    }
+    const { pin, ...rest } = patch;
+    doc.set(rest);
+    if (pin) {
+      doc.set('pinHash', hashPin(pin));
+      fails.delete(id);
+    }
+    await doc.save();
+    const { pinHash: _hidden, ...safe } = doc.toJSON() as Record<string, unknown>;
+    return safe;
   },
 
   /** Test helper: clear wrong-PIN locks. */

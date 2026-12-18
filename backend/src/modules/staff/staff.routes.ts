@@ -1,8 +1,9 @@
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
-import { loginSchema } from '@pos/shared/schemas';
+import { z } from 'zod';
+import { idSchema, loginSchema, staffInputSchema, staffPatchSchema } from '@pos/shared/schemas';
 import { StaffModel } from '../../db/models/index.ts';
 import { createSessionToken } from '../../lib/session.ts';
-import { currentStaff, requireStaff } from '../../plugins/auth.ts';
+import { currentStaff, requireRole, requireStaff } from '../../plugins/auth.ts';
 import { staffService } from './staff.service.ts';
 
 export const staffRoutes: FastifyPluginAsyncZod<{ secret: string; hours: number }> = async (app, opts) => {
@@ -20,4 +21,14 @@ export const staffRoutes: FastifyPluginAsyncZod<{ secret: string; hours: number 
 
   /** Who is logged in on this tablet. */
   app.get('/me', { preHandler: requireStaff }, async (req) => currentStaff(req));
+
+  // ── Manager screen ────────────────────────────────────────
+  const managerOnly = { preHandler: requireRole('manager') };
+  app.get('/all', managerOnly, () => staffService.listAll());
+  app.post('/', { ...managerOnly, schema: { body: staffInputSchema } }, async (req, reply) =>
+    reply.status(201).send(await staffService.create(req.body)),
+  );
+  app.patch('/:id', { ...managerOnly, schema: { params: z.object({ id: idSchema }), body: staffPatchSchema } }, (req) =>
+    staffService.update(req.params.id, req.body),
+  );
 };

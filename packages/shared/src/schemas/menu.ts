@@ -50,3 +50,33 @@ export type Category = z.infer<typeof categorySchema>;
 export type MenuItem = z.infer<typeof menuItemSchema>;
 export type OptionGroup = z.infer<typeof optionGroupSchema>;
 export type OptionChoice = z.infer<typeof optionChoiceSchema>;
+
+/** Manager screens: create or change a category. */
+export const categoryInputSchema = categorySchema.omit({ id: true }).extend({ sortOrder: z.number().int().default(0) });
+export const categoryPatchSchema = categorySchema.omit({ id: true }).partial();
+
+const uniqueIds = (list: { id: string }[]) => new Set(list.map((x) => x.id)).size === list.length;
+
+/** Manager screens: create or change a menu item. Prices are whole rupees. */
+export const menuItemInputSchema = menuItemSchema
+  .omit({ id: true })
+  .extend({
+    imageUrl: z.string().max(500).nullable().default(null),
+    emoji: z.string().max(16).nullable().default(null),
+    isAvailable: z.boolean().default(true),
+    optionGroups: z.array(optionGroupSchema).max(10).default([]),
+    sortOrder: z.number().int().default(0),
+  })
+  .refine((i) => uniqueIds(i.optionGroups), { message: 'Two option groups have the same id', path: ['optionGroups'] })
+  .refine((i) => i.optionGroups.every((g) => uniqueIds(g.choices)), { message: 'Two choices in one group have the same id', path: ['optionGroups'] });
+
+export const menuItemPatchSchema = menuItemSchema
+  .omit({ id: true })
+  .extend({ sortOrder: z.number().int() })
+  .partial();
+
+export const availabilitySchema = z.object({ isAvailable: z.boolean() });
+
+export type CategoryInput = z.infer<typeof categoryInputSchema>;
+export type MenuItemInput = z.infer<typeof menuItemInputSchema>;
+export type MenuItemPatch = z.infer<typeof menuItemPatchSchema>;
