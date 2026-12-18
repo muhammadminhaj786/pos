@@ -1,74 +1,249 @@
-import { priceItem } from '@pos/shared';
+import { mongo, type HydratedDocument } from 'mongoose';
+import { orderTotals, priceItem } from '@pos/shared';
 import { isFeatureEnabled, type FeatureKey } from '@pos/shared/config';
-import type { CreateOrderInput, OrderType, PayOrderInput, PaymentMethod } from '@pos/shared/schemas';
-import { nextSequence, OrderModel } from '../../db/models/index.ts';
-import { badRequest, notFound } from '../../lib/errors.ts';
+import type {
+  AddLinesInput,
+  CreateOrderInput,
+  ListOrdersQuery,
+  OrderType,
+  PayOrderInput,
+  PaymentMethod,
+  RemoveLineInput,
+  VoidOrderInput,
+} from '@pos/shared/schemas';
+import { nextSequence, OrderModel, type Order } from '../../db/models/index.ts';
+import { AppError, badRequest, conflict, notFound } from '../../lib/errors.ts';
+import type { SessionStaff } from '../../lib/session.ts';
 import { menuRepository } from '../menu/menu.repository.ts';
+import { staffService } from '../staff/staff.service.ts';
 
 /** pos.config.ts → features: switched-off features are refused here, not just hidden in the UI. */
 const ORDER_TYPE_FEATURE: Record<OrderType, FeatureKey> = { dine_in: 'dineIn', takeaway: 'takeaway', delivery: 'delivery' };
 const PAYMENT_FEATURE: Record<PaymentMethod, FeatureKey> = { cash: 'cashPayment', card: 'cardPayment', wallet: 'walletPayment' };
 
-const requireFeature = (key: FeatureKey) => {
+export const requireFeature = (key: FeatureKey) => {
   if (!isFeatureEnabled(key)) throw badRequest('FEATURE_DISABLED', `"${key}" is turned off for this restaurant`);
 };
+
+type OrderDoc = HydratedDocument<Order>;
+const ACTIVE = ['open', 'sent'] as const;
+
+/** API shape: the Mongo-only table lock stays inside the server. */
+export function toApiOrder(doc: OrderDoc) {
+  const json = doc.toJSON() as Record<string, unknown>;
+  delete json.tableLock;
+  return json;
+}
+
+/** Turns the tablet's lines (ids + options) into priced lines. Prices ALWAYS come from the server. */
+async function priceLines(input: CreateOrderInput['lines'], staffId: string, send: boolean) {
+  const items = await menuRepository.findItemsByIds(input.map((l) => l.menuItemId));
+  const byId = new Map(items.map((i) => [i.id, i]));
+  const now = new Date();
+
+  return input.map((l) => {
+    const item = byId.get(l.menuItemId);
+    if (!item) throw notFound(`Menu item ${l.menuItemId}`);
+    if (!item.isAvailable) throw badRequest('ITEM_UNAVAILABLE', `${item.name.en} is not available`);
+    // Same function the tablet uses to show the price, so the bill always matches the screen.
+    const priced = priceItem(item, l.choiceIds);
+    if (!priced.ok) throw badRequest(priced.code, `${item.name.en}: ${priced.message}`);
+    const choices = priced.choices.map(({ groupId, id, name, priceDelta }) => ({ groupId, id, name, priceDelta }));
+    return {
+      menuItemId: item.id,
+      name: item.name,
+      unitPrice: priced.unitPrice,
+      choices,
+      quantity: l.quantity,
+      note: l.note,
+      addedBy: staffId,
+      status: send ? ('sent' as const) : ('new' as const),
+      sentAt: send ? now : undefined,
+    };
+  });
+}
+
+/** Totals and open/sent status always follow the lines. */
+function refresh(order: OrderDoc) {
+  const totals = orderTotals(order.lines);
+  order.subtotal = totals.subtotal;
+  order.total = totals.total;
+  if (order.status === 'open' || order.status === 'sent') {
+    order.status = order.lines.some((l) => l.status === 'new') ? 'open' : 'sent';
+  }
+}
+
+async function load(orderId: string): Promise<OrderDoc> {
+  const order = await OrderModel.findById(orderId);
+  if (!order) throw notFound('Order');
+  return order;
+}
+
+function requireActive(order: OrderDoc) {
+  if (order.status === 'paid') throw badRequest('ALREADY_PAID', 'Order is already paid');
+  if (order.status === 'void') throw badRequest('ORDER_VOID', 'Order was cancelled');
+}
+
+/**
+ * Load → change → save. If another tablet saved the same order in between, Mongoose refuses
+ * the save (optimisticConcurrency) and we start again from the fresh copy.
+ */
+async function mutate(orderId: string, change: (order: OrderDoc) => void | Promise<void>) {
+  for (let attempt = 0; ; attempt++) {
+    const order = await load(orderId);
+    await change(order);
+    refresh(order);
+    try {
+      await order.save();
+      return toApiOrder(order);
+    } catch (e) {
+      if (e instanceof Error && e.name === 'VersionError' && attempt < 3) continue;
+      throw e;
+    }
+  }
+}
+
+const isDuplicateKey = (e: unknown) => e instanceof mongo.MongoServerError && e.code === 11000;
 
 /**
  * Business rules live here. Prices and totals are ALWAYS computed on the server —
  * the tablet only sends item ids and quantities.
  */
 export const ordersService = {
-  async create(input: CreateOrderInput, staffId?: string) {
+  async list(q: ListOrdersQuery) {
+    const filter: Record<string, unknown> = {};
+    if (q.active === 'true') filter.status = { $in: ACTIVE };
+    if (q.active === 'false') filter.status = { $nin: ACTIVE };
+    if (q.type) filter.type = q.type;
+    if (q.tableNo) filter.tableNo = q.tableNo;
+    if (q.from || q.to) filter.createdAt = { ...(q.from && { $gte: new Date(q.from) }), ...(q.to && { $lt: new Date(q.to) }) };
+    const docs = await OrderModel.find(filter).sort({ createdAt: -1 }).limit(q.limit);
+    return docs.map(toApiOrder);
+  },
+
+  get: async (orderId: string) => toApiOrder(await load(orderId)),
+
+  async create(input: CreateOrderInput, staff: SessionStaff) {
     requireFeature(ORDER_TYPE_FEATURE[input.type]);
-    if (input.type === 'dine_in' && !input.tableNo) {
-      throw badRequest('TABLE_REQUIRED', 'Dine-in orders need a table number');
-    }
-    const items = await menuRepository.findItemsByIds(input.lines.map((l) => l.menuItemId));
-    const byId = new Map(items.map((i) => [i.id, i]));
+    const isTable = input.type === 'dine_in';
+    if (isTable && !input.tableNo) throw badRequest('TABLE_REQUIRED', 'Dine-in orders need a table number');
 
-    const lines = input.lines.map((l) => {
-      const item = byId.get(l.menuItemId);
-      if (!item) throw notFound(`Menu item ${l.menuItemId}`);
-      if (!item.isAvailable) throw badRequest('ITEM_UNAVAILABLE', `${item.name.en} is not available`);
-      // Same function the tablet uses to show the price, so the bill always matches the screen.
-      const priced = priceItem(item, l.choiceIds);
-      if (!priced.ok) throw badRequest(priced.code, `${item.name.en}: ${priced.message}`);
-      const choices = priced.choices.map(({ groupId, id, name, priceDelta }) => ({ groupId, id, name, priceDelta }));
-      return { menuItemId: item.id, name: item.name, unitPrice: priced.unitPrice, choices, quantity: l.quantity, note: l.note };
-    });
-    const total = lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
-
-    // Single document insert → atomic, no transaction needed.
-    const order = await OrderModel.create({
+    const lines = await priceLines(input.lines, staff.id, input.send === true);
+    const order = new OrderModel({
       number: await nextSequence('order'),
       type: input.type,
-      tableNo: input.tableNo,
-      staffId,
+      tableNo: isTable ? input.tableNo : undefined,
+      tableLock: isTable ? input.tableNo : undefined,
+      staffId: staff.id,
       lines,
-      total,
     });
-    return order.toJSON();
+    refresh(order);
+    try {
+      await order.save();
+    } catch (e) {
+      if (isDuplicateKey(e)) {
+        throw new AppError(409, 'TABLE_HAS_ORDER', `Table ${input.tableNo} already has an open order`);
+      }
+      throw e;
+    }
+    return toApiOrder(order);
+  },
+
+  /** A second round for the same table, or more food before the first was sent. */
+  async addLines(orderId: string, input: AddLinesInput, staff: SessionStaff) {
+    const lines = await priceLines(input.lines, staff.id, input.send === true);
+    return mutate(orderId, (order) => {
+      requireActive(order);
+      order.lines.push(...lines);
+    });
+  },
+
+  /** Sends every line that is still `new` to the kitchen. */
+  async send(orderId: string) {
+    return mutate(orderId, (order) => {
+      requireActive(order);
+      const now = new Date();
+      let count = 0;
+      for (const line of order.lines) {
+        if (line.status === 'new') {
+          line.status = 'sent';
+          line.sentAt = now;
+          count++;
+        }
+      }
+      if (count === 0) throw badRequest('NOTHING_TO_SEND', 'All food is already with the kitchen');
+    });
+  },
+
+  /**
+   * Remove one line.
+   *  - Not sent yet → it simply disappears from the bill.
+   *  - Already with the kitchen → it stays on record as `void`, and (managerPinForVoid) needs a manager.
+   */
+  async removeLine(orderId: string, lineId: string, input: RemoveLineInput, staff: SessionStaff) {
+    return mutate(orderId, async (order) => {
+      requireActive(order);
+      const line = order.lines.id(lineId);
+      if (!line || line.status === 'void') throw notFound('Order line');
+      if (line.status === 'new') {
+        line.deleteOne();
+        return;
+      }
+      const approver = isFeatureEnabled('managerPinForVoid') ? await staffService.approveAsManager(staff, input) : staff;
+      line.status = 'void';
+      line.set({ voidedBy: approver.id, voidedAt: new Date(), voidReason: input.reason });
+    });
+  },
+
+  /** Cancel the whole order before payment. Food already sent needs a manager (managerPinForVoid). */
+  async voidOrder(orderId: string, input: VoidOrderInput, staff: SessionStaff) {
+    return mutate(orderId, async (order) => {
+      requireActive(order);
+      const kitchenHasFood = order.lines.some((l) => l.status === 'sent' || l.status === 'ready');
+      const approver =
+        kitchenHasFood && isFeatureEnabled('managerPinForVoid') ? await staffService.approveAsManager(staff, input) : staff;
+      order.status = 'void';
+      order.set({ voidedBy: approver.id, voidedAt: new Date(), voidReason: input.reason, tableLock: undefined });
+    });
+  },
+
+  /** The table asked for the bill. Shown in blue on the tables screen. */
+  async requestBill(orderId: string) {
+    return mutate(orderId, (order) => {
+      requireActive(order);
+      order.billRequestedAt = new Date();
+    });
   },
 
   async pay(orderId: string, input: PayOrderInput, staffId?: string) {
     requireFeature(PAYMENT_FEATURE[input.method]);
-    const order = await OrderModel.findById(orderId);
-    if (!order) throw notFound('Order');
+    const order = await load(orderId);
+    if (order.status === 'paid') throw badRequest('ALREADY_PAID', 'Order is already paid');
+    if (order.status === 'void') throw badRequest('ORDER_VOID', 'Order was cancelled');
+    if (order.lines.every((l) => l.status === 'void')) throw badRequest('EMPTY_ORDER', 'Order has no food on it');
     if (input.received < order.total) throw badRequest('NOT_ENOUGH', 'Received less than total');
 
     const change = input.received - order.total;
     // Conditional update: if two tablets press "Pay" at once, only one wins.
+    // The total is part of the filter too: if food was added after the cashier saw the bill, pay fails.
     const paid = await OrderModel.findOneAndUpdate(
-      { _id: orderId, status: { $ne: 'paid' } },
+      { _id: orderId, status: { $in: ACTIVE }, total: order.total },
       {
         $set: {
           status: 'paid',
           payment: { method: input.method, amount: order.total, received: input.received, change, staffId },
         },
+        $unset: { tableLock: 1 },
+        // Bump the version so an edit that loaded the order before this payment cannot save over it.
+        $inc: { __v: 1 },
       },
       { returnDocument: 'after' },
     );
-    if (!paid) throw badRequest('ALREADY_PAID', 'Order is already paid');
+    if (!paid) {
+      const now = await load(orderId);
+      if (now.status === 'paid') throw badRequest('ALREADY_PAID', 'Order is already paid');
+      throw conflict('ORDER_CHANGED', 'The bill changed. Check the new total and try again');
+    }
     return { orderId, total: order.total, received: input.received, change };
   },
 };

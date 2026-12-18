@@ -2,7 +2,10 @@ import { z } from 'zod';
 import { idSchema, rupeesSchema } from './common.ts';
 
 export const orderTypeSchema = z.enum(['dine_in', 'takeaway', 'delivery']);
+/** open = has food not yet sent to the kitchen · sent = all food sent · paid · void = cancelled. */
 export const orderStatusSchema = z.enum(['open', 'sent', 'paid', 'void']);
+/** new = on the bill, not sent yet · sent = kitchen has it · ready = kitchen finished it · void = removed. */
+export const lineStatusSchema = z.enum(['new', 'sent', 'ready', 'void']);
 export const paymentMethodSchema = z.enum(['cash', 'card', 'wallet']);
 
 export const orderLineInputSchema = z.object({
@@ -17,6 +20,41 @@ export const createOrderSchema = z.object({
   type: orderTypeSchema,
   tableNo: z.number().int().positive().optional(),
   lines: z.array(orderLineInputSchema).min(1),
+  /** true = send the food to the kitchen straight away. */
+  send: z.boolean().optional(),
+});
+
+/** Add more food to an order that is already open (a table orders a second round). */
+export const addLinesSchema = z.object({
+  lines: z.array(orderLineInputSchema).min(1),
+  send: z.boolean().optional(),
+});
+
+const managerFields = {
+  /** Needed when a waiter or cashier removes food the kitchen already has (managerPinForVoid). */
+  managerId: idSchema.optional(),
+  managerPin: z.string().regex(/^\d{4}$/).optional(),
+};
+
+export const removeLineSchema = z.object({
+  ...managerFields,
+  reason: z.string().trim().max(120).optional(),
+});
+
+export const voidOrderSchema = z.object({
+  ...managerFields,
+  reason: z.string().trim().min(1).max(120),
+});
+
+export const listOrdersQuerySchema = z.object({
+  /** true = only orders not yet paid or cancelled. */
+  active: z.enum(['true', 'false']).optional(),
+  type: orderTypeSchema.optional(),
+  tableNo: z.coerce.number().int().positive().optional(),
+  /** ISO date-time range on when the order was made. */
+  from: z.iso.datetime({ offset: true }).optional(),
+  to: z.iso.datetime({ offset: true }).optional(),
+  limit: z.coerce.number().int().min(1).max(500).default(100),
 });
 
 export const payOrderSchema = z.object({
@@ -26,6 +64,11 @@ export const payOrderSchema = z.object({
 
 export type OrderType = z.infer<typeof orderTypeSchema>;
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
+export type LineStatus = z.infer<typeof lineStatusSchema>;
+export type AddLinesInput = z.infer<typeof addLinesSchema>;
+export type RemoveLineInput = z.infer<typeof removeLineSchema>;
+export type VoidOrderInput = z.infer<typeof voidOrderSchema>;
+export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 export type PayOrderInput = z.infer<typeof payOrderSchema>;

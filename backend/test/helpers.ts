@@ -36,3 +36,15 @@ export async function itemNamed(app: FastifyInstance, en: string) {
   if (!item) throw new Error(`no menu item ${en}`);
   return item as { id: string; name: { en: string }; price: number; isAvailable: boolean } & Record<string, unknown>;
 }
+
+type Headers = Record<string, string>;
+
+/** POST/GET shortcuts that return { status, body }. */
+export async function post(app: FastifyInstance, headers: Headers, url: string, payload: unknown = {}) {
+  const res = await app.inject({ method: 'POST', url: `/api/v1${url}`, headers, payload: payload as Record<string, unknown> });
+  return { status: res.statusCode, body: res.json() };
+}
+export async function get(app: FastifyInstance, headers: Headers, url: string) {
+  const res = await app.inject({ url: `/api/v1${url}`, headers });
+  return { status: res.statusCode, body: res.json() };
+}

@@ -25,7 +25,15 @@ const orderLineSchema = new Schema({
   choices: { type: [lineChoiceSchema], default: [] },
   quantity: { type: Number, required: true, min: 1 },
   note: String,
+  /** new → sent (kitchen has it) → ready (kitchen done). void = removed after it was sent. */
+  status: { type: String, enum: ['new', 'sent', 'ready', 'void'], default: 'new', required: true },
+  addedBy: { type: Schema.Types.ObjectId, ref: 'Staff' },
+  sentAt: Date,
+  readyAt: Date,
+  /** Removing sent food: who allowed it (a manager when managerPinForVoid is on), when and why. */
   voidedBy: { type: Schema.Types.ObjectId, ref: 'Staff' },
+  voidedAt: Date,
+  voidReason: String,
 });
 
 const paymentSchema = new Schema(
@@ -49,12 +57,28 @@ const orderSchema = new Schema(
     status: { type: String, enum: ['open', 'sent', 'paid', 'void'], default: 'open', required: true },
     staffId: { type: Schema.Types.ObjectId, ref: 'Staff' },
     lines: { type: [orderLineSchema], default: [] },
+    /** Lines that are not void. total = subtotal − discount + tax (see orderTotals in @pos/shared). */
+    subtotal: { type: Number, required: true, default: 0 },
     total: { type: Number, required: true, default: 0 },
+    /** The table asked for the bill (blue on the tables screen). */
+    billRequestedAt: { type: Date, default: null },
+    /** Whole order cancelled before payment. */
+    voidedBy: { type: Schema.Types.ObjectId, ref: 'Staff' },
+    voidedAt: Date,
+    voidReason: String,
+    /**
+     * Set to the table number while a dine-in order is open, removed when paid or cancelled.
+     * A unique index on it means one table can never have two open orders, even if two tablets try at once.
+     */
+    tableLock: { type: Number, default: undefined },
     payment: { type: paymentSchema, default: null },
   },
-  { timestamps: true },
+  // optimisticConcurrency: two tablets editing the same order → the second save fails and is retried.
+  { timestamps: true, optimisticConcurrency: true },
 );
+orderSchema.index({ tableLock: 1 }, { unique: true, sparse: true });
 orderSchema.index({ status: 1, tableNo: 1 });
+orderSchema.index({ status: 1, type: 1 });
 orderSchema.index({ createdAt: -1 });
 
 export type Order = InferSchemaType<typeof orderSchema>;
