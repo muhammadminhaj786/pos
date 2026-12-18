@@ -4,3 +4,4 @@ export { ManagerOnly } from './components/manager-only';
 export { MenuAdmin } from './components/menu-admin';
 export { StaffAdmin } from './components/staff-admin';
 export type { AdminSection } from './types';
+export { ReportsAdmin } from './components/reports-admin';

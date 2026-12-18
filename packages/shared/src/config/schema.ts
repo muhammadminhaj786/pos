@@ -82,6 +82,15 @@ export const posConfigSchema = z
         banknotes: z.array(z.number().int().positive()).min(1).default([10, 20, 50, 100, 500, 1000, 5000]),
       })
       .prefault({}),
+    /** When a business day starts and ends, for reports and closing the day. */
+    business: z
+      .strictObject({
+        /** IANA time zone of the restaurant, e.g. Asia/Karachi. */
+        timeZone: z.string().default('Asia/Karachi'),
+        /** Hour (0–23) when a new business day starts. 6 = sales at 1 AM count to the night before. */
+        dayStartsAtHour: z.number().int().min(0).max(23).default(6),
+      })
+      .prefault({}),
     theme: themeSchema.prefault({}),
     features: featuresSchema.prefault({}),
   })

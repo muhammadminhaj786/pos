@@ -20,7 +20,7 @@ export function StaffMenu() {
         <span className="text-sm text-white/70">{t(`roles.${staff.role}`)}</span>
       </span>
       {staff.role === 'manager' && (
-        <Link href="/admin/menu" className="flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-3 font-bold">
+        <Link href="/admin" className="flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-3 font-bold">
           <Icon name="sliders" size={20} /> {t('admin.manage')}
         </Link>
       )}

@@ -107,7 +107,9 @@
     "FEATURE_DISABLED": "This is switched off for this restaurant.",
     "CUSTOMER_REQUIRED": "Delivery needs the customer's name, phone and address.",
     "CATEGORY_NOT_EMPTY": "This category still has items. Move or delete them first.",
-    "LAST_MANAGER": "There must always be at least one manager."
+    "LAST_MANAGER": "There must always be at least one manager.",
+    "DAY_ALREADY_CLOSED": "This day is already closed.",
+    "OPEN_ORDERS_LEFT": "Some orders are not paid yet. Tick the box to close anyway."
   },
   "customer": {
     "title": "Customer",
@@ -171,5 +173,53 @@
     "newPinHelp": "Leave empty to keep the old PIN.",
     "leftJob": "Left the job (hide from login)",
     "left": "Left"
+  },
+  "reports": {
+    "loading": "Loading…",
+    "dayBefore": "Day before",
+    "dayAfter": "Next day",
+    "today": "Today",
+    "dayStartsAt": "A day starts at {hour}:00",
+    "sales": "Sales",
+    "orders": "Paid orders",
+    "average": "Average bill",
+    "beforeDiscount": "Before discount",
+    "discounts": "Discounts",
+    "tax": "Tax",
+    "howPaid": "How people paid",
+    "orderTypes": "Order types",
+    "topItems": "Most sold",
+    "noSales": "No sales on this day.",
+    "byHour": "Sales by hour",
+    "method": {
+      "cash": "Cash",
+      "card": "Card",
+      "wallet": "JazzCash / Easypaisa",
+      "credit": "Udhar"
+    },
+    "type": {
+      "dine_in": "Dine in",
+      "takeaway": "Takeaway",
+      "delivery": "Delivery"
+    },
+    "voidOrders": "Cancelled orders: {count} ({amount})",
+    "voidLines": "Food removed after sending: {count} ({amount})",
+    "openNow": "Not paid yet: {count} orders ({amount})",
+    "closeTitle": "Close the day",
+    "cashSales": "Cash sales",
+    "openingCash": "Cash in the drawer at the start",
+    "expected": "Cash that should be in the drawer",
+    "countedCash": "Cash you counted",
+    "note": "Note (optional)",
+    "closeWithOpen": "{count} orders are not paid yet. Close anyway; they will count on the day they are paid.",
+    "closeButton": "Close the day",
+    "closeHelp": "A day can be closed once. The report is saved as it is now.",
+    "closedTitle": "Day closed",
+    "closedBy": "Closed by {name} at {time}",
+    "counted": "Counted",
+    "exact": "Exact, nothing missing",
+    "short": "{amount} short",
+    "over": "{amount} extra",
+    "pastCloses": "Closed days"
   }
 }

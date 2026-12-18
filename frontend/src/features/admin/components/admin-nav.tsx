@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { AdminSection } from '../types';
 
-const sections: AdminSection[] = ['menu', 'staff'];
+const sections: AdminSection[] = ['reports', 'menu', 'staff'];
 
 /** Manager screens: one tab per section, and a way back to the floor. */
 export function AdminNav({ active }: { active: AdminSection }) {

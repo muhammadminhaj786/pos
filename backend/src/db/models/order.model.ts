@@ -86,6 +86,7 @@ const orderSchema = new Schema(
 );
 orderSchema.index({ tableLock: 1 }, { unique: true, sparse: true });
 orderSchema.index({ status: 1, tableNo: 1 });
+orderSchema.index({ 'payment.paidAt': 1 });
 orderSchema.index({ status: 1, type: 1 });
 orderSchema.index({ createdAt: -1 });
 

@@ -1,6 +1,6 @@
 import type { CategoryInput, MenuItemInput, MenuItemPatch, StaffInput, StaffPatch } from '@pos/shared/schemas';
 import { api } from '@/lib/api-client';
-import type { AdminStaff, Category, MenuItem } from '../types';
+import type { AdminStaff, Category, DayClose, DayCloseStatus, MenuItem, Summary } from '../types';
 
 // ── Menu ───────────────────────────────────────────────
 export const listCategories = () => api<Category[]>('/menu/categories');
@@ -23,3 +23,10 @@ export const setAvailable = (id: string, isAvailable: boolean) =>
 export const listStaff = () => api<AdminStaff[]>('/staff/all');
 export const createStaff = (body: StaffInput) => api<AdminStaff>('/staff', { method: 'POST', body });
 export const updateStaff = (id: string, body: StaffPatch) => api<AdminStaff>(`/staff/${id}`, { method: 'PATCH', body });
+
+// ── Reports and closing the day ────────────────────────
+export const getSummary = (date: string) => api<Summary>(`/reports/summary?date=${date}`);
+export const getDayClose = (date: string) => api<DayCloseStatus>(`/reports/day-close?date=${date}`);
+export const listDayCloses = () => api<DayClose[]>('/reports/day-closes');
+export const closeDay = (body: { date: string; openingCash: number; countedCash: number; note?: string; closeWithOpenOrders: boolean }) =>
+  api<DayClose>('/reports/day-close', { method: 'POST', body });
