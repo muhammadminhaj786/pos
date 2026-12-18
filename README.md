@@ -76,8 +76,28 @@ This codebase is a **white-label wrapper**. One file at the repo root, [`pos.con
 | `restaurant.tableCount` | Tables on the tables screen |
 | `languages.enabled` / `default` | Language switcher and starting language. Enabling a language with no `frontend/messages/<code>.json` shows English. |
 | `currency` | Money symbol and cash-pad banknotes |
+| `business` | Time zone, and the hour a business day starts (6 = sales after midnight count to the night before) |
+| `receipt` | Address, phone, NTN/STRN, footer and paper width (32 characters for 58 mm, 42 or 48 for 80 mm) |
+| `tax` | Sales tax percent added after any discount (0 = none) and the name printed on the bill |
 | `theme` | Every colour. List only the ones you change. A colour that makes text hard to read gives a terminal warning. |
 | `features` | On/off switches. **Off = hidden on the tablet and refused by the API.** |
+
+### Features
+
+| Switch | What it does | Default in this repo |
+|---|---|---|
+| `dineIn` / `takeaway` / `delivery` | Order types. Delivery saves the customer (phone, address) for next time. | on |
+| `cashPayment` / `cardPayment` / `walletPayment` | Payment methods the API accepts | on |
+| `managerPinForVoid` | Removing food already sent to the kitchen needs a manager PIN | on |
+| `kitchenDisplay` | Kitchen screen at `/kitchen` (log in as a kitchen staff member) | on |
+| `discounts` | Money off a bill (percent or amount), always approved by a manager | on |
+| `receiptPrinting` | Bill print page (`/receipt/<orderId>`), plus text and ESC/POS output from the API for thermal printers | on |
+| `inventory` | Stock counts per item. Sold out at 0; a "few left" badge at 5 or less. Items without a count are unlimited. | on |
+| `deals` | Deals made of other menu items (e.g. 2 biryani + 2 drinks). Stock and kitchen tickets use the items inside. | on |
+| `openItem` | Sell something not on the menu (typed name and price), approved by a manager | on |
+| `creditUdhar` | Udhar: put a bill on a customer's account, take payments back, credit limits, ledger (Admin → Udhar) | **off** |
+| `taxIntegration` | Send each paid bill to FBR / PRA / SRB. See [Tax authority invoices](#tax-authority-invoices). | **off** |
+| `offlineMode` | Retry orders and payments through short connection drops; reopen app and menu offline. See [Offline mode](#offline-mode). | **off** |
 
 The file is validated at startup (`packages/shared/src/config/schema.ts`). A typo such as `delivry: false`, or a default language that isn't enabled, stops the app with a message saying what to fix. Restart `pnpm dev` after changing it.
 
@@ -141,25 +161,84 @@ The backend refuses to start with `USE_MEMORY_DB=true` when `NODE_ENV=production
 
 Other commands: `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm test`.
 
+## Going live
+
+Set these in `backend/.env` on the server. Never commit real values.
+
+| Variable | |
+|---|---|
+| `NODE_ENV=production` | Turns on the production checks below |
+| `SESSION_SECRET` | Required. At least 32 random characters, e.g. `openssl rand -hex 32`. Changing it logs every tablet out. |
+| `MONGODB_URI` with `USE_MEMORY_DB=false` | Your real database. In-memory is refused in production. |
+| `CORS_ORIGINS` | The address the tablets open, e.g. `http://192.168.1.10:3000` |
+| `TAX_*` | Only with `taxIntegration` (below) |
+
+And in `frontend/.env.local`: `NEXT_PUBLIC_API_URL`, the address of the API as the tablets see it.
+
+Before the first real day: set real staff and PINs (Admin → Staff) and delete the demo ones, enter the real menu and prices (Admin → Menu), and fill in `receipt` and `tax` in `pos.config.ts`.
+
+## Tax authority invoices
+
+With `features.taxIntegration` on, each paid bill is sent to the tax authority and its invoice number is printed on the bill.
+
+1. Register the POS with your authority (FBR for federal, PRA in Punjab, SRB in Sindh) and get their sandbox address, an access token and a POS ID.
+2. In `backend/.env`: `TAX_AUTHORITY=fbr` (or `pra`, `srb`), `TAX_API_URL`, `TAX_API_TOKEN`, `TAX_POS_ID`, and `TAX_PCT_CODE` if they ask for one. To try it with made-up numbers first: `TAX_AUTHORITY=fake` (refused in production).
+3. Set `tax.percent` and `tax.label` in `pos.config.ts`, then turn on `taxIntegration`. The backend refuses to start if a `TAX_*` value is missing.
+
+If the authority is down, the bill is still paid. The invoice is marked failed and sent again every 5 minutes (up to 10 tries); managers see unsent bills at the top of Admin → Reports and can press "Send again".
+
+> ⚠️ **Check the request format before going live.** `fbrStyleBody` in `backend/src/modules/fiscal/fiscal.adapter.ts` follows FBR's publicly described POS format (POSID, USIN, Items…) and has **not** been checked against the current official spec. PRA and SRB run their own systems and may use different fields. Compare it with the document your authority gives you and test on their sandbox. Only that one function should need changing. The QR code some authorities require on the bill is not printed yet.
+
+Different tax rates for card and cash payments are not supported yet: one `tax.percent` applies to every bill.
+
+## Offline mode
+
+**The best protection against internet drops is running the server inside the restaurant.** Put the backend, the frontend and MongoDB on one PC on the restaurant's network and point the tablets at it (`NEXT_PUBLIC_API_URL=http://<pc-address>:4000`). Then billing does not need the internet at all; only tax invoices do, and those retry by themselves.
+
+What is built for drops between the tablet and the server:
+
+- **Every write carries an `Idempotency-Key`** (always on). If the answer is lost and the tablet sends again, the server returns the first answer: no second order, no second payment. Answers are kept 24 hours.
+- **`features.offlineMode`:** a write that cannot reach the server keeps trying for up to 3 minutes with the same key, while an amber bar asks staff not to press again. A service worker (`frontend/public/sw.js`) lets the app and the menu reopen while the connection is down. Service workers only run on `https://` or `localhost` and in a production build.
+
+Not built: taking new orders while the server stays unreachable for long (that needs a database on each tablet that syncs later).
+
 ## API (v1)
 
-| Method | Path | |
-|---|---|---|
-| GET | `/health` | Liveness check |
-| GET | `/api/v1/menu/categories` | Categories with names in all languages |
-| GET | `/api/v1/menu/items?categoryId=` | Menu items |
-| POST | `/api/v1/orders` | Create an order (server calculates the total) |
-| POST | `/api/v1/orders/:id/pay` | Pay (server calculates change) |
-| GET | `/api/v1/staff` | Staff tiles for the login screen |
-| POST | `/api/v1/staff/login` | PIN check |
+All `/api/v1` routes except the menu, the staff list and login need `Authorization: Bearer <token>` from login. Writes may send an `Idempotency-Key` header.
+
+| Method | Path | Who | |
+|---|---|---|---|
+| GET | `/health` | anyone | Liveness check |
+| GET | `/api/v1/menu/categories`, `/menu/items` | anyone | Menu |
+| POST/PATCH/DELETE | `/api/v1/menu/categories…`, `/menu/items…` | manager | Edit the menu |
+| POST | `/api/v1/menu/items/:id/availability` | manager, cashier, kitchen | Mark sold out / back |
+| POST | `/api/v1/menu/items/:id/stock` | manager, kitchen | Set or add stock (`inventory`) |
+| GET, POST | `/api/v1/staff`, `/staff/login`, `/staff/me` | | Login tiles, PIN login, who am I |
+| GET, POST, PATCH | `/api/v1/staff/all`, `/staff`, `/staff/:id` | manager | Staff admin |
+| GET | `/api/v1/tables` | staff | Tables with their open orders |
+| GET, POST | `/api/v1/orders`, `/orders/:id` | staff | List, read, create (server prices everything) |
+| POST | `/api/v1/orders/:id/lines`, `/send`, `/lines/:lineId/remove`, `/void` | staff | Add food, send to kitchen, remove a line, cancel the order |
+| POST | `/api/v1/orders/:id/customer`, `/request-bill`, `/picked-up` | staff | Delivery customer, ask for bill, takeaway collected |
+| POST | `/api/v1/orders/:id/discount`, `/discount/remove`, `/open-item` | staff + manager PIN | `discounts`, `openItem` |
+| POST | `/api/v1/orders/:id/lines/:lineId/ready`, `/ready` | kitchen, manager | Mark dishes ready |
+| POST | `/api/v1/orders/:id/pay` | staff | Pay (server calculates change; sends the tax invoice when on) |
+| GET | `/api/v1/orders/:id/receipt?format=json\|text\|escpos`, `/kitchen-ticket` | staff | `receiptPrinting` |
+| GET | `/api/v1/kitchen/tickets` | kitchen, manager, cashier | Kitchen screen |
+| GET, POST | `/api/v1/customers`, `/customers/:id` | staff | Delivery customers by phone |
+| GET, POST | `/api/v1/reports/summary`, `/reports/day-close`, `/reports/day-closes` | manager (reading: cashier too) | Day report and closing the day |
+| GET, POST | `/api/v1/credit/customers…` | manager, cashier | Udhar accounts (`creditUdhar`) |
+| GET, POST | `/api/v1/fiscal/unsent`, `/fiscal/orders/:id/retry` | manager | Tax invoices (`taxIntegration`) |
 
 ## Next steps
 
-- [ ] Sessions: `@fastify/jwt` or cookie session, and rate-limit PIN attempts
-- [x] Order screen: categories, item cards, Half/Full and extras, remove confirmation, send to kitchen (`design/03`, `04`, `07`)
-- [ ] Payment screen (`design/05`, `06`; see `features/payment/README.md`). The order screen's Pay button already opens `/payment/<orderId>`.
-- [ ] Orders already sent for a table: load them on the order screen; removing a sent item needs the manager PIN (`design/07`)
-- [ ] Takeaway / Delivery buttons on the tables screen should open `/order/takeaway` and `/order/delivery` (the order screen already supports both)
-- [ ] Tables module in the API (the frontend uses `mockTables` for now)
-- [ ] Offline mode (service worker + local queue), since restaurant Wi-Fi drops
-- [ ] Receipt printing (ESC/POS)
+- [x] Staff sessions with signed tokens and PIN lockout; roles (waiter, cashier, manager, kitchen)
+- [x] Order screen, saved orders per table, removing sent food with a manager PIN
+- [x] Tables, takeaway and delivery from the API
+- [x] Menu, staff, reports and closing the day for managers
+- [x] Kitchen screen, discounts, receipt and kitchen ticket printing, stock, deals, open items, udhar
+- [x] Sales tax on the bill and tax authority invoices (format to be checked, see above)
+- [x] Safe resends and an offline app shell
+- [ ] Payment screen (`design/05`, `06`; see `features/payment/README.md`). The order screen's Pay button already opens `/payment/<orderId>`, and `POST /orders/:id/pay` is ready.
+- [ ] Tax QR code on the bill; separate card and cash tax rates
+- [ ] Full offline ordering (local database on the tablet, synced later)
+- [ ] Native-speaker review of the Urdu and Balochi text
