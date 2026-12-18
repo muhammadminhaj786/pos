@@ -14,6 +14,7 @@ import { healthRoutes } from './modules/health/health.routes.ts';
 import { menuRoutes } from './modules/menu/menu.routes.ts';
 import { ordersRoutes } from './modules/orders/orders.routes.ts';
 import { staffRoutes } from './modules/staff/staff.routes.ts';
+import { tablesRoutes } from './modules/tables/tables.routes.ts';
 
 /**
  * App factory — builds a configured Fastify instance without listening.
@@ -46,6 +47,7 @@ export async function buildApp(env: Env = defaultEnv, opts: FastifyServerOptions
     async (v1) => {
       await v1.register(menuRoutes, { prefix: '/menu' });
       await v1.register(ordersRoutes, { prefix: '/orders' });
+      await v1.register(tablesRoutes, { prefix: '/tables' });
       await v1.register(staffRoutes, { prefix: '/staff', secret: env.SESSION_SECRET, hours: env.SESSION_HOURS });
     },
     { prefix: '/api/v1' },

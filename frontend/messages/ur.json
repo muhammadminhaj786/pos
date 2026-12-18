@@ -35,7 +35,11 @@
     "free": "خالی",
     "eating": "کھانا جاری",
     "wantsBill": "بل چاہیے",
-    "tapToStart": "شروع کرنے کے لیے دبائیں"
+    "tapToStart": "شروع کرنے کے لیے دبائیں",
+    "foodReady": "{count} تیار",
+    "newTakeaway": "نیا پارسل",
+    "newDelivery": "نئی ڈیلیوری",
+    "readyToGo": "جانے کے لیے تیار"
   },
   "order": {
     "title": "میز {table} · نیا آرڈر",

@@ -35,7 +35,11 @@
     "free": "Free",
     "eating": "Eating",
     "wantsBill": "Wants bill",
-    "tapToStart": "Tap to start"
+    "tapToStart": "Tap to start",
+    "foodReady": "{count} ready",
+    "newTakeaway": "New takeaway",
+    "newDelivery": "New delivery",
+    "readyToGo": "Ready to go"
   },
   "order": {
     "title": "Table {table} · New order",

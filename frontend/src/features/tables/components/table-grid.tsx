@@ -22,7 +22,14 @@ export function TableGrid({ tables }: { tables: DiningTable[] }) {
           href={`/order/${tb.no}`}
           className={cn('flex flex-col justify-between rounded-2xl border-[3px] p-4', look[tb.status].box)}
         >
-          <span className="num text-6xl leading-none font-black">{tb.no}</span>
+          <span className="flex items-start justify-between">
+            <span className="num text-6xl leading-none font-black">{tb.no}</span>
+            {tb.readyCount ? (
+              <span className="flex items-center gap-1 rounded-lg bg-go px-2 py-1 text-base font-bold text-white">
+                <Icon name="check" size={18} stroke={3} /> {t('tables.foodReady', { count: tb.readyCount })}
+              </span>
+            ) : null}
+          </span>
           <span className={cn('flex items-center gap-2 text-xl font-extrabold', look[tb.status].text)}>
             <Icon name={look[tb.status].icon} size={22} stroke={3} /> {t(`tables.${tb.status}`)}
           </span>
