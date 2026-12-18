@@ -229,6 +229,48 @@ export const ordersService = {
     });
   },
 
+  /**
+   * Kitchen: one dish is ready (or not after all). Works on paid orders too: takeaway is often
+   * paid before it is cooked.
+   */
+  async setLineReady(orderId: string, lineId: string, ready: boolean) {
+    requireFeature('kitchenDisplay');
+    return mutate(orderId, (order) => {
+      if (order.status === 'void') throw badRequest('ORDER_VOID', 'Order was cancelled');
+      const line = order.lines.id(lineId);
+      if (!line || line.status === 'void' || line.status === 'new') throw notFound('Kitchen line');
+      line.status = ready ? 'ready' : 'sent';
+      line.set({ readyAt: ready ? new Date() : undefined, servedAt: undefined });
+    });
+  },
+
+  /** Kitchen: the whole ticket is ready. */
+  async setOrderReady(orderId: string) {
+    requireFeature('kitchenDisplay');
+    return mutate(orderId, (order) => {
+      if (order.status === 'void') throw badRequest('ORDER_VOID', 'Order was cancelled');
+      const now = new Date();
+      let count = 0;
+      for (const line of order.lines) {
+        if (line.status === 'sent') {
+          line.status = 'ready';
+          line.readyAt = now;
+          count++;
+        }
+      }
+      if (count === 0) throw badRequest('NOTHING_TO_COOK', 'Nothing is waiting in the kitchen for this order');
+    });
+  },
+
+  /** Waiter took the ready dishes to the table: the "food ready" badge goes away. */
+  async pickedUp(orderId: string) {
+    return mutate(orderId, (order) => {
+      if (order.status === 'void') throw badRequest('ORDER_VOID', 'Order was cancelled');
+      const now = new Date();
+      for (const line of order.lines) if (line.status === 'ready' && !line.servedAt) line.servedAt = now;
+    });
+  },
+
   /** The table asked for the bill. Shown in blue on the tables screen. */
   async requestBill(orderId: string) {
     return mutate(orderId, (order) => {

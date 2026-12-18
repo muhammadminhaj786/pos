@@ -28,4 +28,5 @@ export const removeLine = (orderId: string, lineId: string, approval?: ManagerAp
 export const voidOrder = (orderId: string, reason: string, approval?: ManagerApproval) =>
   api<ServerOrder>(`/orders/${orderId}/void`, { method: 'POST', body: { reason, ...approval } });
 
+export const pickedUp = (orderId: string) => api<ServerOrder>(`/orders/${orderId}/picked-up`, { method: 'POST' });
 export const requestBill = (orderId: string) => api<ServerOrder>(`/orders/${orderId}/request-bill`, { method: 'POST' });

@@ -78,7 +78,8 @@
     "reasonLeft": "Guest left",
     "reasonWrong": "Wrong order",
     "reasonComplaint": "Complaint",
-    "reasonOther": "Other"
+    "reasonOther": "Other",
+    "pickedUp": "Took {count} ready to the table"
   },
   "payment": {
     "title": "Take payment",
@@ -109,7 +110,8 @@
     "CATEGORY_NOT_EMPTY": "This category still has items. Move or delete them first.",
     "LAST_MANAGER": "There must always be at least one manager.",
     "DAY_ALREADY_CLOSED": "This day is already closed.",
-    "OPEN_ORDERS_LEFT": "Some orders are not paid yet. Tick the box to close anyway."
+    "OPEN_ORDERS_LEFT": "Some orders are not paid yet. Tick the box to close anyway.",
+    "NOTHING_TO_COOK": "Nothing is waiting in the kitchen for this order."
   },
   "customer": {
     "title": "Customer",
@@ -221,5 +223,19 @@
     "short": "{amount} short",
     "over": "{amount} extra",
     "pastCloses": "Closed days"
+  },
+  "kitchen": {
+    "title": "Kitchen",
+    "loading": "Loading…",
+    "nothingToCook": "Nothing to cook right now",
+    "readyRecently": "Just finished (tap Undo if it was a mistake)",
+    "undo": "Undo",
+    "table": "Table {no}",
+    "takeaway": "Takeaway",
+    "delivery": "Delivery",
+    "minutes": "{count} min",
+    "paid": "Paid",
+    "allReady": "All ready",
+    "turnedOff": "The kitchen screen is turned off in pos.config.ts."
   }
 }

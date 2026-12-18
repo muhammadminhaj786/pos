@@ -69,7 +69,7 @@ export default defineConfig({
     managerPinForVoid: true, // removing food already sent to kitchen needs a manager
 
     // Coming later — switch on when the feature is released:
-    kitchenDisplay: false,
+    kitchenDisplay: true, // kitchen screen at /kitchen (log in as a kitchen staff member)
     discounts: false,
     receiptPrinting: false,
     inventory: false,

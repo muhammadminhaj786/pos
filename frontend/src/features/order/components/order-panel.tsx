@@ -32,6 +32,7 @@ export function OrderPanel({
   onSend,
   onAskRemoveSaved,
   onRequestBill,
+  onPickedUp,
   onCancelOrder,
   customer,
   onEditCustomer,
@@ -52,6 +53,7 @@ export function OrderPanel({
   onSend: () => void;
   onAskRemoveSaved: (line: ServerLine) => void;
   onRequestBill: () => void;
+  onPickedUp: () => void;
   onCancelOrder: () => void;
   /** Takeaway / delivery: who the order is for. undefined = not shown (tables). */
   customer?: CustomerDraft | null;
@@ -64,6 +66,7 @@ export function OrderPanel({
   const empty = lines.length === 0 && saved.length === 0;
   const canSend = (lines.length > 0 || unsentSaved) && busy === null && !sent;
   const canPay = !empty && busy === null && !sent;
+  const readyWaiting = saved.filter((l) => l.status === 'ready' && !l.servedAt).length;
   const statusText = { new: t('order.notSent'), sent: t('order.withKitchen'), ready: t('order.ready'), void: '' } as const;
 
   return (
@@ -109,6 +112,11 @@ export function OrderPanel({
                 {t('order.askBill')}
               </Button>
             ))}
+          {readyWaiting > 0 && (
+            <Button size="xs" variant="go" icon="check" disabled={busy !== null} onClick={onPickedUp}>
+              {t('order.pickedUp', { count: readyWaiting })}
+            </Button>
+          )}
           <Button size="xs" variant="dangerOutline" icon="x" className="ms-auto" disabled={busy !== null} onClick={onCancelOrder}>
             {t('order.cancelOrder')}
           </Button>

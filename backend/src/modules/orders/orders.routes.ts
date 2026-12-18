@@ -4,13 +4,14 @@ import {
   addLinesSchema,
   createOrderSchema,
   idSchema,
+  lineReadySchema,
   listOrdersQuerySchema,
   payOrderSchema,
   removeLineSchema,
   setCustomerSchema,
   voidOrderSchema,
 } from '@pos/shared/schemas';
-import { currentStaff, requireStaff } from '../../plugins/auth.ts';
+import { currentStaff, requireRole, requireStaff } from '../../plugins/auth.ts';
 import { ordersService as service } from './orders.service.ts';
 
 const orderParams = z.object({ id: idSchema });
@@ -47,6 +48,14 @@ export const ordersRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post('/:id/void', { schema: { params: orderParams, body: voidOrderSchema } }, (req) =>
     service.voidOrder(req.params.id, req.body, currentStaff(req)),
   );
+
+  // Kitchen screen
+  const kitchenOnly = { preHandler: requireRole('kitchen', 'manager') };
+  app.post('/:id/lines/:lineId/ready', { ...kitchenOnly, schema: { params: lineParams, body: lineReadySchema } }, (req) =>
+    service.setLineReady(req.params.id, req.params.lineId, req.body.ready),
+  );
+  app.post('/:id/ready', { ...kitchenOnly, schema: { params: orderParams } }, (req) => service.setOrderReady(req.params.id));
+  app.post('/:id/picked-up', { schema: { params: orderParams } }, (req) => service.pickedUp(req.params.id));
 
   app.post('/:id/request-bill', { schema: { params: orderParams } }, (req) => service.requestBill(req.params.id));
 

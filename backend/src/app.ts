@@ -16,6 +16,7 @@ import { ordersRoutes } from './modules/orders/orders.routes.ts';
 import { staffRoutes } from './modules/staff/staff.routes.ts';
 import { customersRoutes } from './modules/customers/customers.routes.ts';
 import { reportsRoutes } from './modules/reports/reports.routes.ts';
+import { kitchenRoutes } from './modules/kitchen/kitchen.routes.ts';
 import { tablesRoutes } from './modules/tables/tables.routes.ts';
 
 /**
@@ -52,6 +53,7 @@ export async function buildApp(env: Env = defaultEnv, opts: FastifyServerOptions
       await v1.register(tablesRoutes, { prefix: '/tables' });
       await v1.register(customersRoutes, { prefix: '/customers' });
       await v1.register(reportsRoutes, { prefix: '/reports' });
+      await v1.register(kitchenRoutes, { prefix: '/kitchen' });
       await v1.register(staffRoutes, { prefix: '/staff', secret: env.SESSION_SECRET, hours: env.SESSION_HOURS });
     },
     { prefix: '/api/v1' },

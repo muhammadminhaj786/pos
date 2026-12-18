@@ -8,7 +8,7 @@ import { useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api-client';
 import { useErrorText } from '@/lib/use-error-text';
 import { setOrderCustomer } from '../api/customers';
-import { addLines, createOrder, findTableOrder, getOrder, removeLine, requestBill, sendOrder, voidOrder } from '../api/orders';
+import { addLines, createOrder, findTableOrder, getOrder, pickedUp, removeLine, requestBill, sendOrder, voidOrder } from '../api/orders';
 import { useCart } from '../hooks/use-cart';
 import type { CustomerDraft, Menu, OrderTarget, ServerLine, ServerOrder } from '../types';
 import { CategoryRail } from './category-rail';
@@ -161,6 +161,18 @@ export function OrderScreen({
     setBusy(null);
   };
 
+  const markPickedUp = async () => {
+    if (!order) return;
+    setBusy('bill');
+    setError(null);
+    try {
+      setOrder(await pickedUp(order.id));
+    } catch (e) {
+      setError(errorText(e));
+    }
+    setBusy(null);
+  };
+
   const removeSaved = async (line: ServerLine, approval?: ManagerApproval) => {
     if (!order) return;
     const updated = await removeLine(order.id, line.id, approval);
@@ -216,6 +228,7 @@ export function OrderScreen({
         onPay={() => submit('pay')}
         onSend={() => submit('send')}
         onRequestBill={askBill}
+        onPickedUp={markPickedUp}
         onCancelOrder={() => setPinStep({ kind: 'cancel', needPin: kitchenHasFood && !isManagerLoggedIn() })}
         customer={target.type === 'dine_in' ? undefined : customer}
         onEditCustomer={() => setEditingCustomer(true)}

@@ -30,6 +30,8 @@ const orderLineSchema = new Schema({
   addedBy: { type: Schema.Types.ObjectId, ref: 'Staff' },
   sentAt: Date,
   readyAt: Date,
+  /** The waiter took the ready dish to the table (clears the "food ready" badge). */
+  servedAt: Date,
   /** Removing sent food: who allowed it (a manager when managerPinForVoid is on), when and why. */
   voidedBy: { type: Schema.Types.ObjectId, ref: 'Staff' },
   voidedAt: Date,
@@ -89,6 +91,7 @@ orderSchema.index({ status: 1, tableNo: 1 });
 orderSchema.index({ 'payment.paidAt': 1 });
 orderSchema.index({ status: 1, type: 1 });
 orderSchema.index({ createdAt: -1 });
+orderSchema.index({ 'lines.status': 1, createdAt: -1 });
 
 export type Order = InferSchemaType<typeof orderSchema>;
 export const OrderModel = model('Order', orderSchema);

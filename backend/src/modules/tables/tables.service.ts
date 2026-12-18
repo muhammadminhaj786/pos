@@ -21,7 +21,7 @@ export type TableView = {
 export const tablesService = {
   async list(now = Date.now()): Promise<TableView[]> {
     const open = await OrderModel.find({ type: 'dine_in', status: { $in: ['open', 'sent'] } })
-      .select('number tableNo total billRequestedAt createdAt lines.status')
+      .select('number tableNo total billRequestedAt createdAt lines.status lines.servedAt')
       .lean();
     const byTable = new Map(open.map((o) => [o.tableNo, o]));
 
@@ -38,7 +38,7 @@ export const tablesService = {
         orderNumber: o.number,
         total: o.total,
         minutes: Math.max(0, Math.floor((now - new Date(o.createdAt).getTime()) / 60_000)),
-        readyCount: o.lines.filter((l) => l.status === 'ready').length,
+        readyCount: o.lines.filter((l) => l.status === 'ready' && !l.servedAt).length,
       };
     });
   },

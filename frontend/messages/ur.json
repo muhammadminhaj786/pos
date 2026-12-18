@@ -78,7 +78,8 @@
     "reasonLeft": "مہمان چلے گئے",
     "reasonWrong": "غلط آرڈر",
     "reasonComplaint": "شکایت",
-    "reasonOther": "کوئی اور وجہ"
+    "reasonOther": "کوئی اور وجہ",
+    "pickedUp": "{count} تیار چیزیں میز پر پہنچا دیں"
   },
   "payment": {
     "title": "ادائیگی لیں",
@@ -109,7 +110,8 @@
     "CATEGORY_NOT_EMPTY": "اس کیٹیگری میں ابھی چیزیں ہیں۔ پہلے انہیں ہٹائیں یا منتقل کریں۔",
     "LAST_MANAGER": "کم از کم ایک مینیجر ہمیشہ ہونا چاہیے۔",
     "DAY_ALREADY_CLOSED": "یہ دن پہلے ہی بند ہو چکا ہے۔",
-    "OPEN_ORDERS_LEFT": "کچھ آرڈر ابھی ادا نہیں ہوئے۔ پھر بھی بند کرنا ہو تو خانے پر نشان لگائیں۔"
+    "OPEN_ORDERS_LEFT": "کچھ آرڈر ابھی ادا نہیں ہوئے۔ پھر بھی بند کرنا ہو تو خانے پر نشان لگائیں۔",
+    "NOTHING_TO_COOK": "اس آرڈر کا کچن میں کچھ باقی نہیں۔"
   },
   "customer": {
     "title": "گاہک",
@@ -221,5 +223,19 @@
     "short": "{amount} کم",
     "over": "{amount} زیادہ",
     "pastCloses": "بند کیے گئے دن"
+  },
+  "kitchen": {
+    "title": "کچن",
+    "loading": "لوڈ ہو رہا ہے…",
+    "nothingToCook": "ابھی پکانے کو کچھ نہیں",
+    "readyRecently": "ابھی تیار ہوا (غلطی ہو تو واپس کریں دبائیں)",
+    "undo": "واپس کریں",
+    "table": "میز {no}",
+    "takeaway": "ٹیک اوے",
+    "delivery": "ڈیلیوری",
+    "minutes": "{count} منٹ",
+    "paid": "ادا شدہ",
+    "allReady": "سب تیار",
+    "turnedOff": "کچن اسکرین pos.config.ts میں بند ہے۔"
   }
 }

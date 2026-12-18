@@ -27,6 +27,8 @@ export type ServerLine = {
   quantity: number;
   note?: string;
   status: 'new' | 'sent' | 'ready' | 'void';
+  /** The waiter took the ready dish to the table. */
+  servedAt?: string;
 };
 
 /** Name, phone and address typed on the delivery form. */

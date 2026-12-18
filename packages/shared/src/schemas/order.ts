@@ -69,6 +69,9 @@ export const payOrderSchema = z.object({
 
 export type OrderType = z.infer<typeof orderTypeSchema>;
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
+/** Kitchen: a dish is ready (or, by mistake, not ready after all). */
+export const lineReadySchema = z.object({ ready: z.boolean().default(true) });
+
 export type LineStatus = z.infer<typeof lineStatusSchema>;
 export type SetCustomerInput = z.infer<typeof setCustomerSchema>;
 export type AddLinesInput = z.infer<typeof addLinesSchema>;
