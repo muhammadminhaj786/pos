@@ -349,5 +349,8 @@
     "tries": "{count, plural, one {# try} other {# tries}}",
     "retry": "Send again",
     "retrying": "Sending…"
+  },
+  "connection": {
+    "retrying": "No connection to the server. Trying again… Please don't press the button again."
   }
 }

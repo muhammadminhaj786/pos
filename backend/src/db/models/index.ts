@@ -6,3 +6,4 @@ export { nextSequence } from './counter.model.ts';
 export { CustomerModel, type Customer } from './customer.model.ts';
 export { DayCloseModel, type DayClose } from './day-close.model.ts';
 export { CreditEntryModel, type CreditEntry } from './credit-entry.model.ts';
+export { IdempotencyKeyModel, type IdempotencyKey } from './idempotency-key.model.ts';

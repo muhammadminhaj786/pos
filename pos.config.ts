@@ -100,6 +100,6 @@ export default defineConfig({
     deals: true, // deal builder (burger + fries + drink)
     openItem: true, // sell something not on the menu
     taxIntegration: false, // send each paid bill to FBR / PRA / SRB: needs TAX_* in backend/.env (see README)
-    offlineMode: false, // keep billing when the internet drops
+    offlineMode: false, // retry orders/payments through short drops, reopen app + menu offline (needs https; see README)
   },
 });

@@ -57,7 +57,7 @@ const featuresSchema = z.strictObject({
   deals: z.boolean().default(false), // deal builder (e.g. burger + fries + drink)
   openItem: z.boolean().default(false), // sell an item that is not on the menu (custom name + price)
   taxIntegration: z.boolean().default(false), // send each paid bill to FBR / PRA / SRB (set TAX_* in backend/.env)
-  offlineMode: z.boolean().default(false), // keep billing when the internet drops, sync later
+  offlineMode: z.boolean().default(false), // retry writes through short drops, cache app + menu (service worker)
 });
 
 export const posConfigSchema = z

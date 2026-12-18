@@ -1,3 +1,5 @@
+import { isFeatureEnabled } from '@pos/shared/config';
+import { connection, newRequestKey } from './connection';
 import { env } from './env';
 import { clearSession, getSessionToken } from './session';
 
@@ -14,17 +16,48 @@ export class ApiError extends Error {
 
 type Options = Omit<RequestInit, 'body'> & { body?: unknown };
 
+/** How long a write keeps trying after the connection drops (features.offlineMode). */
+const RETRY_FOR_MS = 3 * 60_000;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 export async function api<T>(path: string, { body, headers, ...init }: Options = {}): Promise<T> {
-  let res: Response;
-  try {
-    res = await fetch(`${env.NEXT_PUBLIC_API_URL}/api/v1${path}`, {
+  const isWrite = (init.method ?? 'GET').toUpperCase() !== 'GET';
+  // Every write carries a key: if it is sent again after a dropped connection, the server
+  // returns the first answer instead of making a second order or taking a second payment.
+  const key = isWrite ? newRequestKey() : undefined;
+  const keepTrying = isWrite && isFeatureEnabled('offlineMode');
+  const send = () =>
+    fetch(`${env.NEXT_PUBLIC_API_URL}/api/v1${path}`, {
       ...init,
-      headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...authHeader(), ...headers },
+      headers: {
+        ...(body ? { 'content-type': 'application/json' } : {}),
+        ...(key ? { 'idempotency-key': key } : {}),
+        ...authHeader(),
+        ...headers,
+      },
       body: body ? JSON.stringify(body) : undefined,
     });
-  } catch {
-    throw new ApiError(0, 'NETWORK', 'Cannot reach server');
+
+  let res: Response | null = null;
+  let started = 0; // set on the first failure (Date.now() is not allowed while Next prerenders)
+  for (let wait = 1000; ; wait = Math.min(wait * 2, 10_000)) {
+    try {
+      res = await send();
+      // The first try is still running on the server (the answer was lost on the way back).
+      if (keepTrying && res.status === 409 && (await res.clone().json().catch(() => null))?.error?.code === 'REQUEST_IN_PROGRESS') {
+        res = null;
+      }
+    } catch {
+      res = null;
+    }
+    if (res || !keepTrying) break;
+    started ||= Date.now();
+    if (Date.now() - started > RETRY_FOR_MS) break;
+    connection.set('retrying');
+    await sleep(wait);
   }
+  if (keepTrying) connection.set('online');
+  if (!res) throw new ApiError(0, 'NETWORK', 'Cannot reach server');
   if (!res.ok) {
     const data = await res.json().catch(() => null);
     // The session ran out or was signed out elsewhere: back to the login screen.
