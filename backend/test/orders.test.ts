@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildTestApp } from './helpers.ts';
+import { buildTestApp, loginAs } from './helpers.ts';
 
 test('order flow: server computes total and change; double pay is rejected', async (t) => {
   const app = await buildTestApp();
   t.after(() => app.close());
+  const headers = await loginAs(app, 'Sara');
 
   const items = (await app.inject({ url: '/api/v1/menu/items' })).json();
   const biryani = items.find((i: { name: { en: string } }) => i.name.en === 'Chicken Biryani');
@@ -15,6 +16,7 @@ test('order flow: server computes total and change; double pay is rejected', asy
 
   const created = await app.inject({
     method: 'POST',
+    headers,
     url: '/api/v1/orders',
     payload: { type: 'dine_in', tableNo: 5, lines: [{ menuItemId: biryani.id, quantity: 2 }] },
   });
@@ -25,6 +27,7 @@ test('order flow: server computes total and change; double pay is rejected', asy
 
   const paid = await app.inject({
     method: 'POST',
+    headers,
     url: `/api/v1/orders/${order.id}/pay`,
     payload: { method: 'cash', received: 1000 },
   });
@@ -33,6 +36,7 @@ test('order flow: server computes total and change; double pay is rejected', asy
 
   const again = await app.inject({
     method: 'POST',
+    headers,
     url: `/api/v1/orders/${order.id}/pay`,
     payload: { method: 'cash', received: 1000 },
   });
@@ -42,6 +46,7 @@ test('order flow: server computes total and change; double pay is rejected', asy
 test('options: server prices Half + Raita, snapshots choices, refuses unknown or sold-out', async (t) => {
   const app = await buildTestApp();
   t.after(() => app.close());
+  const headers = await loginAs(app, 'Sara');
 
   const items = (await app.inject({ url: '/api/v1/menu/items' })).json();
   const biryani = items.find((i: { name: { en: string } }) => i.name.en === 'Chicken Biryani');
@@ -49,6 +54,7 @@ test('options: server prices Half + Raita, snapshots choices, refuses unknown or
 
   const res = await app.inject({
     method: 'POST',
+    headers,
     url: '/api/v1/orders',
     payload: { type: 'dine_in', tableNo: 3, lines: [{ menuItemId: biryani.id, quantity: 2, choiceIds: ['half', 'raita'] }] },
   });
@@ -60,6 +66,7 @@ test('options: server prices Half + Raita, snapshots choices, refuses unknown or
 
   const unknown = await app.inject({
     method: 'POST',
+    headers,
     url: '/api/v1/orders',
     payload: { type: 'dine_in', tableNo: 3, lines: [{ menuItemId: biryani.id, quantity: 1, choiceIds: ['cheese'] }] },
   });
@@ -68,6 +75,7 @@ test('options: server prices Half + Raita, snapshots choices, refuses unknown or
   const soldOut = items.find((i: { isAvailable: boolean }) => !i.isAvailable);
   const refused = await app.inject({
     method: 'POST',
+    headers,
     url: '/api/v1/orders',
     payload: { type: 'dine_in', tableNo: 3, lines: [{ menuItemId: soldOut.id, quantity: 1 }] },
   });
@@ -77,7 +85,8 @@ test('options: server prices Half + Raita, snapshots choices, refuses unknown or
 test('invalid order body returns 400 VALIDATION', async (t) => {
   const app = await buildTestApp();
   t.after(() => app.close());
-  const res = await app.inject({ method: 'POST', url: '/api/v1/orders', payload: { type: 'x' } });
+  const headers = await loginAs(app, 'Sara');
+  const res = await app.inject({ method: 'POST', url: '/api/v1/orders', headers, payload: { type: 'x' } });
   assert.equal(res.statusCode, 400);
   assert.equal(res.json().error.code, 'VALIDATION');
 });
@@ -85,6 +94,7 @@ test('invalid order body returns 400 VALIDATION', async (t) => {
 test('staff login: right PIN ok, wrong PIN 401, PIN hash never exposed', async (t) => {
   const app = await buildTestApp();
   t.after(() => app.close());
+  const headers = await loginAs(app, 'Sara');
 
   const staff = (await app.inject({ url: '/api/v1/staff' })).json();
   const ali = staff.find((s: { name: string }) => s.name === 'Ali');
@@ -99,6 +109,7 @@ test('staff login: right PIN ok, wrong PIN 401, PIN hash never exposed', async (
 test('orders respect pos.config.ts feature switches', async (t) => {
   const { posConfig } = await import('@pos/shared/config');
   const app = await buildTestApp();
+  const headers = await loginAs(app, 'Sara');
   const saved = posConfig.features.delivery;
   t.after(async () => {
     posConfig.features.delivery = saved;
@@ -109,6 +120,7 @@ test('orders respect pos.config.ts feature switches', async (t) => {
   posConfig.features.delivery = false;
   const res = await app.inject({
     method: 'POST',
+    headers,
     url: '/api/v1/orders',
     payload: { type: 'delivery', lines: [{ menuItemId: item.id, quantity: 1 }] },
   });

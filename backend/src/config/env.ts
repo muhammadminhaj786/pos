@@ -17,6 +17,10 @@ const envSchema = z.object({
    * Data is lost on restart. Never allowed in production.
    */
   USE_MEMORY_DB: bool,
+  /** Signs login sessions. Any long random string; changing it logs everyone out. Required in production. */
+  SESSION_SECRET: z.preprocess((v) => (v === '' ? undefined : v), z.string().min(32).optional()),
+  /** How long a login lasts (one shift). */
+  SESSION_HOURS: z.coerce.number().positive().max(72).default(14),
   CORS_ORIGINS: z
     .string()
     .default('http://localhost:3000')
@@ -33,5 +37,13 @@ if (parsed.data.NODE_ENV === 'production' && parsed.data.USE_MEMORY_DB) {
   process.exit(1);
 }
 
-export const env = parsed.data;
+if (parsed.data.NODE_ENV === 'production' && !parsed.data.SESSION_SECRET) {
+  console.error('SESSION_SECRET is required in production (at least 32 random characters)');
+  process.exit(1);
+}
+
+/** Dev/test only fallback, so `pnpm dev` works with no setup. Production must set SESSION_SECRET. */
+const DEV_SECRET = 'dev-only-session-secret-change-me-in-production!!';
+
+export const env = { ...parsed.data, SESSION_SECRET: parsed.data.SESSION_SECRET ?? DEV_SECRET };
 export type Env = typeof env;

@@ -1,10 +1,7 @@
-import { randomBytes, scryptSync } from 'node:crypto';
+import { hashPin } from '../lib/pin.ts';
 import { CategoryModel, MenuItemModel, StaffModel } from './models/index.ts';
 
-export const hashPin = (pin: string) => {
-  const salt = randomBytes(16).toString('hex');
-  return `${salt}:${scryptSync(pin, salt, 32).toString('hex')}`;
-};
+export { hashPin };
 
 /** Demo menu + staff. Safe to call twice: does nothing if staff already exist. */
 export async function seedDemoData(): Promise<boolean> {
@@ -129,6 +126,7 @@ export async function seedDemoData(): Promise<boolean> {
     { name: 'Ali', role: 'waiter', pinHash: hashPin('1234'), avatarColor: '#0F766E' },
     { name: 'Sara', role: 'cashier', pinHash: hashPin('2222'), avatarColor: '#9D174D' },
     { name: 'Usman', role: 'manager', pinHash: hashPin('9999'), avatarColor: '#4D7C0F' },
+    { name: 'Kitchen', role: 'kitchen', pinHash: hashPin('5555'), avatarColor: '#9A3412' },
   ]);
   return true;
 }

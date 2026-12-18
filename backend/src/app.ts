@@ -8,6 +8,7 @@ import {
 import { env as defaultEnv, type Env } from './config/env.ts';
 import dbPlugin from './plugins/db.ts';
 import securityPlugin from './plugins/security.ts';
+import authPlugin from './plugins/auth.ts';
 import errorHandler from './plugins/error-handler.ts';
 import { healthRoutes } from './modules/health/health.routes.ts';
 import { menuRoutes } from './modules/menu/menu.routes.ts';
@@ -37,6 +38,7 @@ export async function buildApp(env: Env = defaultEnv, opts: FastifyServerOptions
   await app.register(securityPlugin, { corsOrigins: env.CORS_ORIGINS });
   await app.register(errorHandler);
   await app.register(dbPlugin, { uri: env.MONGODB_URI, inMemory: env.USE_MEMORY_DB });
+  await app.register(authPlugin, { secret: env.SESSION_SECRET });
 
   // Feature modules (versioned API)
   await app.register(healthRoutes);
@@ -44,7 +46,7 @@ export async function buildApp(env: Env = defaultEnv, opts: FastifyServerOptions
     async (v1) => {
       await v1.register(menuRoutes, { prefix: '/menu' });
       await v1.register(ordersRoutes, { prefix: '/orders' });
-      await v1.register(staffRoutes, { prefix: '/staff' });
+      await v1.register(staffRoutes, { prefix: '/staff', secret: env.SESSION_SECRET, hours: env.SESSION_HOURS });
     },
     { prefix: '/api/v1' },
   );
