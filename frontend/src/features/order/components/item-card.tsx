@@ -58,7 +58,11 @@ export function ItemCard({ item, color, count, onTap }: { item: MenuItem; color:
         </span>
 
         <span className={cn('line-clamp-2 text-lg font-extrabold', leadingFor(main))}>{main}</span>
-        {other && <span className={cn('truncate text-sm text-ink-soft', leadingFor(other))}>{other}</span>}
+        {item.dealItems.length > 0 ? (
+          <span className="line-clamp-2 text-sm font-bold text-ink-soft">{item.dealItems.map((d) => `${d.quantity}× ${names(d.name, locale).main}`).join(' + ')}</span>
+        ) : (
+          other && <span className={cn('truncate text-sm text-ink-soft', leadingFor(other))}>{other}</span>
+        )}
 
         <span className="mt-auto">
           {soldOut ? (

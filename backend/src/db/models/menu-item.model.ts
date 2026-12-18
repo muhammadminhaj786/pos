@@ -23,6 +23,15 @@ const optionGroupSchema = new Schema(
   { _id: false },
 );
 
+/** A dish inside a deal (features.deals). Names are looked up when the menu is read. */
+const dealItemSchema = new Schema(
+  {
+    menuItemId: { type: Schema.Types.ObjectId, ref: 'MenuItem', required: true },
+    quantity: { type: Number, required: true, min: 1 },
+  },
+  { _id: false },
+);
+
 const menuItemSchema = new Schema(
   {
     categoryId: { type: Schema.Types.ObjectId, ref: 'Category', required: true },
@@ -32,6 +41,8 @@ const menuItemSchema = new Schema(
     imageUrl: { type: String, default: null },
     emoji: { type: String, default: null },
     optionGroups: { type: [optionGroupSchema], default: [] },
+    /** Non-empty = this item is a deal made of these dishes. */
+    dealItems: { type: [dealItemSchema], default: [] },
     isAvailable: { type: Boolean, default: true },
     /** Count left (features.inventory). null = not counted. Changed only with atomic $inc. */
     stock: { type: Number, default: null, min: 0, validate: (v: unknown) => v === null || Number.isInteger(v) },

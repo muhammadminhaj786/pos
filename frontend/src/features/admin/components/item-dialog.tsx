@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { isFeatureEnabled } from '@pos/shared/config';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -10,6 +11,7 @@ import { slugId } from '../lib/slug';
 import { field, localName } from '../lib/text';
 import type { Category, MenuItem, OptionGroup } from '../types';
 
+type DealDraft = { menuItemId: string; quantity: string };
 type ChoiceDraft = { id?: string; en: string; ur: string; delta: string };
 type GroupDraft = { id?: string; en: string; ur: string; kind: 'one' | 'many'; choices: ChoiceDraft[] };
 
@@ -51,6 +53,7 @@ function toGroups(drafts: GroupDraft[]): OptionGroup[] {
 export function ItemDialog({
   item,
   categories,
+  allItems,
   defaultCategoryId,
   locale,
   error,
@@ -59,6 +62,8 @@ export function ItemDialog({
 }: {
   item: MenuItem | null;
   categories: Category[];
+  /** For picking the dishes inside a deal. */
+  allItems: MenuItem[];
   defaultCategoryId: string;
   locale: string;
   error?: string | null;
@@ -74,10 +79,16 @@ export function ItemDialog({
   const [categoryId, setCategoryId] = useState(item?.categoryId ?? defaultCategoryId);
   const [isAvailable, setAvailable] = useState(item?.isAvailable ?? true);
   const [groups, setGroups] = useState<GroupDraft[]>(toDraft(item?.optionGroups ?? []));
+  const [deal, setDeal] = useState<DealDraft[]>((item?.dealItems ?? []).map((d) => ({ menuItemId: d.menuItemId, quantity: String(d.quantity) })));
+  // A deal is made of normal dishes; a dish already inside a deal cannot become one.
+  const dealChoices = allItems.filter((i) => i.id !== item?.id && i.dealItems.length === 0);
+  const usedInDeal = item ? allItems.some((i) => i.dealItems.some((d) => d.menuItemId === item.id)) : false;
+  const dealOk = deal.every((d) => d.menuItemId && /^\d+$/.test(d.quantity.trim()) && Number(d.quantity) >= 1 && Number(d.quantity) <= 20) && new Set(deal.map((d) => d.menuItemId)).size === deal.length;
+  const setDealRow = (i: number, patch: Partial<DealDraft>) => setDeal((ds) => ds.map((d, j) => (j === i ? { ...d, ...patch } : d)));
   const [busy, setBusy] = useState(false);
 
   const groupsOk = groups.every((g) => g.en.trim() && g.choices.length > 0 && g.choices.every((c) => c.en.trim() && isWhole(c.delta, true)));
-  const ready = en.trim() && isWhole(price, false) && categoryId && groupsOk;
+  const ready = en.trim() && isWhole(price, false) && categoryId && groupsOk && dealOk;
 
   const setGroup = (gi: number, patch: Partial<GroupDraft>) => setGroups((gs) => gs.map((g, i) => (i === gi ? { ...g, ...patch } : g)));
   const setChoice = (gi: number, ci: number, patch: Partial<ChoiceDraft>) =>
@@ -93,6 +104,7 @@ export function ItemDialog({
         emoji: emoji.trim() || null,
         isAvailable,
         optionGroups: toGroups(groups),
+        dealItems: deal.map((d) => ({ menuItemId: d.menuItemId, quantity: Number(d.quantity.trim()) })),
       });
     } finally {
       setBusy(false);
@@ -172,6 +184,32 @@ export function ItemDialog({
             {t('addGroup')}
           </Button>
         </section>
+
+        {isFeatureEnabled('deals') && !usedInDeal && (
+          <section className="grid gap-3">
+            <h3 className="text-xl font-black">{t('deal')}</h3>
+            <p className="text-ink-soft">{t('dealHelp')}</p>
+            {deal.map((d, i) => (
+              <div key={i} className="grid gap-2 sm:grid-cols-[1fr_6rem_auto]">
+                <select className={field} aria-label={t('dealDish')} value={d.menuItemId} onChange={(e) => setDealRow(i, { menuItemId: e.target.value })}>
+                  <option value="">{t('dealPick')}</option>
+                  {dealChoices.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.emoji ?? ''} {localName(c.name, locale)}
+                    </option>
+                  ))}
+                </select>
+                <Input className={`${field} num`} dir="ltr" inputMode="numeric" aria-label={t('dealQuantity')} value={d.quantity} onChange={(e) => setDealRow(i, { quantity: e.target.value })} />
+                <Button size="xs" icon="x" onClick={() => setDeal((ds) => ds.filter((_, j) => j !== i))}>
+                  {t('remove')}
+                </Button>
+              </div>
+            ))}
+            <Button size="sm" icon="plus" className="justify-self-start" onClick={() => setDeal((ds) => [...ds, { menuItemId: '', quantity: '1' }])}>
+              {t('dealAdd')}
+            </Button>
+          </section>
+        )}
 
         {error && <p className="rounded-xl bg-danger-tint p-3 text-lg font-bold text-danger">{error}</p>}
         <div className="flex gap-3">

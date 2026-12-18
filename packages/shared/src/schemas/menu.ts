@@ -33,6 +33,17 @@ export const optionGroupSchema = z.object({
   choices: z.array(optionChoiceSchema).min(1),
 });
 
+/**
+ * One dish inside a deal (features.deals), e.g. "2 × Chicken Biryani" in "Family Deal".
+ * The name comes from the server, so the order screen and kitchen can show it.
+ */
+export const dealItemSchema = z.object({
+  menuItemId: idSchema,
+  quantity: z.number().int().min(1).max(20),
+  name: localizedTextSchema,
+});
+export const dealItemInputSchema = dealItemSchema.omit({ name: true });
+
 export const menuItemSchema = z.object({
   id: idSchema,
   categoryId: idSchema,
@@ -50,12 +61,16 @@ export const menuItemSchema = z.object({
    */
   stock: z.number().int().min(0).nullable(),
   optionGroups: z.array(optionGroupSchema),
+  /** Empty for a normal dish. A deal is sold at its own price and lists the dishes in it. */
+  dealItems: z.array(dealItemSchema),
 });
 
 export type Category = z.infer<typeof categorySchema>;
 export type MenuItem = z.infer<typeof menuItemSchema>;
 export type OptionGroup = z.infer<typeof optionGroupSchema>;
 export type OptionChoice = z.infer<typeof optionChoiceSchema>;
+export type DealItem = z.infer<typeof dealItemSchema>;
+export type DealItemInput = z.infer<typeof dealItemInputSchema>;
 
 /** Manager screens: create or change a category. */
 export const categoryInputSchema = categorySchema.omit({ id: true }).extend({ sortOrder: z.number().int().default(0) });
@@ -71,6 +86,7 @@ export const menuItemInputSchema = menuItemSchema
     emoji: z.string().max(16).nullable().default(null),
     isAvailable: z.boolean().default(true),
     stock: z.number().int().min(0).max(100_000).nullable().default(null),
+    dealItems: z.array(dealItemInputSchema).max(20).default([]),
     optionGroups: z.array(optionGroupSchema).max(10).default([]),
     sortOrder: z.number().int().default(0),
   })
@@ -79,7 +95,7 @@ export const menuItemInputSchema = menuItemSchema
 
 export const menuItemPatchSchema = menuItemSchema
   .omit({ id: true })
-  .extend({ sortOrder: z.number().int() })
+  .extend({ sortOrder: z.number().int(), dealItems: z.array(dealItemInputSchema).max(20) })
   .partial();
 
 export const availabilitySchema = z.object({ isAvailable: z.boolean() });

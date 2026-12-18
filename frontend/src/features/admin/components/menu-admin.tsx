@@ -131,6 +131,9 @@ export function MenuAdmin() {
                   </span>
                   <span className="min-w-40 flex-1">
                     <b className="block text-lg">{localName(item.name, locale)}</b>
+                    {item.dealItems.length > 0 && (
+                      <span className="block text-ink-soft">{item.dealItems.map((d) => `${d.quantity}× ${localName(d.name, locale)}`).join(' + ')}</span>
+                    )}
                     {item.optionGroups.length > 0 && (
                       <span className="text-ink-soft">{item.optionGroups.map((g) => localName(g.name, locale)).join(' · ')}</span>
                     )}
@@ -169,6 +172,7 @@ export function MenuAdmin() {
         <ItemDialog
           item={editing.item}
           categories={categories}
+          allItems={items}
           defaultCategoryId={chosen?.id ?? ''}
           locale={locale}
           error={error !== null ? errorText(error) : null}

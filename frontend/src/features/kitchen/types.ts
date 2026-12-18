@@ -4,6 +4,8 @@ export type KitchenLine = {
   id: string;
   name: LocalizedText;
   choices: LocalizedText[];
+  /** Dishes inside a deal, already multiplied by the number of deals. */
+  dealItems: { name: LocalizedText; quantity: number }[];
   quantity: number;
   note: string | null;
   status: 'sent' | 'ready';

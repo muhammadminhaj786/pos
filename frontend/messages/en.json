@@ -118,7 +118,9 @@
     "STOCK_NOT_COUNTED": "Set a stock number for this item first.",
     "NO_CREDIT": "This customer has no udhar allowed. A manager can set a limit.",
     "CREDIT_LIMIT": "This bill would go past the customer's udhar limit.",
-    "MORE_THAN_OWED": "That is more than the customer owes."
+    "MORE_THAN_OWED": "That is more than the customer owes.",
+    "BAD_DEAL": "This deal is not possible: a deal holds normal dishes, each once.",
+    "IN_A_DEAL": "This dish is part of a deal. Take it out of the deal first."
   },
   "customer": {
     "title": "Customer",
@@ -186,7 +188,13 @@
     "stockQuestion": "How many {name} are left?",
     "stockHelp": "Each order takes from this number and a cancelled dish goes back. At 0 the item shows as sold out. Leave it empty to stop counting.",
     "stockNotCounted": "Not counted",
-    "stockLeft": "{count} left"
+    "stockLeft": "{count} left",
+    "deal": "Deal: dishes inside",
+    "dealHelp": "Leave empty for a normal dish. For a deal, list the dishes in it; the price above is the deal price. The kitchen sees each dish.",
+    "dealDish": "Dish",
+    "dealPick": "Pick a dish",
+    "dealQuantity": "How many",
+    "dealAdd": "Add a dish"
   },
   "reports": {
     "loading": "Loading…",

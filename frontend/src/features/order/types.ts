@@ -23,6 +23,8 @@ export type ServerLine = {
   menuItemId: string;
   name: LocalizedText;
   choices: { groupId: string; id: string; name: LocalizedText; priceDelta: number }[];
+  /** Dishes inside a deal, per one deal. */
+  dealItems?: { menuItemId: string; name: LocalizedText; quantity: number }[];
   unitPrice: number;
   quantity: number;
   note?: string;

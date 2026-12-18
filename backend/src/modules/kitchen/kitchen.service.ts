@@ -20,6 +20,7 @@ type KitchenOrder = {
     _id: Types.ObjectId;
     name: LocalizedText;
     choices: { name: LocalizedText }[];
+    dealItems?: { name: LocalizedText; quantity: number }[];
     quantity: number;
     note?: string | null;
     status: string;
@@ -38,7 +39,8 @@ export type KitchenTicket = {
   /** When the oldest dish still cooking was sent; null when all are ready. */
   waitingSince: string | null;
   readyAt: string | null;
-  lines: { id: string; name: LocalizedText; choices: LocalizedText[]; quantity: number; note: string | null; status: 'sent' | 'ready'; sentAt: string | null }[];
+  /** dealItems: the dishes inside a deal, already multiplied by the number of deals. */
+  lines: { id: string; name: LocalizedText; choices: LocalizedText[]; dealItems: { name: LocalizedText; quantity: number }[]; quantity: number; note: string | null; status: 'sent' | 'ready'; sentAt: string | null }[];
 };
 
 const iso = (d?: Date | null) => (d ? new Date(d).toISOString() : null);
@@ -79,6 +81,7 @@ export const kitchenService = {
           id: String(l._id),
           name: l.name,
           choices: l.choices.map((c) => c.name),
+          dealItems: (l.dealItems ?? []).map((d) => ({ name: d.name, quantity: d.quantity * l.quantity })),
           quantity: l.quantity,
           note: l.note ?? null,
           status: l.status as 'sent' | 'ready',

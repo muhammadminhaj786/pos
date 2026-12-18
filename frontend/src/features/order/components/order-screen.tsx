@@ -217,6 +217,7 @@ export function OrderScreen({
   const savedView = (line: ServerLine): RemovableLine => ({
     item: itemById.get(line.menuItemId) ?? { imageUrl: null, emoji: null, name: line.name },
     choices: line.choices,
+    dealItems: line.dealItems,
     unitPrice: line.unitPrice,
     quantity: line.quantity,
   });

@@ -55,6 +55,7 @@ async function priceLines(input: CreateOrderInput['lines'], staffId: string, sen
     const item = byId.get(l.menuItemId);
     if (!item) throw notFound(`Menu item ${l.menuItemId}`);
     if (!item.isAvailable) throw badRequest('ITEM_UNAVAILABLE', `${item.name.en} is not available`);
+    if (item.dealItems.length) requireFeature('deals');
     // Same function the tablet uses to show the price, so the bill always matches the screen.
     const priced = priceItem(item, l.choiceIds);
     if (!priced.ok) throw badRequest(priced.code, `${item.name.en}: ${priced.message}`);
@@ -64,6 +65,7 @@ async function priceLines(input: CreateOrderInput['lines'], staffId: string, sen
       name: item.name,
       unitPrice: priced.unitPrice,
       choices,
+      dealItems: item.dealItems,
       quantity: l.quantity,
       note: l.note,
       addedBy: staffId,
@@ -225,12 +227,12 @@ export const ordersService = {
    *  - Already with the kitchen → it stays on record as `void`, and (managerPinForVoid) needs a manager.
    */
   async removeLine(orderId: string, lineId: string, input: RemoveLineInput, staff: SessionStaff) {
-    let removed: { menuItemId: string; quantity: number } | null = null;
+    let removed: { menuItemId: string; quantity: number; dealItems: { menuItemId: unknown; quantity: number }[] } | null = null;
     const result = await mutate(orderId, async (order) => {
       requireActive(order);
       const line = order.lines.id(lineId);
       if (!line || line.status === 'void') throw notFound('Order line');
-      removed = { menuItemId: String(line.menuItemId), quantity: line.quantity };
+      removed = { menuItemId: String(line.menuItemId), quantity: line.quantity, dealItems: line.dealItems };
       if (line.status === 'new') {
         line.deleteOne();
         return;
@@ -246,10 +248,12 @@ export const ordersService = {
 
   /** Cancel the whole order before payment. Food already sent needs a manager (managerPinForVoid). */
   async voidOrder(orderId: string, input: VoidOrderInput, staff: SessionStaff) {
-    let back: { menuItemId: string; quantity: number }[] = [];
+    let back: { menuItemId: string; quantity: number; dealItems: { menuItemId: unknown; quantity: number }[] }[] = [];
     const result = await mutate(orderId, async (order) => {
       requireActive(order);
-      back = order.lines.filter((l) => l.status !== 'void').map((l) => ({ menuItemId: String(l.menuItemId), quantity: l.quantity }));
+      back = order.lines
+        .filter((l) => l.status !== 'void')
+        .map((l) => ({ menuItemId: String(l.menuItemId), quantity: l.quantity, dealItems: l.dealItems }));
       const kitchenHasFood = order.lines.some((l) => l.status === 'sent' || l.status === 'ready');
       const approver =
         kitchenHasFood && isFeatureEnabled('managerPinForVoid') ? await staffService.approveAsManager(staff, input) : staff;

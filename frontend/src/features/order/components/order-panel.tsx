@@ -13,8 +13,19 @@ import type { CartLine, CustomerDraft, ServerLine, ServerOrder } from '../types'
 export type PanelBusy = 'pay' | 'send' | 'bill' | null;
 
 /** "Half · Raita" under the item name. */
-export const choiceText = (line: { choices: { name: LocalizedText }[] }, locale: Locale) =>
-  line.choices.map((c) => names(c.name, locale).main).join(' · ');
+/** "Half · Raita" for options; "2× Biryani + 2× Soft Drink" for a deal. */
+export const choiceText = (
+  line: { choices: { name: LocalizedText }[]; dealItems?: { name: LocalizedText; quantity: number }[]; item?: { dealItems?: { name: LocalizedText; quantity: number }[] } },
+  locale: Locale,
+) => {
+  const deal = line.dealItems ?? line.item?.dealItems ?? [];
+  return [
+    line.choices.map((c) => names(c.name, locale).main).join(' · '),
+    deal.map((d) => `${d.quantity}× ${names(d.name, locale).main}`).join(' + '),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+};
 
 /** The bill being built: rows, total, and the two final actions (same place on every order). */
 export function OrderPanel({

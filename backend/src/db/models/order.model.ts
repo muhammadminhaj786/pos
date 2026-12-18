@@ -16,6 +16,16 @@ const lineChoiceSchema = new Schema(
   { _id: false },
 );
 
+/** Snapshot of a dish inside a deal, per ONE deal (2 deals × 2 biryani = 4 for the kitchen). */
+const lineDealItemSchema = new Schema(
+  {
+    menuItemId: { type: Schema.Types.ObjectId, ref: 'MenuItem', required: true },
+    name: { type: localizedTextSchema, required: true },
+    quantity: { type: Number, required: true, min: 1 },
+  },
+  { _id: false },
+);
+
 const orderLineSchema = new Schema({
   menuItemId: { type: Schema.Types.ObjectId, ref: 'MenuItem', required: true },
   /** Snapshot of name + price at order time, so later menu edits don't change old bills. */
@@ -23,6 +33,7 @@ const orderLineSchema = new Schema({
   /** Item price + option deltas, for one unit. */
   unitPrice: { type: Number, required: true },
   choices: { type: [lineChoiceSchema], default: [] },
+  dealItems: { type: [lineDealItemSchema], default: [] },
   quantity: { type: Number, required: true, min: 1 },
   note: String,
   /** new → sent (kitchen has it) → ready (kitchen done). void = removed after it was sent. */

@@ -7,7 +7,15 @@
  */
 import type { LocalizedText } from '../i18n/localized-text.ts';
 
-export type ReceiptLine = { name: LocalizedText; choices: LocalizedText[]; quantity: number; unitPrice: number; note?: string | null };
+export type ReceiptLine = {
+  name: LocalizedText;
+  choices: LocalizedText[];
+  /** Dishes inside a deal, per ONE deal. */
+  dealItems?: { name: LocalizedText; quantity: number }[];
+  quantity: number;
+  unitPrice: number;
+  note?: string | null;
+};
 
 export type Receipt = {
   restaurant: string;
@@ -76,6 +84,7 @@ export function receiptText(r: Receipt, width = 42): string {
   for (const l of r.lines) {
     out.push(...leftRight(`${l.quantity} x ${l.name.en}`, money(l.unitPrice * l.quantity, r.currency), width));
     for (const c of l.choices) out.push(`    + ${c.en}`);
+    for (const d of l.dealItems ?? []) out.push(`    - ${d.quantity * l.quantity} x ${d.name.en}`);
   }
   out.push(rule);
   if (r.discount > 0 || r.tax > 0) out.push(...leftRight('Subtotal', money(r.subtotal, r.currency), width));
@@ -101,6 +110,7 @@ export function kitchenTicketText(t: { number: number; where: string; at: string
   for (const l of t.lines) {
     out.push(`${l.quantity} x ${l.name.en}`);
     for (const c of l.choices) out.push(`    + ${c.en}`);
+    for (const d of l.dealItems ?? []) out.push(`    - ${d.quantity * l.quantity} x ${d.name.en}`);
     if (l.note) out.push(`    !! ${l.note}`);
   }
   out.push(rule);

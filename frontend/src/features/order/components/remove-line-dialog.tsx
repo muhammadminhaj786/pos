@@ -16,7 +16,8 @@ import type { MenuItem } from '@pos/shared/schemas';
 
 /** A cart row, or a saved row shown with its menu item. */
 export type RemovableLine = {
-  item: Pick<MenuItem, 'imageUrl' | 'emoji' | 'name'>;
+  item: Pick<MenuItem, 'imageUrl' | 'emoji' | 'name'> & { dealItems?: MenuItem['dealItems'] };
+  dealItems?: MenuItem['dealItems'];
   choices: { name: LocalizedText }[];
   unitPrice: number;
   quantity: number;

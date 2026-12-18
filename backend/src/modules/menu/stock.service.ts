@@ -4,12 +4,18 @@ import { MenuItemModel } from '../../db/models/index.ts';
 import { conflict, notFound } from '../../lib/errors.ts';
 import { menuRepository } from './menu.repository.ts';
 
-type Want = { menuItemId: string; quantity: number };
+type Part = { menuItemId: unknown; quantity: number };
+/** An order line. A deal also uses up the dishes inside it (per deal × number of deals). */
+type Want = Part & { dealItems?: Part[] | null };
 
-/** Adds up quantities per item, so two lines of the same dish are checked as one. */
+/** Adds up quantities per item, so two lines of the same dish (or a dish and a deal holding it) are checked as one. */
 function perItem(lines: Want[]) {
   const total = new Map<string, number>();
-  for (const l of lines) total.set(l.menuItemId, (total.get(l.menuItemId) ?? 0) + l.quantity);
+  const add = (id: unknown, q: number) => total.set(String(id), (total.get(String(id)) ?? 0) + q);
+  for (const l of lines) {
+    add(l.menuItemId, l.quantity);
+    for (const d of l.dealItems ?? []) add(d.menuItemId, d.quantity * l.quantity);
+  }
   return [...total];
 }
 
@@ -26,7 +32,7 @@ export const stockService = {
   /** Takes stock for dishes being put on an order. Throws OUT_OF_STOCK (409) when one is short. */
   async take(lines: Want[]) {
     if (!this.enabled()) return;
-    const taken: Want[] = [];
+    const taken: Part[] = [];
     for (const [menuItemId, quantity] of perItem(lines)) {
       const ok = await MenuItemModel.updateOne({ _id: menuItemId, stock: { $ne: null, $gte: quantity } }, { $inc: { stock: -quantity } });
       if (ok.modifiedCount === 1) {

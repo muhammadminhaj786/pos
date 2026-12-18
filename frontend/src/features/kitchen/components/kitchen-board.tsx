@@ -142,6 +142,11 @@ function Ticket({ ticket, now, onAct }: { ticket: KitchenTicket; now: number; on
                 <span className="flex-1">
                   <b className="block text-xl">{name(line.name, locale)}</b>
                   {line.choices.length > 0 && <span className="block text-lg">{line.choices.map((c) => name(c, locale)).join(' · ')}</span>}
+                  {line.dealItems.map((d, i) => (
+                    <span key={i} className="block text-lg font-bold">
+                      {d.quantity}× {name(d.name, locale)}
+                    </span>
+                  ))}
                   {line.note && <span className="mt-1 block w-fit rounded bg-warn-tint px-1 text-lg font-bold text-ink no-underline">{line.note}</span>}
                 </span>
                 {done && <Icon name="check" size={28} className="text-go" />}

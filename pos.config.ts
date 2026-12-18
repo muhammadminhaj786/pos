@@ -90,7 +90,7 @@ export default defineConfig({
     receiptPrinting: true, // print the bill (browser print page, or text / ESC-POS from the API)
     inventory: true,
     creditUdhar: false, // udhar: pay later, tracked per customer
-    deals: false, // deal builder (burger + fries + drink)
+    deals: true, // deal builder (burger + fries + drink)
     openItem: false, // sell something not on the menu
     taxIntegration: false, // FBR / PRA / SRB invoices
     offlineMode: false, // keep billing when the internet drops

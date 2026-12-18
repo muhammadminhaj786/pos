@@ -122,6 +122,35 @@ export async function seedDemoData(): Promise<boolean> {
     ),
   );
 
+  // Deals (features.deals): sold at one price, made of dishes already on the menu.
+  const dealsCat = await CategoryModel.create({ name: { en: 'Deals', ur: 'ڈیلز', bal: 'ڈیلز' }, color: '#B4373B', icon: '🎁', sortOrder: 7 });
+  const idOf = async (en: string) => (await MenuItemModel.findOne({ 'name.en': en }, { _id: 1 }).lean())!._id;
+  await MenuItemModel.insertMany([
+    {
+      categoryId: dealsCat._id,
+      name: { en: 'Biryani Deal for 2', ur: 'بریانی ڈیل (دو افراد)' },
+      price: 1000,
+      emoji: '🎁',
+      sortOrder: 1,
+      dealItems: [
+        { menuItemId: await idOf('Chicken Biryani'), quantity: 2 },
+        { menuItemId: await idOf('Soft Drink'), quantity: 2 },
+      ],
+    },
+    {
+      categoryId: dealsCat._id,
+      name: { en: 'BBQ Platter', ur: 'باربی کیو پلیٹر' },
+      price: 1400,
+      emoji: '🍢',
+      sortOrder: 2,
+      dealItems: [
+        { menuItemId: await idOf('Seekh Kabab'), quantity: 2 },
+        { menuItemId: await idOf('Chicken Boti'), quantity: 1 },
+        { menuItemId: await idOf('Naan'), quantity: 4 },
+      ],
+    },
+  ]);
+
   await StaffModel.insertMany([
     { name: 'Ali', role: 'waiter', pinHash: hashPin('1234'), avatarColor: '#0F766E' },
     { name: 'Sara', role: 'cashier', pinHash: hashPin('2222'), avatarColor: '#9D174D' },

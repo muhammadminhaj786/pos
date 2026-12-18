@@ -53,7 +53,8 @@ export const receiptsService = {
       at: when(o.payment?.paidAt ?? new Date()),
       lines: o.lines
         .filter((l) => l.status !== 'void')
-        .map((l) => ({ name: l.name, choices: l.choices.map((c) => c.name), quantity: l.quantity, unitPrice: l.unitPrice })),
+        .map((l) => ({ name: l.name, choices: l.choices.map((c) => c.name),
+      dealItems: l.dealItems.map((d) => ({ name: d.name, quantity: d.quantity })), quantity: l.quantity, unitPrice: l.unitPrice })),
       subtotal: o.subtotal,
       discount: o.discount?.amount ?? 0,
       discountLabel: o.discount ? (o.discount.kind === 'percent' ? `Discount ${o.discount.value}%` : 'Discount') : undefined,
@@ -75,6 +76,7 @@ export const receiptsService = {
     const lines = (all ? sent : sent.filter((l) => l.sentAt && new Date(l.sentAt).getTime() === last)).map((l) => ({
       name: l.name,
       choices: l.choices.map((c) => c.name),
+      dealItems: l.dealItems.map((d) => ({ name: d.name, quantity: d.quantity })),
       quantity: l.quantity,
       unitPrice: l.unitPrice,
       note: l.note,

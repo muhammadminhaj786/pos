@@ -99,6 +99,11 @@ export function ReceiptView({ orderId }: { orderId: string }) {
                     </span>
                   </span>
                   {l.choices.length > 0 && <span className="block ps-4 text-[12px]">+ {l.choices.map((c) => pickText(c, 'en')).join(', ')}</span>}
+                  {l.dealItems?.map((d, j) => (
+                    <span key={j} className="block ps-4 text-[12px]">
+                      - {d.quantity * l.quantity} x {pickText(d.name, 'en')}
+                    </span>
+                  ))}
                 </span>
                 <span className="shrink-0">{money(l.unitPrice * l.quantity, receipt.currency)}</span>
               </li>
