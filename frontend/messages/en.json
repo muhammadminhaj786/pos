@@ -104,6 +104,16 @@
     "ORDER_VOID": "This order was cancelled.",
     "NOTHING_TO_SEND": "All food is already with the kitchen.",
     "FORBIDDEN": "Your role cannot do this.",
-    "FEATURE_DISABLED": "This is switched off for this restaurant."
+    "FEATURE_DISABLED": "This is switched off for this restaurant.",
+    "CUSTOMER_REQUIRED": "Delivery needs the customer's name, phone and address."
+  },
+  "customer": {
+    "title": "Customer",
+    "phone": "Phone number",
+    "name": "Name",
+    "address": "Address",
+    "addressOptional": "Address (if needed)",
+    "add": "Add customer (name, phone)",
+    "edit": "Change"
   }
 }

@@ -9,11 +9,13 @@ import type {
   PayOrderInput,
   PaymentMethod,
   RemoveLineInput,
+  SetCustomerInput,
   VoidOrderInput,
 } from '@pos/shared/schemas';
 import { nextSequence, OrderModel, type Order } from '../../db/models/index.ts';
 import { AppError, badRequest, conflict, notFound } from '../../lib/errors.ts';
 import type { SessionStaff } from '../../lib/session.ts';
+import { customersService } from '../customers/customers.service.ts';
 import { menuRepository } from '../menu/menu.repository.ts';
 import { staffService } from '../staff/staff.service.ts';
 
@@ -127,14 +129,22 @@ export const ordersService = {
     requireFeature(ORDER_TYPE_FEATURE[input.type]);
     const isTable = input.type === 'dine_in';
     if (isTable && !input.tableNo) throw badRequest('TABLE_REQUIRED', 'Dine-in orders need a table number');
+    if (input.type === 'delivery' && !input.customer?.address) {
+      throw badRequest('CUSTOMER_REQUIRED', 'Delivery orders need the customer name, phone and address');
+    }
 
     const lines = await priceLines(input.lines, staff.id, input.send === true);
+    const customer = input.customer ? await customersService.upsert(input.customer, true) : null;
     const order = new OrderModel({
       number: await nextSequence('order'),
       type: input.type,
       tableNo: isTable ? input.tableNo : undefined,
       tableLock: isTable ? input.tableNo : undefined,
       staffId: staff.id,
+      ...(customer && input.customer && {
+        customerId: customer._id,
+        customer: { name: input.customer.name, phone: input.customer.phone, address: input.customer.address },
+      }),
       lines,
     });
     refresh(order);
@@ -155,6 +165,18 @@ export const ordersService = {
     return mutate(orderId, (order) => {
       requireActive(order);
       order.lines.push(...lines);
+    });
+  },
+
+  /** Add or correct the customer on an open order (e.g. the rider needs a fuller address). */
+  async setCustomer(orderId: string, input: SetCustomerInput) {
+    const customer = await customersService.upsert(input.customer, true);
+    return mutate(orderId, (order) => {
+      requireActive(order);
+      order.set({
+        customerId: customer._id,
+        customer: { name: input.customer.name, phone: input.customer.phone, address: input.customer.address },
+      });
     });
   },
 

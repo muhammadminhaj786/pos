@@ -29,6 +29,10 @@ export type ServerLine = {
   status: 'new' | 'sent' | 'ready' | 'void';
 };
 
+/** Name, phone and address typed on the delivery form. */
+export type CustomerDraft = { name: string; phone: string; address?: string };
+export type Customer = CustomerDraft & { id: string; balance?: number };
+
 export type ServerOrder = {
   id: string;
   number: number;
@@ -40,4 +44,5 @@ export type ServerOrder = {
   total: number;
   billRequestedAt: string | null;
   createdAt: string;
+  customer: CustomerDraft | null;
 };

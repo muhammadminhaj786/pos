@@ -1,13 +1,13 @@
 import type { ManagerApproval } from '@/features/auth';
 import { api } from '@/lib/api-client';
-import type { CartLine, OrderTarget, ServerOrder } from '../types';
+import type { CartLine, CustomerDraft, OrderTarget, ServerOrder } from '../types';
 
 /** Sends only ids, quantities and chosen options. Prices are decided by the server. */
 const toInput = (lines: CartLine[]) =>
   lines.map((l) => ({ menuItemId: l.item.id, quantity: l.quantity, choiceIds: l.choices.map((c) => c.id) }));
 
-export const createOrder = (target: OrderTarget, lines: CartLine[], send: boolean) =>
-  api<ServerOrder>('/orders', { method: 'POST', body: { ...target, lines: toInput(lines), send } });
+export const createOrder = (target: OrderTarget, lines: CartLine[], send: boolean, customer?: CustomerDraft | null) =>
+  api<ServerOrder>('/orders', { method: 'POST', body: { ...target, lines: toInput(lines), send, ...(customer && { customer }) } });
 
 export const addLines = (orderId: string, lines: CartLine[], send: boolean) =>
   api<ServerOrder>(`/orders/${orderId}/lines`, { method: 'POST', body: { lines: toInput(lines), send } });

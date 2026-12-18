@@ -7,10 +7,12 @@ import { isManagerLoggedIn, ManagerPinDialog, type ManagerApproval } from '@/fea
 import { useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api-client';
 import { useErrorText } from '@/lib/use-error-text';
+import { setOrderCustomer } from '../api/customers';
 import { addLines, createOrder, findTableOrder, getOrder, removeLine, requestBill, sendOrder, voidOrder } from '../api/orders';
 import { useCart } from '../hooks/use-cart';
-import type { Menu, OrderTarget, ServerLine, ServerOrder } from '../types';
+import type { CustomerDraft, Menu, OrderTarget, ServerLine, ServerOrder } from '../types';
 import { CategoryRail } from './category-rail';
+import { CustomerDialog } from './customer-dialog';
 import { ItemCard } from './item-card';
 import { ItemOptionsDialog } from './item-options-dialog';
 import { OrderPanel, type PanelBusy } from './order-panel';
@@ -54,6 +56,9 @@ export function OrderScreen({
   const [busy, setBusy] = useState<PanelBusy>(null);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Takeaway / delivery: typed before the order exists, then kept on the order. */
+  const [draftCustomer, setDraftCustomer] = useState<CustomerDraft | null>(null);
+  const [editingCustomer, setEditingCustomer] = useState(false);
 
   const itemById = useMemo(() => new Map(menu.items.map((i) => [i.id, i])), [menu.items]);
   const colorOf = useMemo(() => new Map(menu.categories.map((c) => [c.id, c.color])), [menu.categories]);
@@ -80,6 +85,19 @@ export function OrderScreen({
   const count = cart.count + savedActive.reduce((n, l) => n + l.quantity, 0);
   const total = cart.total + (order?.total ?? 0);
   const kitchenHasFood = savedActive.some((l) => l.status !== 'new');
+  const customer = order?.customer ?? draftCustomer;
+  const needsCustomer = target.type === 'delivery' && !customer;
+
+  const saveCustomer = async (c: CustomerDraft) => {
+    if (order) {
+      try {
+        setOrder(await setOrderCustomer(order.id, c));
+      } catch (e) {
+        setError(errorText(e));
+      }
+    } else setDraftCustomer(c);
+    setEditingCustomer(false);
+  };
 
   const perCategory = useMemo(() => {
     const m = new Map<string, number>();
@@ -100,7 +118,7 @@ export function OrderScreen({
       return send && order.lines.some((l) => l.status === 'new') ? sendOrder(order.id) : order;
     }
     try {
-      return order ? await addLines(order.id, cart.lines, send) : await createOrder(target, cart.lines, send);
+      return order ? await addLines(order.id, cart.lines, send) : await createOrder(target, cart.lines, send, draftCustomer);
     } catch (e) {
       // Another tablet opened this table a moment ago: load that order and keep this cart, so one more tap adds to it.
       if (e instanceof ApiError && e.code === 'TABLE_HAS_ORDER') await reload();
@@ -109,6 +127,8 @@ export function OrderScreen({
   };
 
   const submit = async (next: 'pay' | 'send') => {
+    // Delivery: ask who it is for first, then the staff member taps Send again.
+    if (needsCustomer) return setEditingCustomer(true);
     setBusy(next);
     setError(null);
     try {
@@ -197,7 +217,19 @@ export function OrderScreen({
         onSend={() => submit('send')}
         onRequestBill={askBill}
         onCancelOrder={() => setPinStep({ kind: 'cancel', needPin: kitchenHasFood && !isManagerLoggedIn() })}
+        customer={target.type === 'dine_in' ? undefined : customer}
+        onEditCustomer={() => setEditingCustomer(true)}
       />
+
+      {editingCustomer && (
+        <CustomerDialog
+          open
+          initial={customer}
+          needAddress={target.type === 'delivery'}
+          onCancel={() => setEditingCustomer(false)}
+          onSave={saveCustomer}
+        />
+      )}
 
       {optionsFor && (
         <ItemOptionsDialog

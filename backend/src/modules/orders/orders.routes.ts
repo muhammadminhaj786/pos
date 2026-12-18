@@ -7,6 +7,7 @@ import {
   listOrdersQuerySchema,
   payOrderSchema,
   removeLineSchema,
+  setCustomerSchema,
   voidOrderSchema,
 } from '@pos/shared/schemas';
 import { currentStaff, requireStaff } from '../../plugins/auth.ts';
@@ -31,6 +32,10 @@ export const ordersRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.post('/:id/lines', { schema: { params: orderParams, body: addLinesSchema } }, (req) =>
     service.addLines(req.params.id, req.body, currentStaff(req)),
+  );
+
+  app.post('/:id/customer', { schema: { params: orderParams, body: setCustomerSchema } }, (req) =>
+    service.setCustomer(req.params.id, req.body),
   );
 
   app.post('/:id/send', { schema: { params: orderParams } }, (req) => service.send(req.params.id));

@@ -3,3 +3,4 @@ export { CategoryModel, type Category } from './category.model.ts';
 export { MenuItemModel, type MenuItem } from './menu-item.model.ts';
 export { OrderModel, type Order } from './order.model.ts';
 export { nextSequence } from './counter.model.ts';
+export { CustomerModel, type Customer } from './customer.model.ts';

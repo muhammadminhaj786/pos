@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { idSchema, rupeesSchema } from './common.ts';
+import { customerInputSchema } from './customer.ts';
 
 export const orderTypeSchema = z.enum(['dine_in', 'takeaway', 'delivery']);
 /** open = has food not yet sent to the kitchen · sent = all food sent · paid · void = cancelled. */
@@ -22,7 +23,11 @@ export const createOrderSchema = z.object({
   lines: z.array(orderLineInputSchema).min(1),
   /** true = send the food to the kitchen straight away. */
   send: z.boolean().optional(),
+  /** Delivery: required (name, phone, address). Takeaway: optional, e.g. to call when ready. */
+  customer: customerInputSchema.optional(),
 });
+
+export const setCustomerSchema = z.object({ customer: customerInputSchema });
 
 /** Add more food to an order that is already open (a table orders a second round). */
 export const addLinesSchema = z.object({
@@ -65,6 +70,7 @@ export const payOrderSchema = z.object({
 export type OrderType = z.infer<typeof orderTypeSchema>;
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
 export type LineStatus = z.infer<typeof lineStatusSchema>;
+export type SetCustomerInput = z.infer<typeof setCustomerSchema>;
 export type AddLinesInput = z.infer<typeof addLinesSchema>;
 export type RemoveLineInput = z.infer<typeof removeLineSchema>;
 export type VoidOrderInput = z.infer<typeof voidOrderSchema>;

@@ -48,6 +48,12 @@ const paymentSchema = new Schema(
   { _id: false },
 );
 
+/** Snapshot of the customer at order time (the rider needs the address as it was given). */
+const orderCustomerSchema = new Schema(
+  { name: { type: String, required: true }, phone: { type: String, required: true }, address: String },
+  { _id: false },
+);
+
 const orderSchema = new Schema(
   {
     /** Human-friendly bill number (#0128), from the counters collection. */
@@ -56,6 +62,8 @@ const orderSchema = new Schema(
     tableNo: Number,
     status: { type: String, enum: ['open', 'sent', 'paid', 'void'], default: 'open', required: true },
     staffId: { type: Schema.Types.ObjectId, ref: 'Staff' },
+    customerId: { type: Schema.Types.ObjectId, ref: 'Customer' },
+    customer: { type: orderCustomerSchema, default: null },
     lines: { type: [orderLineSchema], default: [] },
     /** Lines that are not void. total = subtotal − discount + tax (see orderTotals in @pos/shared). */
     subtotal: { type: Number, required: true, default: 0 },

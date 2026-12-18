@@ -7,7 +7,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { leadingFor, names } from '../lib/names';
 import type { LocalizedText } from '@pos/shared/i18n';
-import type { CartLine, ServerLine, ServerOrder } from '../types';
+import type { CartLine, CustomerDraft, ServerLine, ServerOrder } from '../types';
 
 export type PanelBusy = 'pay' | 'send' | 'bill' | null;
 
@@ -33,6 +33,8 @@ export function OrderPanel({
   onAskRemoveSaved,
   onRequestBill,
   onCancelOrder,
+  customer,
+  onEditCustomer,
 }: {
   title: string;
   /** The order already saved on the server (earlier rounds), or null for a new one. */
@@ -51,6 +53,9 @@ export function OrderPanel({
   onAskRemoveSaved: (line: ServerLine) => void;
   onRequestBill: () => void;
   onCancelOrder: () => void;
+  /** Takeaway / delivery: who the order is for. undefined = not shown (tables). */
+  customer?: CustomerDraft | null;
+  onEditCustomer?: () => void;
 }) {
   const locale = useLocale();
   const t = useTranslations();
@@ -70,6 +75,27 @@ export function OrderPanel({
         </h2>
         <span className="text-lg text-ink-soft">{t('order.items', { count })}</span>
       </header>
+
+      {customer !== undefined && (
+        <button
+          type="button"
+          onClick={onEditCustomer}
+          className="flex items-center gap-3 border-b-2 border-line px-4 py-2 text-start"
+        >
+          <Icon name="bike" size={24} />
+          {customer ? (
+            <span className="min-w-0 flex-1">
+              <b className="block text-lg">
+                {customer.name} · <span className="num" dir="ltr">{customer.phone}</span>
+              </b>
+              {customer.address && <span className="block truncate text-ink-soft">{customer.address}</span>}
+            </span>
+          ) : (
+            <span className="flex-1 text-lg font-bold text-ink-soft">{t('customer.add')}</span>
+          )}
+          <span className="font-bold text-go">{t('customer.edit')}</span>
+        </button>
+      )}
 
       {order && (
         <div className="flex items-center gap-2 border-b-2 border-line px-3 py-2">
