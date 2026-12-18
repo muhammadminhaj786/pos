@@ -1,4 +1,5 @@
 import type { PricedChoice } from '@pos/shared';
+import type { LocalizedText } from '@pos/shared/i18n';
 import type { Category, MenuItem } from '@pos/shared/schemas';
 
 export type Menu = { categories: Category[]; items: MenuItem[] };
@@ -16,4 +17,27 @@ export type CartLine = {
   quantity: number;
 };
 
-export type CreatedOrder = { id: string; number: number; total: number };
+/** A line as the server keeps it (prices already decided). */
+export type ServerLine = {
+  id: string;
+  menuItemId: string;
+  name: LocalizedText;
+  choices: { groupId: string; id: string; name: LocalizedText; priceDelta: number }[];
+  unitPrice: number;
+  quantity: number;
+  note?: string;
+  status: 'new' | 'sent' | 'ready' | 'void';
+};
+
+export type ServerOrder = {
+  id: string;
+  number: number;
+  type: 'dine_in' | 'takeaway' | 'delivery';
+  tableNo?: number;
+  status: 'open' | 'sent' | 'paid' | 'void';
+  lines: ServerLine[];
+  subtotal: number;
+  total: number;
+  billRequestedAt: string | null;
+  createdAt: string;
+};

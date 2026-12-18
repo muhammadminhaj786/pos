@@ -5,7 +5,7 @@ import { TopBar } from '@/components/layout/top-bar';
 import { getMenu, OrderScreen, OrderSkeleton, parseOrderTarget, type Menu } from '@/features/order';
 import { initLocale } from '@/i18n/server';
 
-export default async function Page({ params }: PageProps<'/[locale]/order/[tableNo]'>) {
+export default async function Page({ params, searchParams }: PageProps<'/[locale]/order/[tableNo]'>) {
   await initLocale();
   return (
     <main className="flex h-dvh flex-col">
@@ -18,20 +18,32 @@ export default async function Page({ params }: PageProps<'/[locale]/order/[table
           </>
         }
       >
-        <OrderLoader params={params} />
+        <OrderLoader params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function OrderLoader({ params }: { params: Promise<{ tableNo: string }> }) {
+async function OrderLoader({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ tableNo: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { tableNo } = await params;
+  const { id } = await searchParams;
+  // /order/takeaway?id=… opens an existing takeaway or delivery order.
+  const orderId = typeof id === 'string' && /^[0-9a-f]{24}$/i.test(id) ? id : undefined;
   const target = parseOrderTarget(tableNo);
   if (!target) notFound();
 
   const t = await getTranslations();
   const isTable = target.type === 'dine_in';
-  const title = isTable ? t('order.title', { table: target.tableNo }) : t(target.type === 'takeaway' ? 'order.takeawayTitle' : 'order.deliveryTitle');
+  const isNew = !isTable && !orderId;
+  const title = isTable
+    ? t('order.table', { table: target.tableNo })
+    : t(target.type === 'takeaway' ? (isNew ? 'order.takeawayTitle' : 'tables.takeaway') : isNew ? 'order.deliveryTitle' : 'tables.delivery');
   const panelTitle = isTable ? t('order.table', { table: target.tableNo }) : t(target.type === 'takeaway' ? 'tables.takeaway' : 'tables.delivery');
 
   let menu: Menu | null = null;
@@ -45,7 +57,7 @@ async function OrderLoader({ params }: { params: Promise<{ tableNo: string }> })
     <>
       <TopBar title={title} />
       {menu ? (
-        <OrderScreen menu={menu} target={target} panelTitle={panelTitle} />
+        <OrderScreen menu={menu} target={target} orderId={orderId} panelTitle={panelTitle} />
       ) : (
         <p role="alert" className="m-6 rounded-xl border-2 border-danger bg-danger-tint p-4 text-xl font-bold text-danger">
           {t('common.serverDown')}

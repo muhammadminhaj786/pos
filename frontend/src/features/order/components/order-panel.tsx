@@ -6,16 +6,19 @@ import { Icon } from '@/components/ui/icon';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { leadingFor, names } from '../lib/names';
-import type { CartLine } from '../types';
+import type { LocalizedText } from '@pos/shared/i18n';
+import type { CartLine, ServerLine, ServerOrder } from '../types';
 
-export type PanelBusy = 'pay' | 'send' | null;
+export type PanelBusy = 'pay' | 'send' | 'bill' | null;
 
 /** "Half · Raita" under the item name. */
-export const choiceText = (line: CartLine, locale: Locale) => line.choices.map((c) => names(c.name, locale).main).join(' · ');
+export const choiceText = (line: { choices: { name: LocalizedText }[] }, locale: Locale) =>
+  line.choices.map((c) => names(c.name, locale).main).join(' · ');
 
 /** The bill being built: rows, total, and the two final actions (same place on every order). */
 export function OrderPanel({
   title,
+  order,
   lines,
   lastKey,
   count,
@@ -27,8 +30,13 @@ export function OrderPanel({
   onAskRemove,
   onPay,
   onSend,
+  onAskRemoveSaved,
+  onRequestBill,
+  onCancelOrder,
 }: {
   title: string;
+  /** The order already saved on the server (earlier rounds), or null for a new one. */
+  order: ServerOrder | null;
   lines: CartLine[];
   lastKey: string | null;
   count: number;
@@ -40,18 +48,46 @@ export function OrderPanel({
   onAskRemove: (line: CartLine) => void;
   onPay: () => void;
   onSend: () => void;
+  onAskRemoveSaved: (line: ServerLine) => void;
+  onRequestBill: () => void;
+  onCancelOrder: () => void;
 }) {
   const locale = useLocale();
   const t = useTranslations();
-  const empty = lines.length === 0;
-  const locked = empty || busy !== null || sent;
+  const saved = order?.lines.filter((l) => l.status !== 'void') ?? [];
+  const unsentSaved = saved.some((l) => l.status === 'new');
+  const empty = lines.length === 0 && saved.length === 0;
+  const canSend = (lines.length > 0 || unsentSaved) && busy === null && !sent;
+  const canPay = !empty && busy === null && !sent;
+  const statusText = { new: t('order.notSent'), sent: t('order.withKitchen'), ready: t('order.ready'), void: '' } as const;
 
   return (
     <aside className="flex w-[400px] shrink-0 flex-col overflow-hidden rounded-2xl border-2 border-line bg-card">
       <header className="flex items-baseline justify-between gap-3 border-b-2 border-line px-5 py-3">
-        <h2 className="text-2xl font-black">{title}</h2>
+        <h2 className="text-2xl font-black">
+          {title}
+          {order && <span className="num ms-2 text-lg font-bold text-ink-soft">#{String(order.number).padStart(4, '0')}</span>}
+        </h2>
         <span className="text-lg text-ink-soft">{t('order.items', { count })}</span>
       </header>
+
+      {order && (
+        <div className="flex items-center gap-2 border-b-2 border-line px-3 py-2">
+          {order.type === 'dine_in' &&
+            (order.billRequestedAt ? (
+              <span className="flex min-h-10 items-center gap-1 rounded-lg bg-info-tint px-3 font-bold text-info">
+                <Icon name="bell" size={20} /> {t('order.billAsked')}
+              </span>
+            ) : (
+              <Button size="xs" icon="bell" disabled={busy !== null} onClick={onRequestBill}>
+                {t('order.askBill')}
+              </Button>
+            ))}
+          <Button size="xs" variant="dangerOutline" icon="x" className="ms-auto" disabled={busy !== null} onClick={onCancelOrder}>
+            {t('order.cancelOrder')}
+          </Button>
+        </div>
+      )}
 
       {empty ? (
         <div className="grid flex-1 place-content-center gap-2 p-6 text-center">
@@ -62,6 +98,26 @@ export function OrderPanel({
       ) : (
         <ScrollArea className="min-h-0 flex-1">
           <ul>
+            {saved.map((line) => {
+              const n = names(line.name, locale);
+              const opts = choiceText(line, locale);
+              return (
+                <li key={line.id} className="flex items-center gap-2 border-b-2 border-dashed border-line bg-paper/60 px-3 py-2.5">
+                  <span className="num w-12 text-center text-2xl font-black">{line.quantity}×</span>
+                  <div className="min-w-0 flex-1 ps-1">
+                    <p className={cn('text-lg font-extrabold', leadingFor(n.main))}>{n.main}</p>
+                    {opts && <p className={cn('text-base text-ink-soft', leadingFor(opts))}>{opts}</p>}
+                    <p className={cn('w-fit rounded px-1 text-sm font-bold', line.status === 'ready' ? 'text-go' : line.status === 'new' ? 'bg-warn-tint text-ink' : 'text-ink-soft')}>
+                      {statusText[line.status]}
+                    </p>
+                  </div>
+                  <span className="num text-lg font-extrabold whitespace-nowrap">{formatMoney(line.unitPrice * line.quantity)}</span>
+                  <Button size="icon-sm" variant="dangerOutline" aria-label={t('order.remove')} disabled={busy !== null} onClick={() => onAskRemoveSaved(line)}>
+                    <Icon name="trash" />
+                  </Button>
+                </li>
+              );
+            })}
             {lines.map((line) => {
               const n = names(line.item.name, locale);
               const opts = choiceText(line, locale);
@@ -113,10 +169,10 @@ export function OrderPanel({
           <span className="num text-4xl font-black">{formatMoney(total)}</span>
         </div>
         <div className="grid grid-cols-[1fr_1.7fr] gap-3">
-          <Button icon="cash" disabled={locked} onClick={onPay}>
+          <Button icon="cash" disabled={!canPay} onClick={onPay}>
             {t('order.pay')}
           </Button>
-          <Button variant="go" icon={sent ? 'check' : 'send'} disabled={locked} onClick={onSend}>
+          <Button variant="go" icon={sent ? 'check' : 'send'} disabled={!canSend} onClick={onSend}>
             {busy === 'send' ? t('order.sending') : sent ? t('order.sent') : t('order.sendToKitchen')}
           </Button>
         </div>

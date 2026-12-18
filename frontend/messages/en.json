@@ -60,7 +60,21 @@
     "yesRemove": "Yes, remove",
     "sending": "Sending…",
     "sent": "Sent to kitchen",
-    "categories": "Food groups"
+    "categories": "Food groups",
+    "notSent": "Not sent yet",
+    "withKitchen": "With kitchen",
+    "ready": "Ready",
+    "billAsked": "Wants bill",
+    "askBill": "Bill",
+    "cancelOrder": "Cancel order",
+    "managerNeeded": "The kitchen already has this. A manager must allow it.",
+    "removeSentTitle": "Remove food the kitchen has?",
+    "cancelTitle": "Cancel this whole order?",
+    "yesCancel": "Yes, cancel",
+    "reasonLeft": "Guest left",
+    "reasonWrong": "Wrong order",
+    "reasonComplaint": "Complaint",
+    "reasonOther": "Other"
   },
   "payment": {
     "title": "Take payment",
@@ -71,5 +85,21 @@
     "received": "Received",
     "giveBack": "Give back",
     "finish": "Finish & Print"
+  },
+  "manager": {
+    "askManager": "Manager, enter your PIN"
+  },
+  "errors": {
+    "MANAGER_PIN_REQUIRED": "A manager must enter their PIN.",
+    "WRONG_MANAGER_PIN": "Wrong manager PIN. Try again.",
+    "NOT_A_MANAGER": "Only a manager can allow this.",
+    "TOO_MANY_TRIES": "Too many wrong PINs. Wait 5 minutes.",
+    "TABLE_HAS_ORDER": "This table already has an order. It is loaded now: tap again to add your food.",
+    "ORDER_CHANGED": "The bill changed on another tablet. Check it and try again.",
+    "ALREADY_PAID": "This order is already paid.",
+    "ORDER_VOID": "This order was cancelled.",
+    "NOTHING_TO_SEND": "All food is already with the kitchen.",
+    "FORBIDDEN": "Your role cannot do this.",
+    "FEATURE_DISABLED": "This is switched off for this restaurant."
   }
 }

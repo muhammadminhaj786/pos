@@ -11,7 +11,16 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Icon } from '@/components/ui/icon';
 import { names } from '../lib/names';
-import type { CartLine } from '../types';
+import type { LocalizedText } from '@pos/shared/i18n';
+import type { MenuItem } from '@pos/shared/schemas';
+
+/** A cart row, or a saved row shown with its menu item. */
+export type RemovableLine = {
+  item: Pick<MenuItem, 'imageUrl' | 'emoji' | 'name'>;
+  choices: { name: LocalizedText }[];
+  unitPrice: number;
+  quantity: number;
+};
 import { ItemPicture } from './item-picture';
 import { choiceText } from './order-panel';
 
@@ -21,11 +30,14 @@ export function RemoveLineDialog({
   color,
   onCancel,
   onConfirm,
+  needsManager = false,
 }: {
-  line: CartLine | null;
+  line: RemovableLine | null;
   color: string;
   onCancel: () => void;
   onConfirm: () => void;
+  /** Food the kitchen already has: say a manager must approve. */
+  needsManager?: boolean;
 }) {
   const locale = useLocale();
   const t = useTranslations('order');
@@ -53,6 +65,8 @@ export function RemoveLineDialog({
             </div>
           </AlertDialogDescription>
         )}
+
+        {needsManager && <p className="text-center text-lg font-bold text-ink-soft">{t('managerNeeded')}</p>}
 
         <AlertDialogFooter className="mx-0 mb-0 grid grid-cols-2 gap-4 rounded-none border-0 bg-transparent p-0">
           <AlertDialogCancel size="lg" onClick={onCancel}>

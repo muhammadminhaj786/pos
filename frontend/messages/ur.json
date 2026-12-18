@@ -60,7 +60,21 @@
     "yesRemove": "ہاں، ہٹائیں",
     "sending": "بھیج رہے ہیں…",
     "sent": "کچن بھیج دیا",
-    "categories": "کھانے کی قسمیں"
+    "categories": "کھانے کی قسمیں",
+    "notSent": "ابھی نہیں بھیجا",
+    "withKitchen": "کچن میں",
+    "ready": "تیار",
+    "billAsked": "بل مانگا",
+    "askBill": "بل",
+    "cancelOrder": "آرڈر منسوخ",
+    "managerNeeded": "یہ کچن کو جا چکا ہے۔ مینیجر کی اجازت چاہیے۔",
+    "removeSentTitle": "کچن والا کھانا ہٹائیں؟",
+    "cancelTitle": "پورا آرڈر منسوخ کریں؟",
+    "yesCancel": "ہاں، منسوخ کریں",
+    "reasonLeft": "مہمان چلے گئے",
+    "reasonWrong": "غلط آرڈر",
+    "reasonComplaint": "شکایت",
+    "reasonOther": "کوئی اور وجہ"
   },
   "payment": {
     "title": "ادائیگی لیں",
@@ -71,5 +85,21 @@
     "received": "وصول",
     "giveBack": "واپس دیں",
     "finish": "مکمل اور پرنٹ"
+  },
+  "manager": {
+    "askManager": "مینیجر صاحب، اپنا پن لکھیں"
+  },
+  "errors": {
+    "MANAGER_PIN_REQUIRED": "مینیجر کا پن چاہیے۔",
+    "WRONG_MANAGER_PIN": "مینیجر کا پن غلط ہے۔ دوبارہ کوشش کریں۔",
+    "NOT_A_MANAGER": "صرف مینیجر اجازت دے سکتا ہے۔",
+    "TOO_MANY_TRIES": "بہت بار غلط پن۔ 5 منٹ رکیں۔",
+    "TABLE_HAS_ORDER": "اس میز کا آرڈر پہلے سے ہے۔ وہ کھل گیا ہے، اپنا کھانا ڈالنے کے لیے دوبارہ دبائیں۔",
+    "ORDER_CHANGED": "دوسرے ٹیبلٹ پر بل بدل گیا۔ دیکھ کر دوبارہ کوشش کریں۔",
+    "ALREADY_PAID": "اس آرڈر کی ادائیگی ہو چکی ہے۔",
+    "ORDER_VOID": "یہ آرڈر منسوخ ہو چکا ہے۔",
+    "NOTHING_TO_SEND": "سارا کھانا کچن جا چکا ہے۔",
+    "FORBIDDEN": "آپ کا عہدہ یہ نہیں کر سکتا۔",
+    "FEATURE_DISABLED": "یہ اس ریسٹورنٹ کے لیے بند ہے۔"
   }
 }
