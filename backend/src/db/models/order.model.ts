@@ -40,7 +40,7 @@ const orderLineSchema = new Schema({
 
 const paymentSchema = new Schema(
   {
-    method: { type: String, enum: ['cash', 'card', 'wallet'], required: true },
+    method: { type: String, enum: ['cash', 'card', 'wallet', 'credit'], required: true },
     amount: { type: Number, required: true },
     received: { type: Number, required: true },
     change: { type: Number, required: true },

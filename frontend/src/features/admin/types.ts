@@ -6,7 +6,22 @@ export type { Category, MenuItem, OptionGroup, StaffRole };
 /** A staff member as the manager sees them (never the PIN). */
 export type AdminStaff = { id: string; name: string; role: StaffRole; avatarColor: string; isActive: boolean };
 
-export type AdminSection = 'menu' | 'staff' | 'reports';
+export type AdminSection = 'menu' | 'staff' | 'reports' | 'udhar';
+
+/** A customer with an udhar (credit) account. */
+export type CreditCustomer = { id: string; name: string; phone: string; address?: string; balance: number; creditLimit: number };
+export type CreditEntry = {
+  id: string;
+  kind: 'sale' | 'payment' | 'adjust';
+  /** + owes more, − paid back or reduced */
+  amount: number;
+  balanceAfter: number;
+  orderNumber?: number;
+  method?: 'cash' | 'card' | 'wallet';
+  note?: string;
+  staffName?: string;
+  createdAt: string;
+};
 
 type Money = { count: number; amount: number };
 
@@ -21,6 +36,8 @@ export type Summary = {
   tax: number;
   average: number;
   byMethod: Record<'cash' | 'card' | 'wallet' | 'credit', Money>;
+  /** Udhar paid back (not a sale; cash goes in the drawer). */
+  creditCollected: Record<'cash' | 'card' | 'wallet', Money>;
   byType: Record<'dine_in' | 'takeaway' | 'delivery', Money>;
   byHour: ({ hour: number } & Money)[];
   topItems: { menuItemId: string; name: LocalizedText; quantity: number; amount: number }[];
@@ -35,6 +52,7 @@ export type DayClose = {
   closedAt: string;
   openingCash: number;
   cashSales: number;
+  udharCash?: number;
   expectedCash: number;
   countedCash: number;
   difference: number;
@@ -42,4 +60,4 @@ export type DayClose = {
   note?: string;
 };
 
-export type DayCloseStatus = { date: string; summary: Summary; cashSales: number; closed: DayClose | null };
+export type DayCloseStatus = { date: string; summary: Summary; cashSales: number; udharCash: number; closed: DayClose | null };

@@ -1,8 +1,9 @@
 import { useTranslations } from 'next-intl';
+import { isFeatureEnabled } from '@pos/shared/config';
 import { Link } from '@/i18n/navigation';
 import type { AdminSection } from '../types';
 
-const sections: AdminSection[] = ['reports', 'menu', 'staff'];
+const sections: AdminSection[] = ['reports', 'menu', 'staff', ...(isFeatureEnabled('creditUdhar') ? (['udhar'] as const) : [])];
 
 /** Manager screens: one tab per section, and a way back to the floor. */
 export function AdminNav({ active }: { active: AdminSection }) {

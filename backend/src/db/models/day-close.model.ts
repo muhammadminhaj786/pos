@@ -13,6 +13,8 @@ const dayCloseSchema = new Schema(
     closedAt: { type: Date, default: Date.now },
     openingCash: { type: Number, required: true },
     cashSales: { type: Number, required: true },
+    /** Udhar paid back in cash that day: it is in the drawer too. */
+    udharCash: { type: Number, default: 0 },
     /** Cash that came in for udhar (credit) repayments. */
     cashRepayments: { type: Number, default: 0 },
     expectedCash: { type: Number, required: true },

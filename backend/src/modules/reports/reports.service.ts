@@ -5,6 +5,7 @@ import { posConfig } from '@pos/shared/config';
 import type { DayCloseInput, ReportQuery } from '@pos/shared/schemas';
 import { DayCloseModel, OrderModel, StaffModel } from '../../db/models/index.ts';
 import { conflict } from '../../lib/errors.ts';
+import { creditService } from '../credit/credit.service.ts';
 
 const { timeZone, dayStartsAtHour } = posConfig.business;
 
@@ -48,12 +49,15 @@ async function summarize(q: ReportQuery) {
   const range = reportRange(q);
   const { from, to } = range;
 
-  const [paid, voided, touched, open] = await Promise.all([
+  const [paid, voided, touched, open, creditCollected] = await Promise.all([
     OrderModel.find({ status: 'paid', 'payment.paidAt': { $gte: from, $lt: to } }).lean<ReportOrder[]>(),
     OrderModel.find({ status: 'void', voidedAt: { $gte: from, $lt: to } }).lean<ReportOrder[]>(),
     // Lines removed after the kitchen had them, in orders that were not cancelled as a whole.
     OrderModel.find({ status: { $ne: 'void' }, 'lines.voidedAt': { $gte: from, $lt: to } }).lean<ReportOrder[]>(),
     OrderModel.find({ status: { $in: ['open', 'sent'] } }).lean<ReportOrder[]>(),
+    // Udhar paid back in this span. Not a sale (the sale was counted when the bill went on udhar),
+    // but cash paid back is in the drawer.
+    creditService.collected(from, to),
   ]);
 
   const byMethod = emptyMethods();
@@ -116,6 +120,7 @@ async function summarize(q: ReportQuery) {
     tax,
     average: paid.length ? Math.round(sales / paid.length) : 0,
     byMethod,
+    creditCollected,
     byType,
     byHour: [...byHour.entries()].sort(([a], [b]) => a - b).map(([hour, v]) => ({ hour, ...v })),
     topItems: [...items.values()].sort((a, b) => b.quantity - a.quantity || b.amount - a.amount).slice(0, 10),
@@ -144,6 +149,7 @@ export const reportsService = {
       date,
       summary,
       cashSales: summary.byMethod.cash.amount,
+      udharCash: summary.creditCollected.cash.amount,
       closed: existing ? toApiClose(existing) : null,
     };
   },
@@ -158,7 +164,8 @@ export const reportsService = {
     const staff = await StaffModel.findById(staffId);
     const openingCash = input.openingCash ?? 0;
     const cashSales = summary.byMethod.cash.amount;
-    const expectedCash = openingCash + cashSales;
+    const udharCash = summary.creditCollected.cash.amount;
+    const expectedCash = openingCash + cashSales + udharCash;
     try {
       const doc = await DayCloseModel.create({
         date,
@@ -166,6 +173,7 @@ export const reportsService = {
         closedByName: staff?.name ?? 'Manager',
         openingCash,
         cashSales,
+        udharCash,
         expectedCash,
         countedCash: input.countedCash,
         difference: input.countedCash - expectedCash,

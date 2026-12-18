@@ -8,7 +8,8 @@ export const orderTypeSchema = z.enum(['dine_in', 'takeaway', 'delivery']);
 export const orderStatusSchema = z.enum(['open', 'sent', 'paid', 'void']);
 /** new = on the bill, not sent yet · sent = kitchen has it · ready = kitchen finished it · void = removed. */
 export const lineStatusSchema = z.enum(['new', 'sent', 'ready', 'void']);
-export const paymentMethodSchema = z.enum(['cash', 'card', 'wallet']);
+/** credit = udhar: the bill goes on the customer's account (features.creditUdhar). */
+export const paymentMethodSchema = z.enum(['cash', 'card', 'wallet', 'credit']);
 
 export const orderLineInputSchema = z.object({
   menuItemId: idSchema,

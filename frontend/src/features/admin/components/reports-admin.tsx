@@ -203,7 +203,7 @@ function CloseDayPanel({ status, onClosed }: { status: DayCloseStatus; onClosed:
 
   const openingNum = wholeRupees(opening);
   const countedNum = wholeRupees(counted);
-  const expected = (openingNum ?? 0) + status.cashSales;
+  const expected = (openingNum ?? 0) + status.cashSales + status.udharCash;
   const openCount = status.summary.open.count;
   const ready = openingNum !== null && countedNum !== null && (openCount === 0 || withOpen);
 
@@ -224,6 +224,7 @@ function CloseDayPanel({ status, onClosed }: { status: DayCloseStatus; onClosed:
     <section className="grid gap-3 rounded-2xl border-2 border-edge bg-card p-4 text-lg">
       <h3 className="text-xl font-black">{t('closeTitle')}</h3>
       <Row label={t('cashSales')} value={formatMoney(status.cashSales)} />
+      {status.udharCash > 0 && <Row label={t('udharCash')} value={formatMoney(status.udharCash)} />}
       <label className="grid gap-1 font-bold">
         {t('openingCash')}
         <Input className={`${field} num`} dir="ltr" inputMode="numeric" value={opening} onChange={(e) => setOpening(e.target.value)} />

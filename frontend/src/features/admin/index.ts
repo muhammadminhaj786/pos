@@ -5,3 +5,4 @@ export { MenuAdmin } from './components/menu-admin';
 export { StaffAdmin } from './components/staff-admin';
 export type { AdminSection } from './types';
 export { ReportsAdmin } from './components/reports-admin';
+export { UdharAdmin } from './components/udhar-admin';

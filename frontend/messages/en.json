@@ -115,7 +115,10 @@
     "OPEN_ORDERS_LEFT": "Some orders are not paid yet. Tick the box to close anyway.",
     "NOTHING_TO_COOK": "Nothing is waiting in the kitchen for this order.",
     "OUT_OF_STOCK": "Not enough left. Lower the quantity or choose another dish.",
-    "STOCK_NOT_COUNTED": "Set a stock number for this item first."
+    "STOCK_NOT_COUNTED": "Set a stock number for this item first.",
+    "NO_CREDIT": "This customer has no udhar allowed. A manager can set a limit.",
+    "CREDIT_LIMIT": "This bill would go past the customer's udhar limit.",
+    "MORE_THAN_OWED": "That is more than the customer owes."
   },
   "customer": {
     "title": "Customer",
@@ -135,7 +138,8 @@
     "nav": {
       "menu": "Menu",
       "staff": "Staff",
-      "reports": "Reports"
+      "reports": "Reports",
+      "udhar": "Udhar"
     },
     "save": "Save",
     "edit": "Edit",
@@ -230,7 +234,8 @@
     "exact": "Exact, nothing missing",
     "short": "{amount} short",
     "over": "{amount} extra",
-    "pastCloses": "Closed days"
+    "pastCloses": "Closed days",
+    "udharCash": "Udhar paid back in cash"
   },
   "kitchen": {
     "title": "Kitchen",
@@ -282,5 +287,37 @@
     "change": "Change",
     "notPaid": "NOT PAID YET",
     "turnedOff": "Bill printing is turned off in pos.config.ts."
+  },
+  "udhar": {
+    "loading": "Loading…",
+    "totalOwed": "Customers owe in total",
+    "findCustomer": "Find a customer by name or phone",
+    "giveUdhar": "Allow udhar for {name}",
+    "none": "No customer has udhar yet.",
+    "limit": "Limit {amount}",
+    "pick": "Pick a customer to see their udhar.",
+    "receive": "Paid back",
+    "setLimit": "Limit",
+    "adjust": "Correct",
+    "noEntries": "Nothing yet.",
+    "kind": {
+      "sale": "Bill on udhar",
+      "payment": "Paid back",
+      "adjust": "Correction"
+    },
+    "method": {
+      "cash": "Cash",
+      "card": "Card",
+      "wallet": "JazzCash/Easypaisa"
+    },
+    "receiveTitle": "{name} pays back",
+    "receiveHelp": "They owe {amount}.",
+    "limitTitle": "Udhar limit for {name}",
+    "limitHelp": "The most they may owe. 0 = no udhar.",
+    "adjustTitle": "Correct {name}'s udhar",
+    "adjustHelp": "Now {amount}. Type -500 to lower it or 500 to raise it, and say why.",
+    "note": "Note (why)",
+    "save": "Save",
+    "turnedOff": "Udhar is turned off in pos.config.ts (features.creditUdhar)."
   }
 }

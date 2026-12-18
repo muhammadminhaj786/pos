@@ -1,6 +1,6 @@
 import type { CategoryInput, MenuItemInput, MenuItemPatch, StaffInput, StaffPatch } from '@pos/shared/schemas';
 import { api } from '@/lib/api-client';
-import type { AdminStaff, Category, DayClose, DayCloseStatus, MenuItem, Summary } from '../types';
+import type { AdminStaff, Category, CreditCustomer, CreditEntry, DayClose, DayCloseStatus, MenuItem, Summary } from '../types';
 
 // ── Menu ───────────────────────────────────────────────
 export const listCategories = () => api<Category[]>('/menu/categories');
@@ -34,3 +34,15 @@ export const getDayClose = (date: string) => api<DayCloseStatus>(`/reports/day-c
 export const listDayCloses = () => api<DayClose[]>('/reports/day-closes');
 export const closeDay = (body: { date: string; openingCash: number; countedCash: number; note?: string; closeWithOpenOrders: boolean }) =>
   api<DayClose>('/reports/day-close', { method: 'POST', body });
+
+// ── Udhar (credit) ─────────────────────────────────────
+export const listCreditAccounts = () => api<{ totalOwed: number; customers: CreditCustomer[] }>('/credit/customers');
+export const getLedger = (id: string) => api<{ customer: CreditCustomer; entries: CreditEntry[] }>(`/credit/customers/${id}`);
+export const receiveCredit = (id: string, body: { amount: number; method: 'cash' | 'card' | 'wallet'; note?: string }) =>
+  api<unknown>(`/credit/customers/${id}/payments`, { method: 'POST', body });
+export const setCreditLimit = (id: string, creditLimit: number) =>
+  api<CreditCustomer>(`/credit/customers/${id}/limit`, { method: 'POST', body: { creditLimit } });
+export const adjustCredit = (id: string, body: { amount: number; note: string }) =>
+  api<unknown>(`/credit/customers/${id}/adjust`, { method: 'POST', body });
+/** Find any customer (to give them an udhar limit the first time). */
+export const searchCustomers = (q: string) => api<CreditCustomer[]>(`/customers?q=${encodeURIComponent(q)}`);

@@ -16,6 +16,7 @@ import type {
 import { nextSequence, OrderModel, type Order } from '../../db/models/index.ts';
 import { AppError, badRequest, conflict, notFound } from '../../lib/errors.ts';
 import type { SessionStaff } from '../../lib/session.ts';
+import { creditService } from '../credit/credit.service.ts';
 import { customersService } from '../customers/customers.service.ts';
 import { menuRepository } from '../menu/menu.repository.ts';
 import { stockService } from '../menu/stock.service.ts';
@@ -23,7 +24,12 @@ import { staffService } from '../staff/staff.service.ts';
 
 /** pos.config.ts → features: switched-off features are refused here, not just hidden in the UI. */
 const ORDER_TYPE_FEATURE: Record<OrderType, FeatureKey> = { dine_in: 'dineIn', takeaway: 'takeaway', delivery: 'delivery' };
-const PAYMENT_FEATURE: Record<PaymentMethod, FeatureKey> = { cash: 'cashPayment', card: 'cardPayment', wallet: 'walletPayment' };
+const PAYMENT_FEATURE: Record<PaymentMethod, FeatureKey> = {
+  cash: 'cashPayment',
+  card: 'cardPayment',
+  wallet: 'walletPayment',
+  credit: 'creditUdhar',
+};
 
 export const requireFeature = (key: FeatureKey) => {
   if (!isFeatureEnabled(key)) throw badRequest('FEATURE_DISABLED', `"${key}" is turned off for this restaurant`);
@@ -336,9 +342,14 @@ export const ordersService = {
     if (order.status === 'paid') throw badRequest('ALREADY_PAID', 'Order is already paid');
     if (order.status === 'void') throw badRequest('ORDER_VOID', 'Order was cancelled');
     if (order.lines.every((l) => l.status === 'void')) throw badRequest('EMPTY_ORDER', 'Order has no food on it');
-    if (input.received < order.total) throw badRequest('NOT_ENOUGH', 'Received less than total');
+    const onCredit = input.method === 'credit';
+    if (onCredit && !order.customerId) throw badRequest('CUSTOMER_REQUIRED', 'Add the customer before putting the bill on udhar');
+    if (!onCredit && input.received < order.total) throw badRequest('NOT_ENOUGH', 'Received less than total');
 
-    const change = input.received - order.total;
+    // Udhar: nothing is handed over; the whole bill goes on the customer's account first.
+    const received = onCredit ? 0 : input.received;
+    const change = onCredit ? 0 : input.received - order.total;
+    const credit = onCredit ? await creditService.charge(order.customerId!, order.total, { id: order._id, number: order.number }, staffId) : null;
     // Conditional update: if two tablets press "Pay" at once, only one wins.
     // The total is part of the filter too: if food was added after the cashier saw the bill, pay fails.
     const paid = await OrderModel.findOneAndUpdate(
@@ -346,7 +357,7 @@ export const ordersService = {
       {
         $set: {
           status: 'paid',
-          payment: { method: input.method, amount: order.total, received: input.received, change, staffId },
+          payment: { method: input.method, amount: order.total, received, change, staffId },
         },
         $unset: { tableLock: 1 },
         // Bump the version so an edit that loaded the order before this payment cannot save over it.
@@ -355,10 +366,12 @@ export const ordersService = {
       { returnDocument: 'after' },
     );
     if (!paid) {
+      await credit?.undo();
       const now = await load(orderId);
       if (now.status === 'paid') throw badRequest('ALREADY_PAID', 'Order is already paid');
       throw conflict('ORDER_CHANGED', 'The bill changed. Check the new total and try again');
     }
-    return { orderId, total: order.total, received: input.received, change };
+    await credit?.commit();
+    return { orderId, total: order.total, received, change };
   },
 };
