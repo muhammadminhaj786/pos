@@ -22,7 +22,9 @@ export function ItemCard({ item, color, count, onTap }: { item: MenuItem; color:
   const locale = useLocale();
   const t = useTranslations('order');
   const { main, other } = names(item.name, locale);
-  const soldOut = !item.isAvailable;
+  // stock: null = not counted; 0 = all sold (features.inventory).
+  const soldOut = !item.isAvailable || item.stock === 0;
+  const fewLeft = !soldOut && item.stock !== null && item.stock <= 5 ? item.stock : null;
   const hasOptions = item.optionGroups.length > 0;
   const inOrder = count > 0;
 
@@ -62,7 +64,10 @@ export function ItemCard({ item, color, count, onTap }: { item: MenuItem; color:
           {soldOut ? (
             <span className="rounded-lg bg-danger-tint px-2 py-0.5 text-base font-extrabold text-danger">{t('soldOut')}</span>
           ) : (
-            <span className="num text-xl font-black whitespace-nowrap">{formatMoney(item.price)}</span>
+            <span className="flex flex-wrap items-center gap-x-2">
+              <span className="num text-xl font-black whitespace-nowrap">{formatMoney(item.price)}</span>
+              {fewLeft !== null && <span className="rounded-md bg-warn-tint px-1.5 text-sm font-bold text-ink">{t('fewLeft', { count: fewLeft })}</span>}
+            </span>
           )}
         </span>
       </span>

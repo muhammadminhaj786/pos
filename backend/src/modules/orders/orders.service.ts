@@ -18,6 +18,7 @@ import { AppError, badRequest, conflict, notFound } from '../../lib/errors.ts';
 import type { SessionStaff } from '../../lib/session.ts';
 import { customersService } from '../customers/customers.service.ts';
 import { menuRepository } from '../menu/menu.repository.ts';
+import { stockService } from '../menu/stock.service.ts';
 import { staffService } from '../staff/staff.service.ts';
 
 /** pos.config.ts → features: switched-off features are refused here, not just hidden in the UI. */
@@ -138,7 +139,11 @@ export const ordersService = {
     }
 
     const lines = await priceLines(input.lines, staff.id, input.send === true);
-    const customer = input.customer ? await customersService.upsert(input.customer, true) : null;
+    await stockService.take(lines);
+    const customer = input.customer ? await customersService.upsert(input.customer, true).catch(async (e) => {
+      await stockService.giveBack(lines);
+      throw e;
+    }) : null;
     const order = new OrderModel({
       number: await nextSequence('order'),
       type: input.type,
@@ -155,6 +160,7 @@ export const ordersService = {
     try {
       await order.save();
     } catch (e) {
+      await stockService.giveBack(lines);
       if (isDuplicateKey(e)) {
         throw new AppError(409, 'TABLE_HAS_ORDER', `Table ${input.tableNo} already has an open order`);
       }
@@ -166,10 +172,16 @@ export const ordersService = {
   /** A second round for the same table, or more food before the first was sent. */
   async addLines(orderId: string, input: AddLinesInput, staff: SessionStaff) {
     const lines = await priceLines(input.lines, staff.id, input.send === true);
-    return mutate(orderId, (order) => {
-      requireActive(order);
-      order.lines.push(...lines);
-    });
+    await stockService.take(lines);
+    try {
+      return await mutate(orderId, (order) => {
+        requireActive(order);
+        order.lines.push(...lines);
+      });
+    } catch (e) {
+      await stockService.giveBack(lines);
+      throw e;
+    }
   },
 
   /** Add or correct the customer on an open order (e.g. the rider needs a fuller address). */
@@ -207,10 +219,12 @@ export const ordersService = {
    *  - Already with the kitchen → it stays on record as `void`, and (managerPinForVoid) needs a manager.
    */
   async removeLine(orderId: string, lineId: string, input: RemoveLineInput, staff: SessionStaff) {
-    return mutate(orderId, async (order) => {
+    let removed: { menuItemId: string; quantity: number } | null = null;
+    const result = await mutate(orderId, async (order) => {
       requireActive(order);
       const line = order.lines.id(lineId);
       if (!line || line.status === 'void') throw notFound('Order line');
+      removed = { menuItemId: String(line.menuItemId), quantity: line.quantity };
       if (line.status === 'new') {
         line.deleteOne();
         return;
@@ -219,18 +233,25 @@ export const ordersService = {
       line.status = 'void';
       line.set({ voidedBy: approver.id, voidedAt: new Date(), voidReason: input.reason });
     });
+    // Saved: the dish goes back on the shelf. (A cooked dish that was thrown away is corrected by the manager.)
+    if (removed) await stockService.giveBack([removed]);
+    return result;
   },
 
   /** Cancel the whole order before payment. Food already sent needs a manager (managerPinForVoid). */
   async voidOrder(orderId: string, input: VoidOrderInput, staff: SessionStaff) {
-    return mutate(orderId, async (order) => {
+    let back: { menuItemId: string; quantity: number }[] = [];
+    const result = await mutate(orderId, async (order) => {
       requireActive(order);
+      back = order.lines.filter((l) => l.status !== 'void').map((l) => ({ menuItemId: String(l.menuItemId), quantity: l.quantity }));
       const kitchenHasFood = order.lines.some((l) => l.status === 'sent' || l.status === 'ready');
       const approver =
         kitchenHasFood && isFeatureEnabled('managerPinForVoid') ? await staffService.approveAsManager(staff, input) : staff;
       order.status = 'void';
       order.set({ voidedBy: approver.id, voidedAt: new Date(), voidReason: input.reason, tableLock: undefined });
     });
+    await stockService.giveBack(back);
+    return result;
   },
 
   /**

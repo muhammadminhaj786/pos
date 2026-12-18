@@ -12,12 +12,16 @@ export const updateCategory = (id: string, body: Partial<CategoryInput>) =>
   api<Category>(`/menu/categories/${id}`, { method: 'PATCH', body });
 export const deleteCategory = (id: string) => api<unknown>(`/menu/categories/${id}`, { method: 'DELETE' });
 
-export type ItemDraft = Omit<MenuItemInput, 'sortOrder' | 'imageUrl'> & { imageUrl?: string | null };
+/** Stock is not part of the item form: it changes with every order, so it has its own atomic endpoint. */
+export type ItemDraft = Omit<MenuItemInput, 'sortOrder' | 'imageUrl' | 'stock'> & { imageUrl?: string | null };
 export const createItem = (body: ItemDraft) => api<MenuItem>('/menu/items', { method: 'POST', body });
 export const updateItem = (id: string, body: MenuItemPatch) => api<MenuItem>(`/menu/items/${id}`, { method: 'PATCH', body });
 export const deleteItem = (id: string) => api<unknown>(`/menu/items/${id}`, { method: 'DELETE' });
 export const setAvailable = (id: string, isAvailable: boolean) =>
   api<MenuItem>(`/menu/items/${id}/availability`, { method: 'POST', body: { isAvailable } });
+
+/** set: a number, or null to stop counting. */
+export const setStock = (id: string, set: number | null) => api<MenuItem>(`/menu/items/${id}/stock`, { method: 'POST', body: { set } });
 
 // ── Staff ──────────────────────────────────────────────
 export const listStaff = () => api<AdminStaff[]>('/staff/all');

@@ -33,6 +33,8 @@ const menuItemSchema = new Schema(
     emoji: { type: String, default: null },
     optionGroups: { type: [optionGroupSchema], default: [] },
     isAvailable: { type: Boolean, default: true },
+    /** Count left (features.inventory). null = not counted. Changed only with atomic $inc. */
+    stock: { type: Number, default: null, min: 0, validate: (v: unknown) => v === null || Number.isInteger(v) },
     sortOrder: { type: Number, default: 0 },
   },
   { timestamps: true },

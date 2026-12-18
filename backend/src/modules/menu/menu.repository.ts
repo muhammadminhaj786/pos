@@ -23,6 +23,7 @@ const toMenuItem = (d: WithId<MenuItemDoc>): MenuItem => ({
   imageUrl: d.imageUrl ?? null,
   emoji: d.emoji ?? null,
   isAvailable: d.isAvailable,
+  stock: d.stock ?? null,
   optionGroups: d.optionGroups.map((g) => ({
     id: g.id,
     name: g.name,

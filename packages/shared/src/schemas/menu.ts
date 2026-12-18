@@ -43,6 +43,12 @@ export const menuItemSchema = z.object({
   /** Picture used when there is no photo. Research: simple drawings are read faster than photos by low-literacy staff. */
   emoji: z.string().nullable(),
   isAvailable: z.boolean(),
+  /**
+   * How many are left (pos.config.ts → features.inventory). null = not counted.
+   * Taken when the dish is put on an order, given back when it is removed or cancelled.
+   * At 0 the item shows as sold out.
+   */
+  stock: z.number().int().min(0).nullable(),
   optionGroups: z.array(optionGroupSchema),
 });
 
@@ -64,6 +70,7 @@ export const menuItemInputSchema = menuItemSchema
     imageUrl: z.string().max(500).nullable().default(null),
     emoji: z.string().max(16).nullable().default(null),
     isAvailable: z.boolean().default(true),
+    stock: z.number().int().min(0).max(100_000).nullable().default(null),
     optionGroups: z.array(optionGroupSchema).max(10).default([]),
     sortOrder: z.number().int().default(0),
   })
@@ -76,6 +83,13 @@ export const menuItemPatchSchema = menuItemSchema
   .partial();
 
 export const availabilitySchema = z.object({ isAvailable: z.boolean() });
+
+/** Set the count (e.g. "20 biryani cooked today"), add to it, or stop counting (null). */
+export const stockInputSchema = z.union([
+  z.object({ set: z.number().int().min(0).max(100_000).nullable() }),
+  z.object({ add: z.number().int().min(-100_000).max(100_000) }),
+]);
+export type StockInput = z.infer<typeof stockInputSchema>;
 
 export type CategoryInput = z.infer<typeof categoryInputSchema>;
 export type MenuItemInput = z.infer<typeof menuItemInputSchema>;

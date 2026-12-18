@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { formatMoney } from '@pos/shared/config';
+import { formatMoney, isFeatureEnabled } from '@pos/shared/config';
 import { Button } from '@/components/ui/button';
 import { useErrorText } from '@/lib/use-error-text';
 import * as adminApi from '../api/admin';
@@ -11,12 +11,14 @@ import type { Category, MenuItem } from '../types';
 import { CategoryDialog, type CategoryDraft } from './category-dialog';
 import { ConfirmDialog } from './confirm-dialog';
 import { ItemDialog } from './item-dialog';
+import { StockDialog } from './stock-dialog';
 
 type Editing =
   | { kind: 'category'; category: Category | null }
   | { kind: 'item'; item: MenuItem | null }
   | { kind: 'deleteCategory'; category: Category }
   | { kind: 'deleteItem'; item: MenuItem }
+  | { kind: 'stock'; item: MenuItem }
   | null;
 
 /** Manager: categories on the side, the chosen category's items beside them. Prices, names, options, finished/back on. */
@@ -134,6 +136,11 @@ export function MenuAdmin() {
                     )}
                   </span>
                   <span className="num text-lg font-extrabold">{formatMoney(item.price)}</span>
+                  {isFeatureEnabled('inventory') && (
+                    <Button size="xs" variant={item.stock === 0 ? 'danger' : 'outline'} onClick={() => open({ kind: 'stock', item })}>
+                      {item.stock === null ? t('stockNotCounted') : t('stockLeft', { count: item.stock })}
+                    </Button>
+                  )}
                   <Button
                     size="xs"
                     variant={item.isAvailable ? 'outline' : 'danger'}
@@ -176,6 +183,15 @@ export function MenuAdmin() {
           error={error !== null ? errorText(error) : null}
           onCancel={() => setEditing(null)}
           onConfirm={() => run(() => adminApi.deleteCategory(editing.category.id))}
+        />
+      )}
+      {editing?.kind === 'stock' && (
+        <StockDialog
+          name={localName(editing.item.name, locale)}
+          stock={editing.item.stock}
+          error={error !== null ? errorText(error) : null}
+          onCancel={() => setEditing(null)}
+          onSave={(stock) => run(() => adminApi.setStock(editing.item.id, stock))}
         />
       )}
       {editing?.kind === 'deleteItem' && (

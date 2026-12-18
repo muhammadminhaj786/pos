@@ -88,7 +88,7 @@ export default defineConfig({
     kitchenDisplay: true, // kitchen screen at /kitchen (log in as a kitchen staff member)
     discounts: true, // money off a bill, always approved by a manager
     receiptPrinting: true, // print the bill (browser print page, or text / ESC-POS from the API)
-    inventory: false,
+    inventory: true,
     creditUdhar: false, // udhar: pay later, tracked per customer
     deals: false, // deal builder (burger + fries + drink)
     openItem: false, // sell something not on the menu

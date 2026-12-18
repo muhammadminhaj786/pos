@@ -9,9 +9,12 @@ import {
   menuItemInputSchema,
   menuItemPatchSchema,
   menuItemSchema,
+  stockInputSchema,
 } from '@pos/shared/schemas';
 import { requireRole } from '../../plugins/auth.ts';
 import { menuRepository as repo } from './menu.repository.ts';
+import { stockService } from './stock.service.ts';
+import { requireFeature } from '../orders/orders.service.ts';
 
 const byId = z.object({ id: idSchema });
 const managerOnly = { preHandler: requireRole('manager') };
@@ -54,5 +57,15 @@ export const menuRoutes: FastifyPluginAsyncZod = async (app) => {
     '/items/:id/availability',
     { preHandler: requireRole('manager', 'cashier', 'kitchen'), schema: { params: byId, body: availabilitySchema, response: { 200: menuItemSchema } } },
     (req) => repo.updateItem(req.params.id, { isAvailable: req.body.isAvailable }),
+  );
+
+  /** Stock count (features.inventory): the manager or the kitchen sets how many were made. */
+  app.post(
+    '/items/:id/stock',
+    { preHandler: requireRole('manager', 'kitchen'), schema: { params: byId, body: stockInputSchema, response: { 200: menuItemSchema } } },
+    (req) => {
+      requireFeature('inventory');
+      return stockService.change(req.params.id, req.body);
+    },
   );
 };

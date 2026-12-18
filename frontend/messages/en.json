@@ -80,7 +80,8 @@
     "reasonComplaint": "Complaint",
     "reasonOther": "Other",
     "pickedUp": "Took {count} ready to the table",
-    "printBill": "Print bill"
+    "printBill": "Print bill",
+    "fewLeft": "{count} left"
   },
   "payment": {
     "title": "Take payment",
@@ -112,7 +113,9 @@
     "LAST_MANAGER": "There must always be at least one manager.",
     "DAY_ALREADY_CLOSED": "This day is already closed.",
     "OPEN_ORDERS_LEFT": "Some orders are not paid yet. Tick the box to close anyway.",
-    "NOTHING_TO_COOK": "Nothing is waiting in the kitchen for this order."
+    "NOTHING_TO_COOK": "Nothing is waiting in the kitchen for this order.",
+    "OUT_OF_STOCK": "Not enough left. Lower the quantity or choose another dish.",
+    "STOCK_NOT_COUNTED": "Set a stock number for this item first."
   },
   "customer": {
     "title": "Customer",
@@ -175,7 +178,11 @@
     "newPin": "New 4-digit PIN",
     "newPinHelp": "Leave empty to keep the old PIN.",
     "leftJob": "Left the job (hide from login)",
-    "left": "Left"
+    "left": "Left",
+    "stockQuestion": "How many {name} are left?",
+    "stockHelp": "Each order takes from this number and a cancelled dish goes back. At 0 the item shows as sold out. Leave it empty to stop counting.",
+    "stockNotCounted": "Not counted",
+    "stockLeft": "{count} left"
   },
   "reports": {
     "loading": "Loading…",
