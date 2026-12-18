@@ -79,7 +79,8 @@
     "reasonWrong": "غلط آرڈر",
     "reasonComplaint": "شکایت",
     "reasonOther": "کوئی اور وجہ",
-    "pickedUp": "{count} تیار چیزیں میز پر پہنچا دیں"
+    "pickedUp": "{count} تیار چیزیں میز پر پہنچا دیں",
+    "printBill": "بل پرنٹ کریں"
   },
   "payment": {
     "title": "ادائیگی لیں",
@@ -260,5 +261,19 @@
     "reasonComplaint": "کھانے کی شکایت",
     "reasonGuest": "مالک کا مہمان",
     "reasonOther": "کوئی اور وجہ"
+  },
+  "receipt": {
+    "title": "بل",
+    "print": "پرنٹ کریں",
+    "back": "واپس",
+    "loading": "بل آ رہا ہے…",
+    "subtotal": "ٹوٹل (ڈسکاؤنٹ سے پہلے)",
+    "discount": "ڈسکاؤنٹ",
+    "tax": "سیلز ٹیکس",
+    "total": "کل رقم",
+    "paidBy": "{method} سے ادا کیا",
+    "change": "باقی واپس",
+    "notPaid": "ابھی ادا نہیں ہوا",
+    "turnedOff": "بل پرنٹنگ pos.config.ts میں بند ہے۔"
   }
 }

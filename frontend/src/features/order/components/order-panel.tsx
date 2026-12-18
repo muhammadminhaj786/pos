@@ -1,8 +1,9 @@
 import { useLocale, useTranslations } from 'next-intl';
-import { formatMoney } from '@pos/shared/config';
+import { formatMoney, isFeatureEnabled } from '@pos/shared/config';
 import type { Locale } from '@pos/shared/i18n';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { Link } from '@/i18n/navigation';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { leadingFor, names } from '../lib/names';
@@ -129,6 +130,11 @@ export function OrderPanel({
           {onDiscount && !order.discount && (
             <Button size="xs" disabled={busy !== null} onClick={onDiscount}>
               {t('discount.button')}
+            </Button>
+          )}
+          {isFeatureEnabled('receiptPrinting') && (
+            <Button size="xs" asChild>
+              <Link href={`/receipt/${order.id}`}>{t('order.printBill')}</Link>
             </Button>
           )}
           <Button size="xs" variant="dangerOutline" icon="x" className="ms-auto" disabled={busy !== null} onClick={onCancelOrder}>

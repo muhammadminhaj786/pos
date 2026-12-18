@@ -91,6 +91,19 @@ export const posConfigSchema = z
         dayStartsAtHour: z.number().int().min(0).max(23).default(6),
       })
       .prefault({}),
+    /** What is printed on the bill. */
+    receipt: z
+      .strictObject({
+        address: z.string().optional(),
+        phone: z.string().optional(),
+        /** Tax number printed under the name (NTN / STRN), if the restaurant has one. */
+        taxNumber: z.string().optional(),
+        /** Last line of the bill, e.g. "Thank you! Come again". */
+        footer: z.string().default('Thank you! Please come again.'),
+        /** Characters per line: 32 for 58 mm paper, 42 or 48 for 80 mm paper. */
+        width: z.number().int().min(24).max(64).default(42),
+      })
+      .prefault({}),
     theme: themeSchema.prefault({}),
     features: featuresSchema.prefault({}),
   })

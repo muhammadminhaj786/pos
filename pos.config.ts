@@ -37,6 +37,22 @@ export default defineConfig({
     banknotes: [10, 20, 50, 100, 500, 1000, 5000], // buttons on the cash screen
   },
 
+  // ── Business day ──────────────────────────────────────────
+  // Reports and "close the day" use this. 6 = sales after midnight count to the night before.
+  business: {
+    timeZone: 'Asia/Karachi',
+    dayStartsAtHour: 6,
+  },
+
+  // ── Printed bill ──────────────────────────────────────────
+  receipt: {
+    // address: 'Shop 1, Main Road, Karachi',
+    // phone: '021-1234567',
+    // taxNumber: '1234567-8', // NTN / STRN, printed under the name
+    footer: 'Thank you! Please come again.',
+    width: 42, // characters per line: 32 for 58 mm paper, 42 or 48 for 80 mm
+  },
+
   // ── Colours ───────────────────────────────────────────────
   // Only list the colours you want to change. Defaults = "Warm Paper" (design/00-style-guide.png).
   // Keep the rules: primary = the one main button, danger = remove only.
@@ -71,7 +87,7 @@ export default defineConfig({
     // Coming later — switch on when the feature is released:
     kitchenDisplay: true, // kitchen screen at /kitchen (log in as a kitchen staff member)
     discounts: true, // money off a bill, always approved by a manager
-    receiptPrinting: false,
+    receiptPrinting: true, // print the bill (browser print page, or text / ESC-POS from the API)
     inventory: false,
     creditUdhar: false, // udhar: pay later, tracked per customer
     deals: false, // deal builder (burger + fries + drink)

@@ -79,7 +79,8 @@
     "reasonWrong": "Wrong order",
     "reasonComplaint": "Complaint",
     "reasonOther": "Other",
-    "pickedUp": "Took {count} ready to the table"
+    "pickedUp": "Took {count} ready to the table",
+    "printBill": "Print bill"
   },
   "payment": {
     "title": "Take payment",
@@ -260,5 +261,19 @@
     "reasonComplaint": "Complaint about food",
     "reasonGuest": "Owner's guest",
     "reasonOther": "Other"
+  },
+  "receipt": {
+    "title": "Bill",
+    "print": "Print",
+    "back": "Back",
+    "loading": "Loading the bill…",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "tax": "Sales tax",
+    "total": "TOTAL",
+    "paidBy": "Paid by {method}",
+    "change": "Change",
+    "notPaid": "NOT PAID YET",
+    "turnedOff": "Bill printing is turned off in pos.config.ts."
   }
 }
