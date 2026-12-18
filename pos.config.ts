@@ -91,7 +91,7 @@ export default defineConfig({
     inventory: true,
     creditUdhar: false, // udhar: pay later, tracked per customer
     deals: true, // deal builder (burger + fries + drink)
-    openItem: false, // sell something not on the menu
+    openItem: true, // sell something not on the menu
     taxIntegration: false, // FBR / PRA / SRB invoices
     offlineMode: false, // keep billing when the internet drops
   },

@@ -45,6 +45,7 @@ export function OrderPanel({
   onAskRemoveSaved,
   onRequestBill,
   onPickedUp,
+  onOpenItem,
   onDiscount,
   onRemoveDiscount,
   subtotal,
@@ -70,6 +71,8 @@ export function OrderPanel({
   onAskRemoveSaved: (line: ServerLine) => void;
   onRequestBill: () => void;
   onPickedUp: () => void;
+  /** Open item (features.openItem); undefined hides the button. */
+  onOpenItem?: () => void;
   /** undefined = discounts are turned off. */
   onDiscount?: () => void;
   onRemoveDiscount: () => void;
@@ -136,6 +139,11 @@ export function OrderPanel({
           {readyWaiting > 0 && (
             <Button size="xs" variant="go" icon="check" disabled={busy !== null} onClick={onPickedUp}>
               {t('order.pickedUp', { count: readyWaiting })}
+            </Button>
+          )}
+          {onOpenItem && (
+            <Button size="xs" icon="plus" disabled={busy !== null} onClick={onOpenItem}>
+              {t('openItem.button')}
             </Button>
           )}
           {onDiscount && !order.discount && (

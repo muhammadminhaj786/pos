@@ -27,7 +27,10 @@ const lineDealItemSchema = new Schema(
 );
 
 const orderLineSchema = new Schema({
-  menuItemId: { type: Schema.Types.ObjectId, ref: 'MenuItem', required: true },
+  /** Missing on an open item (typed name and price, not from the menu). */
+  menuItemId: { type: Schema.Types.ObjectId, ref: 'MenuItem' },
+  /** Open item (features.openItem): the manager who allowed it. */
+  openItemBy: { type: Schema.Types.ObjectId, ref: 'Staff' },
   /** Snapshot of name + price at order time, so later menu edits don't change old bills. */
   name: { type: localizedTextSchema, required: true },
   /** Item price + option deltas, for one unit. */

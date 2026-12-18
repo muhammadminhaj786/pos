@@ -10,19 +10,24 @@ import { useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api-client';
 import { useErrorText } from '@/lib/use-error-text';
 import { setOrderCustomer } from '../api/customers';
-import { addLines, createOrder, findTableOrder, getOrder, pickedUp, removeDiscount, removeLine, requestBill, sendOrder, setDiscount, voidOrder } from '../api/orders';
+import { addLines, addOpenItem, createOrder, findTableOrder, getOrder, pickedUp, removeDiscount, removeLine, requestBill, sendOrder, setDiscount, voidOrder } from '../api/orders';
 import { useCart } from '../hooks/use-cart';
 import type { CustomerDraft, Menu, OrderTarget, ServerLine, ServerOrder } from '../types';
 import { CategoryRail } from './category-rail';
 import { CustomerDialog } from './customer-dialog';
 import { DiscountDialog } from './discount-dialog';
+import { OpenItemDialog, type OpenItemDraft } from './open-item-dialog';
 import { ItemCard } from './item-card';
 import { ItemOptionsDialog } from './item-options-dialog';
 import { OrderPanel, type PanelBusy } from './order-panel';
 import { RemoveLineDialog, type RemovableLine } from './remove-line-dialog';
 
 type Removing = { kind: 'cart'; key: string; line: RemovableLine; categoryId: string } | { kind: 'saved'; line: ServerLine; view: RemovableLine };
-type PinStep = { kind: 'line'; line: ServerLine } | { kind: 'cancel'; needPin: boolean } | { kind: 'discount'; discount: DiscountInput };
+type PinStep =
+  | { kind: 'line'; line: ServerLine }
+  | { kind: 'cancel'; needPin: boolean }
+  | { kind: 'discount'; discount: DiscountInput }
+  | { kind: 'openItem'; item: OpenItemDraft };
 
 /** The order already open for this table, or the one in the URL. Paid or cancelled ones are not reopened. */
 async function fetchOpenOrder(tableNo: number | null, orderId: string | undefined): Promise<ServerOrder | null> {
@@ -182,6 +187,7 @@ export function OrderScreen({
   };
 
   const [choosingDiscount, setChoosingDiscount] = useState(false);
+  const [addingOpenItem, setAddingOpenItem] = useState(false);
   const takeOffDiscount = async () => {
     if (!order) return;
     setBusy('bill');
@@ -215,7 +221,7 @@ export function OrderScreen({
   };
 
   const savedView = (line: ServerLine): RemovableLine => ({
-    item: itemById.get(line.menuItemId) ?? { imageUrl: null, emoji: null, name: line.name },
+    item: (line.menuItemId ? itemById.get(line.menuItemId) : undefined) ?? { imageUrl: null, emoji: null, name: line.name },
     choices: line.choices,
     dealItems: line.dealItems,
     unitPrice: line.unitPrice,
@@ -252,6 +258,7 @@ export function OrderScreen({
         onRequestBill={askBill}
         onPickedUp={markPickedUp}
         onDiscount={isFeatureEnabled('discounts') ? () => setChoosingDiscount(true) : undefined}
+        onOpenItem={isFeatureEnabled('openItem') ? () => setAddingOpenItem(true) : undefined}
         onRemoveDiscount={takeOffDiscount}
         subtotal={totals.subtotal}
         discountAmount={totals.discount}
@@ -285,7 +292,7 @@ export function OrderScreen({
 
       <RemoveLineDialog
         line={removing ? (removing.kind === 'cart' ? removing.line : removing.view) : null}
-        color={colorFor(removing?.kind === 'cart' ? removing.categoryId : removing ? itemById.get(removing.line.menuItemId)?.categoryId : undefined)}
+        color={colorFor(removing?.kind === 'cart' ? removing.categoryId : removing?.line.menuItemId ? itemById.get(removing.line.menuItemId)?.categoryId : undefined)}
         needsManager={removing?.kind === 'saved' && removing.line.status !== 'new' && !isManagerLoggedIn()}
         onCancel={() => setRemoving(null)}
         onConfirm={confirmRemove}
@@ -332,6 +339,34 @@ export function OrderScreen({
         onApprove={async (approval, reason) => {
           if (!order || pinStep?.kind !== 'discount') return;
           setOrder(await setDiscount(order.id, { ...pinStep.discount, reason: reason ?? t('discount.reasonOther'), ...approval }));
+          setPinStep(null);
+        }}
+      />
+
+      <OpenItemDialog
+        key={addingOpenItem ? 'open' : 'closed'}
+        open={addingOpenItem}
+        onCancel={() => setAddingOpenItem(false)}
+        onNext={(item) => {
+          setAddingOpenItem(false);
+          setPinStep({ kind: 'openItem', item });
+        }}
+      />
+
+      <ManagerPinDialog
+        open={pinStep?.kind === 'openItem'}
+        title={
+          pinStep?.kind === 'openItem'
+            ? t('openItem.confirm', { name: pinStep.item.name, amount: formatMoney(pinStep.item.price * pinStep.item.quantity) })
+            : ''
+        }
+        needPin={!isManagerLoggedIn()}
+        danger={false}
+        confirmLabel={t('openItem.add')}
+        onCancel={() => setPinStep(null)}
+        onApprove={async (approval) => {
+          if (!order || pinStep?.kind !== 'openItem') return;
+          setOrder(await addOpenItem(order.id, { ...pinStep.item, ...approval }));
           setPinStep(null);
         }}
       />

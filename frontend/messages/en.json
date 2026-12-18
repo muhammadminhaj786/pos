@@ -327,5 +327,16 @@
     "note": "Note (why)",
     "save": "Save",
     "turnedOff": "Udhar is turned off in pos.config.ts (features.creditUdhar)."
+  },
+  "openItem": {
+    "button": "Open item",
+    "title": "Something not on the menu",
+    "help": "Type the name and price. A manager approves it.",
+    "name": "Name (e.g. Extra gravy)",
+    "price": "Price (Rs)",
+    "quantity": "How many",
+    "next": "Next",
+    "confirm": "Add {name} for {amount}?",
+    "add": "Add to order"
   }
 }

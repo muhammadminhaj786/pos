@@ -87,6 +87,20 @@ export type DiscountRequest = z.infer<typeof discountSchema>;
 /** Kitchen: a dish is ready (or, by mistake, not ready after all). */
 export const lineReadySchema = z.object({ ready: z.boolean().default(true) });
 
+/**
+ * Open item (features.openItem): a dish or charge that is not on the menu, with a typed name
+ * and price, e.g. "Extra gravy" Rs 150. A manager approves it (their login or their PIN).
+ */
+export const openItemSchema = z.object({
+  name: z.string().trim().min(2).max(60),
+  price: z.number().int().min(1).max(1_000_000),
+  quantity: z.number().int().min(1).max(99).default(1),
+  note: z.string().trim().max(120).optional(),
+  send: z.boolean().optional(),
+  ...managerFields,
+});
+export type OpenItemInput = z.infer<typeof openItemSchema>;
+
 export type LineStatus = z.infer<typeof lineStatusSchema>;
 export type SetCustomerInput = z.infer<typeof setCustomerSchema>;
 export type AddLinesInput = z.infer<typeof addLinesSchema>;

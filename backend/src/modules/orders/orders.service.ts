@@ -4,6 +4,7 @@ import { isFeatureEnabled, type FeatureKey } from '@pos/shared/config';
 import type {
   DiscountRequest,
   AddLinesInput,
+  OpenItemInput,
   CreateOrderInput,
   ListOrdersQuery,
   OrderType,
@@ -190,6 +191,28 @@ export const ordersService = {
       await stockService.giveBack(lines);
       throw e;
     }
+  },
+
+  /** A dish or charge that is not on the menu, with a typed name and price. Needs a manager. */
+  async addOpenItem(orderId: string, input: OpenItemInput, staff: SessionStaff) {
+    requireFeature('openItem');
+    const approver = await staffService.approveAsManager(staff, input);
+    const send = input.send === true;
+    return mutate(orderId, (order) => {
+      requireActive(order);
+      order.lines.push({
+        name: { en: input.name },
+        unitPrice: input.price,
+        choices: [],
+        dealItems: [],
+        quantity: input.quantity,
+        note: input.note,
+        addedBy: staff.id,
+        openItemBy: approver.id,
+        status: send ? 'sent' : 'new',
+        sentAt: send ? new Date() : undefined,
+      });
+    });
   },
 
   /** Add or correct the customer on an open order (e.g. the rider needs a fuller address). */

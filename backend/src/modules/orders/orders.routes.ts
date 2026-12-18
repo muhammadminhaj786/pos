@@ -4,6 +4,7 @@ import {
   addLinesSchema,
   createOrderSchema,
   discountSchema,
+  openItemSchema,
   idSchema,
   lineReadySchema,
   listOrdersQuerySchema,
@@ -48,6 +49,10 @@ export const ordersRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.post('/:id/void', { schema: { params: orderParams, body: voidOrderSchema } }, (req) =>
     service.voidOrder(req.params.id, req.body, currentStaff(req)),
+  );
+
+  app.post('/:id/open-item', { schema: { params: orderParams, body: openItemSchema } }, (req) =>
+    service.addOpenItem(req.params.id, req.body, currentStaff(req)),
   );
 
   app.post('/:id/discount', { schema: { params: orderParams, body: discountSchema } }, (req) =>

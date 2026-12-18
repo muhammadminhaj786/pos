@@ -33,3 +33,5 @@ export const setDiscount = (orderId: string, body: { kind: 'percent' | 'amount';
 export const removeDiscount = (orderId: string) => api<ServerOrder>(`/orders/${orderId}/discount/remove`, { method: 'POST' });
 export const pickedUp = (orderId: string) => api<ServerOrder>(`/orders/${orderId}/picked-up`, { method: 'POST' });
 export const requestBill = (orderId: string) => api<ServerOrder>(`/orders/${orderId}/request-bill`, { method: 'POST' });
+export const addOpenItem = (orderId: string, body: { name: string; price: number; quantity: number; managerId?: string; managerPin?: string }) =>
+  api<ServerOrder>(`/orders/${orderId}/open-item`, { method: 'POST', body });

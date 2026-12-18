@@ -11,7 +11,9 @@ type Want = Part & { dealItems?: Part[] | null };
 /** Adds up quantities per item, so two lines of the same dish (or a dish and a deal holding it) are checked as one. */
 function perItem(lines: Want[]) {
   const total = new Map<string, number>();
-  const add = (id: unknown, q: number) => total.set(String(id), (total.get(String(id)) ?? 0) + q);
+  const add = (id: unknown, q: number) => {
+    if (id) total.set(String(id), (total.get(String(id)) ?? 0) + q); // open items have no menu item
+  };
   for (const l of lines) {
     add(l.menuItemId, l.quantity);
     for (const d of l.dealItems ?? []) add(d.menuItemId, d.quantity * l.quantity);

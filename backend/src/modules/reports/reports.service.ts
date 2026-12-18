@@ -24,7 +24,7 @@ type ReportOrder = {
   createdAt: Date;
   voidedAt?: Date | null;
   payment?: { method: Method; amount: number; paidAt: Date } | null;
-  lines: { menuItemId: Types.ObjectId; name: LocalizedText; unitPrice: number; quantity: number; status: string; voidedAt?: Date | null }[];
+  lines: { menuItemId?: Types.ObjectId | null; name: LocalizedText; unitPrice: number; quantity: number; status: string; voidedAt?: Date | null }[];
 };
 
 export const today = () => businessDate(new Date(), timeZone, dayStartsAtHour);
@@ -91,7 +91,8 @@ async function summarize(q: ReportQuery) {
     byHour.set(hour, h);
     for (const l of o.lines) {
       if (l.status === 'void') continue;
-      const key = String(l.menuItemId);
+      // Open items have no menu item: group them by their typed name.
+      const key = l.menuItemId ? String(l.menuItemId) : `open:${l.name.en.toLowerCase()}`;
       const it = items.get(key) ?? { menuItemId: key, name: l.name, quantity: 0, amount: 0 };
       it.quantity += l.quantity;
       it.amount += l.unitPrice * l.quantity;

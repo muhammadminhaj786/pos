@@ -20,7 +20,8 @@ export type CartLine = {
 /** A line as the server keeps it (prices already decided). */
 export type ServerLine = {
   id: string;
-  menuItemId: string;
+  /** Missing on an open item (typed name and price). */
+  menuItemId?: string;
   name: LocalizedText;
   choices: { groupId: string; id: string; name: LocalizedText; priceDelta: number }[];
   /** Dishes inside a deal, per one deal. */

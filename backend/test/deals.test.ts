@@ -13,7 +13,7 @@ test('deals: one price, dishes listed for the kitchen and the bill, stock taken 
   const drink = await itemNamed(app, 'Soft Drink');
 
   assert.deepEqual(
-    deal.dealItems.map((d: { name: { en: string }; quantity: number }) => [d.name.en, d.quantity]),
+    (deal.dealItems as { name: { en: string }; quantity: number }[]).map((d) => [d.name.en, d.quantity]),
     [['Chicken Biryani', 2], ['Soft Drink', 2]],
   );
 
