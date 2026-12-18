@@ -3,8 +3,9 @@ import { useTranslations } from 'next-intl';
 import { Icon } from '@/components/ui/icon';
 import { Brand } from './brand';
 import { LanguageSwitcher } from './language-switcher';
+import { StaffMenu } from './staff-menu';
 
-/** Same bar on every screen: brand · title · language · help (help never moves). */
+/** Same bar on every screen: brand · title · language · staff · help (help never moves). */
 export function TopBar({ title }: { title: string }) {
   const t = useTranslations('common');
   return (
@@ -15,6 +16,7 @@ export function TopBar({ title }: { title: string }) {
       <Suspense fallback={<div className="h-13 w-56 rounded-xl bg-white/10" />}>
         <LanguageSwitcher />
       </Suspense>
+      <StaffMenu />
       <button type="button" className="flex min-h-11 items-center gap-2 rounded-xl bg-warn px-4 font-bold text-ink">
         <Icon name="help" size={22} /> {t('help')}
       </button>

@@ -8,12 +8,14 @@
     "language": "Language",
     "minutes": "{count} min",
     "comingSoon": "This screen is coming next",
-    "serverDown": "Cannot reach the server. Check Wi-Fi and try again."
+    "serverDown": "Cannot reach the server. Check Wi-Fi and try again.",
+    "logout": "End shift"
   },
   "roles": {
     "waiter": "Waiter",
     "cashier": "Cashier",
-    "manager": "Manager"
+    "manager": "Manager",
+    "kitchen": "Kitchen"
   },
   "auth": {
     "title": "Start your shift",
@@ -22,7 +24,8 @@
     "startShift": "Start shift",
     "wrongPin": "Wrong PIN. Try again.",
     "clear": "Clear",
-    "deleteDigit": "Delete one number"
+    "deleteDigit": "Delete one number",
+    "tooManyTries": "Too many wrong PINs. Wait 5 minutes or ask the manager."
   },
   "tables": {
     "title": "Choose a table",

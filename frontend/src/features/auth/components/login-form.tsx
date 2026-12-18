@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { useRouter } from '@/i18n/navigation';
 import { ApiError } from '@/lib/api-client';
+import { saveSession } from '@/lib/session';
 import { cn } from '@/lib/utils';
 import { login } from '../api/staff';
 import type { StaffTile } from '../types';
@@ -23,12 +24,19 @@ export function LoginForm({ staff }: { staff: StaffTile[] }) {
     startTransition(async () => {
       if (!selected) return;
       try {
-        await login(selected.id, pin);
-        router.push('/tables');
+        const session = await login(selected.id, pin);
+        saveSession(session);
+        router.push(session.role === 'kitchen' ? '/kitchen' : '/tables');
       } catch (e) {
         setPin('');
         // Only a 401 means the PIN is wrong; anything else (offline, DB down) is a server problem.
-        setError(e instanceof ApiError && e.status === 401 ? t('auth.wrongPin') : t('common.serverDown'));
+        setError(
+          e instanceof ApiError && e.status === 401
+            ? t('auth.wrongPin')
+            : e instanceof ApiError && e.status === 429
+              ? t('auth.tooManyTries')
+              : t('common.serverDown'),
+        );
       }
     });
 
