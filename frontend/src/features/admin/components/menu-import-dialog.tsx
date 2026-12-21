@@ -28,6 +28,8 @@ type Row = {
   otherPrices: number[];
   /** The dish already on the menu that this row is (its price gets updated), or null for a new dish. */
   match: MenuItem | null;
+  /** What the photo said, to fall back on if the manager says it is not the matched dish. */
+  read: { en: string; ur: string };
   group: GroupRef;
 };
 
@@ -109,6 +111,7 @@ export function MenuImportDialog({
         price: String(p.price),
         otherPrices: p.otherPrices,
         match,
+        read: { en: p.en, ur: p.ur },
         group,
       };
     });
@@ -134,7 +137,7 @@ export function MenuImportDialog({
 
   const setRow = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const addBlankRow = () =>
-    setRows((rs) => [...rs, { key: nextKey.current++, include: true, en: '', ur: '', price: '', otherPrices: [], match: null, group: fallbackGroup }]);
+    setRows((rs) => [...rs, { key: nextKey.current++, include: true, en: '', ur: '', price: '', otherPrices: [], match: null, read: { en: '', ur: '' }, group: fallbackGroup }]);
   const setAllGroups = (group: GroupRef) => setRows((rs) => rs.map((r) => (r.match ? r : { ...r, group })));
 
   const chosen = rows.filter((r) => r.include);
@@ -318,7 +321,7 @@ export function MenuImportDialog({
                       {r.match ? (
                         <>
                           <span className="me-auto text-ink-soft">{t('matched', { name: localName(r.match.name, locale) })}</span>
-                          <Button size="xs" onClick={() => setRow(r.key, { match: null, en: '', ur: '', group: fallbackGroup, include: true })}>
+                          <Button size="xs" onClick={() => setRow(r.key, { match: null, en: r.read.en, ur: r.read.ur, group: fallbackGroup, include: true })}>
                             {t('notThisDish')}
                           </Button>
                         </>
