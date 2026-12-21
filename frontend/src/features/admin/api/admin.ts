@@ -1,4 +1,4 @@
-import type { CategoryInput, MenuItemInput, MenuItemPatch, StaffInput, StaffPatch } from '@pos/shared/schemas';
+import type { CategoryInput, MenuImport, MenuImportResult, MenuItemInput, MenuItemPatch, StaffInput, StaffPatch } from '@pos/shared/schemas';
 import { api } from '@/lib/api-client';
 import type { AdminStaff, Category, CreditCustomer, CreditEntry, DayClose, DayCloseStatus, MenuItem, Summary, UnsentInvoice } from '../types';
 
@@ -19,6 +19,9 @@ export const updateItem = (id: string, body: MenuItemPatch) => api<MenuItem>(`/m
 export const deleteItem = (id: string) => api<unknown>(`/menu/items/${id}`, { method: 'DELETE' });
 export const setAvailable = (id: string, isAvailable: boolean) =>
   api<MenuItem>(`/menu/items/${id}/availability`, { method: 'POST', body: { isAvailable } });
+
+/** Menu photo import: the checked rows in one request (new groups, new dishes, new prices). */
+export const importMenu = (body: MenuImport) => api<MenuImportResult>('/menu/import', { method: 'POST', body });
 
 /** set: a number, or null to stop counting. */
 export const setStock = (id: string, set: number | null) => api<MenuItem>(`/menu/items/${id}/stock`, { method: 'POST', body: { set } });

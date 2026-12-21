@@ -6,6 +6,8 @@ import {
   categoryPatchSchema,
   categorySchema,
   idSchema,
+  menuImportResultSchema,
+  menuImportSchema,
   menuItemInputSchema,
   menuItemPatchSchema,
   menuItemSchema,
@@ -51,6 +53,11 @@ export const menuRoutes: FastifyPluginAsyncZod = async (app) => {
     repo.updateItem(req.params.id, req.body),
   );
   app.delete('/items/:id', { ...managerOnly, schema: { params: byId } }, (req) => repo.deleteItem(req.params.id));
+
+  /** Menu photo import: the rows the manager checked, saved together. */
+  app.post('/import', { ...managerOnly, schema: { body: menuImportSchema, response: { 200: menuImportResultSchema } } }, (req) =>
+    repo.importMenu(req.body),
+  );
 
   /** "Finished" / back on: the kitchen and cashier can do this too, not only the manager. */
   app.post(

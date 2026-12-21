@@ -11,6 +11,7 @@ import type { Category, MenuItem } from '../types';
 import { CategoryDialog, type CategoryDraft } from './category-dialog';
 import { ConfirmDialog } from './confirm-dialog';
 import { ItemDialog } from './item-dialog';
+import { MenuImportDialog } from './menu-import-dialog';
 import { StockDialog } from './stock-dialog';
 
 type Editing =
@@ -19,6 +20,7 @@ type Editing =
   | { kind: 'deleteCategory'; category: Category }
   | { kind: 'deleteItem'; item: MenuItem }
   | { kind: 'stock'; item: MenuItem }
+  | { kind: 'import' }
   | null;
 
 /** Manager: categories on the side, the chosen category's items beside them. Prices, names, options, finished/back on. */
@@ -101,6 +103,9 @@ export function MenuAdmin() {
         ))}
         <Button size="sm" icon="plus" onClick={() => open({ kind: 'category', category: null })}>
           {t('addCategory')}
+        </Button>
+        <Button size="sm" variant="go" icon="camera" onClick={() => open({ kind: 'import' })}>
+          {t('import.open')}
         </Button>
       </aside>
 
@@ -187,6 +192,16 @@ export function MenuAdmin() {
           error={error !== null ? errorText(error) : null}
           onCancel={() => setEditing(null)}
           onConfirm={() => run(() => adminApi.deleteCategory(editing.category.id))}
+        />
+      )}
+      {editing?.kind === 'import' && (
+        <MenuImportDialog
+          categories={categories}
+          items={items}
+          defaultCategoryId={chosen?.id ?? ''}
+          locale={locale}
+          onClose={() => setEditing(null)}
+          onSaved={reload}
         />
       )}
       {editing?.kind === 'stock' && (

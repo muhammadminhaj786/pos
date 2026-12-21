@@ -110,3 +110,35 @@ export type StockInput = z.infer<typeof stockInputSchema>;
 export type CategoryInput = z.infer<typeof categoryInputSchema>;
 export type MenuItemInput = z.infer<typeof menuItemInputSchema>;
 export type MenuItemPatch = z.infer<typeof menuItemPatchSchema>;
+
+/**
+ * Menu photo import (manager): the rows the manager checked on the review screen, saved in one go.
+ *  - newCategories: groups made from the menu's headings. Rows point at them by `key`.
+ *  - add: new dishes, each in an existing group (categoryId) or a new one (categoryKey).
+ *  - updatePrices: dishes already on the menu that get the price from the photo.
+ */
+const importNewItemSchema = z
+  .object({
+    name: localizedTextSchema,
+    price: rupeesSchema.max(1_000_000),
+    categoryId: idSchema.optional(),
+    categoryKey: z.string().min(1).max(40).optional(),
+  })
+  .refine((i) => Boolean(i.categoryId) !== Boolean(i.categoryKey), { message: 'Pick one group for each dish', path: ['categoryId'] });
+
+export const menuImportSchema = z
+  .object({
+    newCategories: z.array(z.object({ key: z.string().min(1).max(40), name: localizedTextSchema })).max(30).default([]),
+    add: z.array(importNewItemSchema).max(300).default([]),
+    updatePrices: z.array(z.object({ id: idSchema, price: rupeesSchema.max(1_000_000) })).max(300).default([]),
+  })
+  .refine((b) => b.add.length + b.updatePrices.length > 0, { message: 'Nothing to save', path: ['add'] })
+  .refine((b) => uniqueIds(b.newCategories.map((c) => ({ id: c.key }))), { message: 'Two new groups have the same key', path: ['newCategories'] })
+  .refine((b) => uniqueIds(b.updatePrices), { message: 'A dish is listed twice', path: ['updatePrices'] });
+/** What the manager screen sends. */
+export type MenuImport = z.input<typeof menuImportSchema>;
+/** After defaults (what the server works with). */
+export type MenuImportInput = z.output<typeof menuImportSchema>;
+
+export const menuImportResultSchema = z.object({ added: z.number().int(), updated: z.number().int(), categoriesAdded: z.number().int() });
+export type MenuImportResult = z.infer<typeof menuImportResultSchema>;

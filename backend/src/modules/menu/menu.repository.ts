@@ -1,7 +1,7 @@
 import type { Types } from 'mongoose';
 import { isFeatureEnabled } from '@pos/shared/config';
 import type { LocalizedText } from '@pos/shared/i18n';
-import type { Category, CategoryInput, DealItemInput, MenuItem, MenuItemInput, MenuItemPatch } from '@pos/shared/schemas';
+import type { Category, CategoryInput, DealItemInput, MenuImportInput, MenuItem, MenuItemInput, MenuItemPatch } from '@pos/shared/schemas';
 import { CategoryModel, MenuItemModel } from '../../db/models/index.ts';
 import type { Category as CategoryDoc, MenuItem as MenuItemDoc } from '../../db/models/index.ts';
 import { badRequest, conflict, notFound } from '../../lib/errors.ts';
@@ -66,6 +66,9 @@ const toMenuItem = (d: WithId<MenuItemDoc>, names: Names): MenuItem => ({
   })),
 });
 
+/** Stripe colours for groups made by a menu photo import (from the design system's category colours). */
+const IMPORT_COLORS = ['#8A5A3B', '#C9A227', '#E07A2F', '#C0573A', '#8FA33F', '#2F7FC1', '#D47FA6', '#B4373B'];
+
 /** Only place that talks to MongoDB for menus. */
 export const menuRepository = {
   listCategories: async () => (await CategoryModel.find().sort({ sortOrder: 1 }).lean()).map(toCategory),
@@ -113,6 +116,55 @@ export const menuRepository = {
     const doc = await MenuItemModel.findByIdAndUpdate(id, { $set: patch }, { returnDocument: 'after', runValidators: true }).lean();
     if (!doc) throw notFound('Menu item');
     return (await toMenuItems([doc]))[0]!;
+  },
+
+  /**
+   * Menu photo import: new groups, new dishes and new prices in one request.
+   * Everything is checked before anything is written, so a bad row changes nothing.
+   * Prices change only on the menu: old bills keep their own copy.
+   */
+  async importMenu(input: MenuImportInput) {
+    const usedIds = [...new Set(input.add.flatMap((a) => (a.categoryId ? [a.categoryId] : [])))];
+    if (usedIds.length && (await CategoryModel.countDocuments({ _id: { $in: usedIds } })) !== usedIds.length) throw notFound('Category');
+    const keys = new Set(input.newCategories.map((c) => c.key));
+    if (input.add.some((a) => a.categoryKey && !keys.has(a.categoryKey))) throw badRequest('BAD_IMPORT', 'A dish points at a new group that is not in the list');
+    const updateIds = input.updatePrices.map((u) => u.id);
+    if (updateIds.length && (await MenuItemModel.countDocuments({ _id: { $in: updateIds } })) !== updateIds.length) throw notFound('Menu item');
+
+    // Only groups that get at least one dish are made.
+    const wanted = input.newCategories.filter((c) => input.add.some((a) => a.categoryKey === c.key));
+    const last = await CategoryModel.findOne({}, { sortOrder: 1 }).sort({ sortOrder: -1 }).lean();
+    const count = await CategoryModel.countDocuments();
+    const keyToId = new Map<string, string>();
+    for (const [i, c] of wanted.entries()) {
+      const doc = await CategoryModel.create({
+        name: c.name,
+        color: IMPORT_COLORS[(count + i) % IMPORT_COLORS.length],
+        icon: '🍽️',
+        sortOrder: (last?.sortOrder ?? 0) + 1 + i,
+      });
+      keyToId.set(c.key, String(doc._id));
+    }
+
+    // New dishes go after the ones already in their group.
+    const nextSort = new Map<string, number>();
+    const docs = [];
+    for (const a of input.add) {
+      const categoryId = a.categoryId ?? keyToId.get(a.categoryKey!)!;
+      if (!nextSort.has(categoryId)) {
+        const lastItem = await MenuItemModel.findOne({ categoryId }, { sortOrder: 1 }).sort({ sortOrder: -1 }).lean();
+        nextSort.set(categoryId, (lastItem?.sortOrder ?? 0) + 1);
+      }
+      const sortOrder = nextSort.get(categoryId)!;
+      nextSort.set(categoryId, sortOrder + 1);
+      docs.push({ categoryId, name: a.name, price: a.price, imageUrl: null, emoji: null, isAvailable: true, stock: null, optionGroups: [], dealItems: [], sortOrder });
+    }
+    if (docs.length) await MenuItemModel.insertMany(docs);
+
+    if (input.updatePrices.length) {
+      await MenuItemModel.bulkWrite(input.updatePrices.map((u) => ({ updateOne: { filter: { _id: u.id }, update: { $set: { price: u.price } } } })));
+    }
+    return { added: docs.length, updated: input.updatePrices.length, categoriesAdded: wanted.length };
   },
 
   /** Old bills keep their own copy of the name and price, so deleting an item never changes them. */

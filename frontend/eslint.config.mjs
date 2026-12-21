@@ -24,7 +24,7 @@ const eslintConfig = defineConfig([
       'no-restricted-imports': ['error', { patterns: [{ group: ['@/features/*'], message: 'components/ and lib/ must not import features' }] }],
     },
   },
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts']),
+  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'public/ocr/**']),
 ]);
 
 export default eslintConfig;

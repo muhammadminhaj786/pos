@@ -202,6 +202,15 @@ What is built for drops between the tablet and the server:
 
 Not built: taking new orders while the server stays unreachable for long (that needs a database on each tablet that syncs later).
 
+## Menu photo import
+
+Manage → Menu → **Upload menu photo**. The manager takes or picks a photo of a printed menu; the dish names and prices are read and shown on a review screen, where each row can be fixed, put in a group, or skipped. Nothing is saved until **Save**, which sends one `POST /api/v1/menu/import`.
+
+- **Free, on the tablet:** text is read in the browser with [tesseract.js](https://github.com/naptha/tesseract.js) (Apache-2.0). The photo is not uploaded anywhere and no API key is needed. `frontend/scripts/copy-ocr-assets.mjs` copies the reader and its English and Urdu data into `frontend/public/ocr` before `dev` and `build` (not committed).
+- **What reads well:** printed English names and prices, and Urdu in Naskh letters. Nastaliq (calligraphy) Urdu is usually not read; unsure Urdu is left empty for the manager to type rather than filled with a wrong name.
+- **Matching:** a row whose name is almost the same as a dish on the menu (one misread letter) updates that dish's price only. Anything else is a new dish. Menu headings become the suggested group; a heading that is not a group yet becomes a new group if a dish goes in it.
+- Parsing and matching live in `packages/shared/src/utils/menu-import.ts` (tests use real reader output in `fixtures/`).
+
 ## API (v1)
 
 All `/api/v1` routes except the menu, the staff list and login need `Authorization: Bearer <token>` from login. Writes may send an `Idempotency-Key` header.
