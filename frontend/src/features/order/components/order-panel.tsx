@@ -221,7 +221,7 @@ export function OrderPanel({
               const n = names(line.item.name, locale);
               const opts = choiceText(line, locale);
               return (
-                <li key={line.key} className={cn('flex items-center gap-3 rounded-xl px-2.5 py-3 transition-colors duration-500', line.key === lastKey && 'bg-ok-tint/70')}>
+                <li key={line.key} className={cn('flex items-center gap-3 px-2.5 py-3 transition-colors duration-500', line.key === lastKey && 'bg-ok-tint/70')}>
                   <div className="min-w-0 flex-1">
                     <p className={cn('text-base font-bold', leadingFor(n.main))}>{n.main}</p>
                     {opts && <p className={cn('text-sm text-ink-soft', leadingFor(opts))}>{opts}</p>}

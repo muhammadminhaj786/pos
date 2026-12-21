@@ -42,7 +42,7 @@ export function CategoryRail({
             className={cn(
               'relative flex shrink-0 items-center gap-2 rounded-2xl px-3.5 text-start outline-none transition-colors focus-visible:ring-4 focus-visible:ring-info/40',
               'min-h-13 lg:min-h-22 lg:flex-col lg:justify-center lg:gap-1 lg:px-2 lg:text-center',
-              active ? 'bg-ink text-white shadow-(--shadow-lift)' : 'bg-card text-ink shadow-(--shadow-soft) ring-1 ring-line hover:bg-paper',
+              active ? 'bg-ink text-white lg:shadow-(--shadow-lift)' : 'bg-card text-ink shadow-(--shadow-soft) ring-1 ring-line hover:bg-paper',
             )}
           >
             <span
@@ -58,8 +58,6 @@ export function CategoryRail({
               <span className={cn('text-base font-bold whitespace-nowrap lg:whitespace-normal', leadingFor(n.main))}>{n.main}</span>
               {n.other && <span className={cn('hidden text-sm lg:block', active ? 'text-white/70' : 'text-ink-soft', leadingFor(n.other))}>{n.other}</span>}
             </span>
-            {/* Group colour, so it matches the dish frames. */}
-            <span aria-hidden className="absolute inset-x-4 bottom-1 hidden h-1 rounded-full bg-(--cat) lg:block" />
             {count > 0 && (
               <span className="num absolute -end-1 -top-1 grid min-w-6 place-items-center rounded-full bg-go px-1.5 text-xs font-extrabold text-white ring-2 ring-paper lg:end-1.5 lg:top-1.5 lg:ring-0">
                 {count}

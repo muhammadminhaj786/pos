@@ -47,7 +47,7 @@ export function TablesBoard({ type }: { type: BoardType }) {
   }, [type]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-4">
+    <div className="-m-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-1 pb-4">
       {error && <Notice>{error}</Notice>}
       {!board ? (
         <div className="grid content-start gap-3 [grid-template-columns:repeat(auto-fill,minmax(150px,1fr))] sm:gap-4 sm:[grid-template-columns:repeat(auto-fill,minmax(180px,1fr))]" aria-busy>
