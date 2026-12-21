@@ -69,6 +69,28 @@ Raskoh's logo is black, bronze-gold and cream. We kept that and added earthy sta
 
 ## 6. Not done yet
 
-- No screenshots of the new screens were taken: the build machine has no browser. Typecheck, lint, the production build and all tests pass, and every page loads, but the look still needs a check on a real tablet and phone.
+- The screens were checked in a headless browser at tablet and phone sizes. A check on a real tablet and phone is still worth doing.
 - Help steps and new labels are in English and Urdu. Balochi falls back to English for them.
 - The payment screen is still the "coming next" placeholder.
+
+## Menu photos
+
+The demo menu now shows real food photos (`frontend/public/menu/*.jpg`, 800×600). They come from Pexels and are used under the [Pexels license](https://www.pexels.com/license/): free for commercial use, no attribution needed. Swap them for the restaurant's own photos before going live. Pexels photo ids:
+
+| File | Pexels id | File | Pexels id |
+| --- | --- | --- | --- |
+| chicken-karahi | 36202022 | chicken-handi | 34159113 |
+| mutton-dum-pukht | 28674566 | chicken-biryani | 18601877 |
+| beef-biryani | 4224314 | mutton-pulao | 37309267 |
+| chicken-tikka | 41087881 | seekh-kabab | 37080242 |
+| chicken-boti | 7474082 | malai-boti | 9609850 |
+| reshmi-kabab | 29173089 | fried-fish | 16931505 |
+| fish-tikka | 2580464 | bbq-platter | 33617969 |
+| shawarma | 5779413 | chicken-roll | 8018079 |
+| chicken-pizza | 842519 | sandwich | 29177424 |
+| club-sandwich | 29346178 | pasta | 7837671 |
+| soft-drink | 8879617 | lassi | 6808666 |
+| chai | 11413997 | naan | 30666774 |
+| gulab-jamun | 15014919 | | |
+
+Dishes without a fitting photo keep their emoji picture. Photos only load for a fresh demo database (the seed runs when no staff exist).
