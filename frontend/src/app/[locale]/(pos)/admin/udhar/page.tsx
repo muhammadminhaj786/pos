@@ -9,7 +9,7 @@ export default async function AdminUdharPage() {
   const t = await getTranslations();
   return (
     <main className="flex h-dvh flex-col">
-      <TopBar title={t('admin.title')} />
+      <TopBar title={t('admin.title')} help="admin" />
       <AdminNav active="udhar" />
       {isFeatureEnabled('creditUdhar') ? (
         <ManagerOnly>

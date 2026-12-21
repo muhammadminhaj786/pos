@@ -9,7 +9,13 @@
     "minutes": "{count} min",
     "comingSoon": "This screen is coming next",
     "serverDown": "Cannot reach the server. Check Wi-Fi and try again.",
-    "logout": "End shift"
+    "logout": "End shift",
+    "menu": "Menu",
+    "close": "Close",
+    "tryAgain": "Try again",
+    "loading": "Loading…",
+    "loggedInAs": "Logged in as",
+    "chooseLanguage": "Choose language"
   },
   "roles": {
     "waiter": "Waiter",
@@ -19,8 +25,8 @@
   },
   "auth": {
     "title": "Start your shift",
-    "tapPhoto": "1. Tap your photo",
-    "enterPin": "2. Enter your PIN",
+    "tapPhoto": "Tap your name",
+    "enterPin": "Enter your PIN",
     "startShift": "Start shift",
     "wrongPin": "Wrong PIN. Try again.",
     "clear": "Clear",
@@ -39,7 +45,8 @@
     "foodReady": "{count} ready",
     "newTakeaway": "New takeaway",
     "newDelivery": "New delivery",
-    "readyToGo": "Ready to go"
+    "readyToGo": "Ready to go",
+    "tableWord": "Table"
   },
   "order": {
     "title": "Table {table} · New order",
@@ -81,7 +88,16 @@
     "reasonOther": "Other",
     "pickedUp": "Took {count} ready to the table",
     "printBill": "Print bill",
-    "fewLeft": "{count} left"
+    "fewLeft": "{count} left",
+    "search": "Search food",
+    "clearSearch": "Clear search",
+    "noResults": "No food matches “{query}”",
+    "noResultsHint": "Check the spelling, or pick a food group.",
+    "viewOrder": "View order",
+    "backToMenu": "Back to menu",
+    "results": "{count, plural, one {# dish found} other {# dishes found}}",
+    "deal": "Deal",
+    "moreActions": "More"
   },
   "payment": {
     "title": "Take payment",
@@ -352,5 +368,48 @@
   },
   "connection": {
     "retrying": "No connection to the server. Trying again… Please don't press the button again."
+  },
+  "help": {
+    "title": "How to use this screen",
+    "gotIt": "Got it",
+    "login": {
+      "1": "Tap your name.",
+      "2": "Type your 4-number PIN.",
+      "3": "Tap Start shift. Forgot your PIN? Ask the manager."
+    },
+    "tables": {
+      "1": "Choose Dine-in, Takeaway or Delivery.",
+      "2": "Tap a table to start its order or add more food.",
+      "3": "White = free. Yellow = eating. Blue = wants the bill.",
+      "4": "A green tag means food is ready to take to the table.",
+      "5": "This screen updates by itself every few seconds."
+    },
+    "order": {
+      "1": "Pick a food group, or search for a dish.",
+      "2": "Tap a dish to add one. Tap again to add more.",
+      "3": "A dish with a Choose tag asks a question first, like Half or Full.",
+      "4": "On a phone, tap View order at the bottom to see the order.",
+      "5": "Check the order, then tap Send to Kitchen."
+    },
+    "kitchen": {
+      "1": "New orders appear by themselves. Oldest is first.",
+      "2": "Tap a dish when it is ready. Tap again to undo.",
+      "3": "Tap All ready when the whole order is done.",
+      "4": "Yellow time = waiting over 10 minutes. Red = over 20 minutes."
+    },
+    "admin": {
+      "1": "Use the tabs to see today's report, or change the menu and staff.",
+      "2": "Tap Edit on anything to change it, then tap Save.",
+      "3": "Tap Back to tables to return to the floor."
+    },
+    "payment": {
+      "1": "This screen is still being built.",
+      "2": "Tap Back to return to the tables."
+    },
+    "receipt": {
+      "1": "Check the bill on the paper picture.",
+      "2": "Tap Print to print it.",
+      "3": "Tap Back to return to the order."
+    }
   }
 }

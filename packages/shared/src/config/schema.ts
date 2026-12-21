@@ -26,6 +26,8 @@ const themeSchema = z
     primary: hex.default('#166534'), // the ONE main button per screen (Send / Pay / Finish)
     primaryDark: hex.optional(), // button shadow — auto-derived from `primary` if left out
     successBg: hex.default('#DCFCE7'), // selected / added / change-due background
+    ready: hex.default('#2D6A45'), // food is ready (kitchen and table status), always with a word and an icon
+    readyBg: hex.default('#E2EEE1'),
     danger: hex.default('#B91C1C'), // Remove / Void ONLY
     dangerBg: hex.default('#FEE2E2'),
     warning: hex.default('#F59E0B'), // busy table, warnings (always with dark text)
@@ -149,6 +151,7 @@ export function themeWarnings(t: ThemeColors): string[] {
     ['textSoft on surface', t.textSoft, t.surface, 4.5],
     ['white text on primary', '#FFFFFF', t.primary, 4.5],
     ['white text on danger', '#FFFFFF', t.danger, 4.5],
+    ['white text on ready', '#FFFFFF', t.ready, 4.5],
     ['text on warning', t.text, t.warning, 4.5],
     ['white text on topBar', '#FFFFFF', t.topBar, 4.5],
   ];

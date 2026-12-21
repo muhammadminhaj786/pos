@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { Notice } from '@/components/ui/notice';
 import { TopBar } from '@/components/layout/top-bar';
 import { getMenu, OrderScreen, OrderSkeleton, parseOrderTarget, type Menu } from '@/features/order';
 import { initLocale } from '@/i18n/server';
@@ -55,13 +56,11 @@ async function OrderLoader({
 
   return (
     <>
-      <TopBar title={title} />
+      <TopBar title={title} help="order" />
       {menu ? (
         <OrderScreen menu={menu} target={target} orderId={orderId} panelTitle={panelTitle} />
       ) : (
-        <p role="alert" className="m-6 rounded-xl border-2 border-danger bg-danger-tint p-4 text-xl font-bold text-danger">
-          {t('common.serverDown')}
-        </p>
+        <Notice className="m-4 sm:m-6">{t('common.serverDown')}</Notice>
       )}
     </>
   );

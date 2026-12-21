@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { searchCustomers } from '../api/customers';
 import type { Customer, CustomerDraft } from '../types';
 
-const field = 'h-14 rounded-xl border-2 border-edge bg-card px-4 text-xl md:text-xl';
+const field = 'h-14 px-4 text-xl';
 
 /**
  * Who the order is for. Typing a phone number lists returning customers: one tap fills the form.
@@ -68,7 +68,7 @@ export function CustomerDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onCancel()}>
       <DialogContent className="max-h-[95dvh] gap-4 overflow-y-auto rounded-3xl p-6 sm:max-w-xl">
-        <DialogTitle className="text-3xl font-black">{t('title')}</DialogTitle>
+        <DialogTitle className="text-3xl font-extrabold">{t('title')}</DialogTitle>
 
         <label className="grid gap-1 text-lg font-bold">
           {t('phone')}
@@ -87,7 +87,7 @@ export function CustomerDialog({
                     setAddress(m.address ?? '');
                     setMatches([]);
                   }}
-                  className="flex w-full items-center gap-3 rounded-xl border-2 border-line bg-paper p-3 text-start"
+                  className="flex w-full items-center gap-3 rounded-xl border border-line bg-paper p-3 text-start"
                 >
                   <Icon name="check" size={22} />
                   <span className="min-w-0 flex-1">
@@ -108,7 +108,7 @@ export function CustomerDialog({
         <label className="grid gap-1 text-lg font-bold">
           {needAddress ? t('address') : t('addressOptional')}
           <textarea
-            className="min-h-24 rounded-xl border-2 border-edge bg-card p-3 text-xl"
+            className="min-h-24 rounded-xl border-[1.5px] border-edge/60 bg-card p-3 text-xl"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
           />

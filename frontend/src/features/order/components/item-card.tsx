@@ -3,20 +3,21 @@ import { useLocale, useTranslations } from 'next-intl';
 import { formatMoney } from '@pos/shared/config';
 import type { MenuItem } from '@pos/shared/schemas';
 import { Icon } from '@/components/ui/icon';
+import { StatusChip } from '@/components/ui/status-chip';
 import { cn } from '@/lib/utils';
 import { leadingFor, names } from '../lib/names';
 import { ItemPicture } from './item-picture';
 
 /*
- * Menu item card. Decisions come from research (research/README.md and the order-screen notes):
- *  1. Picture in its own frame, name and price BELOW it on a plain background. Never text on a photo.
- *  2. Emoji drawing by default. Simple drawings are recognised faster than photos by low-literacy users.
- *  3. Category colour stripe on top, same colour as the category button, so staff learn groups by colour.
- *  4. Fixed layout: price always bottom-start, same size every card. Sold-out items stay in place
- *     (greyed with a "Finished" label) so nothing shifts and muscle memory keeps working.
- *  5. One tap adds one. Items with options show a "Choose" chip, so staff know a box will open.
- *  6. Count badge + green tint once the item is in the order: instant proof the tap worked.
- *  7. The whole card is the button: about 200 × 224 px, many times the ~1 cm minimum touch size.
+ * Menu item card ("Warm Ledger", design/redesign.md). Built on the research in research/README.md:
+ *  1. Picture first, in a 4:3 frame that is the same size on every card. The frame is tinted with the
+ *     food group's colour, so staff still learn groups by colour, without a loud stripe.
+ *  2. Never words on top of a photo. Only small solid tags sit in the frame corners.
+ *  3. Name, then the other language (or what is inside a deal), then the price: always in the same place.
+ *  4. The bottom corner says what a tap does: a round + adds one; "Choose" means a question opens first.
+ *  5. Once in the order: a bronze ring, a light gold card and a count bubble that pops on every tap.
+ *  6. Sold-out dishes stay where they are (grey, "Finished") so nothing moves and muscle memory keeps working.
+ *  7. The whole card is the button, far bigger than the 1 cm minimum touch size, on phones too.
  */
 export function ItemCard({ item, color, count, onTap }: { item: MenuItem; color: string; count: number; onTap: () => void }) {
   const locale = useLocale();
@@ -26,6 +27,7 @@ export function ItemCard({ item, color, count, onTap }: { item: MenuItem; color:
   const soldOut = !item.isAvailable || item.stock === 0;
   const fewLeft = !soldOut && item.stock !== null && item.stock <= 5 ? item.stock : null;
   const hasOptions = item.optionGroups.length > 0;
+  const isDeal = item.dealItems.length > 0;
   const inOrder = count > 0;
 
   return (
@@ -33,59 +35,80 @@ export function ItemCard({ item, color, count, onTap }: { item: MenuItem; color:
       type="button"
       onClick={onTap}
       disabled={soldOut}
-      aria-label={[main, soldOut ? t('soldOut') : formatMoney(item.price), inOrder ? t('inOrder', { count }) : ''].filter(Boolean).join(', ')}
+      aria-label={[main, soldOut ? t('soldOut') : formatMoney(item.price), hasOptions && !soldOut ? t('choose') : '', inOrder ? t('inOrder', { count }) : '']
+        .filter(Boolean)
+        .join(', ')}
       style={{ '--cat': color } as CSSProperties}
       className={cn(
-        'relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border-2 text-start shadow-[0_3px_0_var(--color-line)]',
-        'transition-[transform,box-shadow] duration-100 outline-none focus-visible:ring-4 focus-visible:ring-info',
-        'active:translate-y-0.5 active:shadow-none',
-        inOrder ? 'border-go bg-ok-tint' : 'border-line bg-card',
-        soldOut && 'opacity-55 grayscale active:translate-y-0',
+        'group relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl text-start outline-none',
+        'transition-[transform,box-shadow,background-color] duration-150 focus-visible:ring-4 focus-visible:ring-info/40',
+        'active:scale-[0.97] disabled:active:scale-100',
+        inOrder ? 'bg-ok-tint/60 shadow-(--shadow-soft) ring-2 ring-go' : 'bg-card shadow-(--shadow-soft) ring-1 ring-line hover:shadow-(--shadow-lift)',
+        soldOut && 'bg-card/70 shadow-none',
       )}
     >
-      <span aria-hidden className="h-2 w-full shrink-0 bg-(--cat)" />
-
-      <span className="flex min-h-0 flex-1 flex-col gap-1 p-2.5">
-        <span className="relative">
-          <ItemPicture item={item} label={main} color={color} className="h-[76px] w-full" />
-          {hasOptions && !soldOut && (
-            // Sits on the plain picture frame (not on a photo's busy area) at the start corner.
-            <span className="absolute start-1.5 top-1.5 flex items-center gap-1 rounded-lg bg-info-tint px-1.5 py-0.5 text-sm font-bold text-info shadow-sm">
-              <Icon name="sliders" size={14} stroke={2.5} />
-              {t('choose')}
-            </span>
+      <span className="relative m-1.5 mb-0 block">
+        <ItemPicture
+          item={item}
+          label={main}
+          color={color}
+          className={cn('aspect-[4/3] w-full rounded-xl bg-[color-mix(in_oklab,var(--cat)_16%,var(--color-paper))]', soldOut && 'opacity-50 grayscale')}
+          emojiClassName="text-[2.9rem] sm:text-[3.4rem] drop-shadow-[0_3px_4px_rgb(56_38_10/0.18)] transition-transform duration-150 group-active:scale-110"
+        />
+        <span className="absolute start-1.5 top-1.5 flex flex-wrap gap-1">
+          {isDeal && (
+            <StatusChip tone="dark" icon="tag" size="sm">
+              {t('deal')}
+            </StatusChip>
+          )}
+          {fewLeft !== null && (
+            <StatusChip tone="busy" size="sm" className="bg-warn-tint">
+              {t('fewLeft', { count: fewLeft })}
+            </StatusChip>
           )}
         </span>
+        {inOrder && (
+          // key={count}: the bubble pops every time the number changes.
+          <span
+            key={count}
+            aria-hidden
+            className="num absolute -end-0.5 -top-0.5 grid size-9 place-items-center rounded-full bg-go text-lg font-extrabold text-white shadow-(--shadow-lift) ring-[3px] ring-card animate-in duration-200 zoom-in-50"
+          >
+            {count}
+          </span>
+        )}
+      </span>
 
-        <span className={cn('line-clamp-2 text-lg font-extrabold', leadingFor(main))}>{main}</span>
-        {item.dealItems.length > 0 ? (
-          <span className="line-clamp-2 text-sm font-bold text-ink-soft">{item.dealItems.map((d) => `${d.quantity}× ${names(d.name, locale).main}`).join(' + ')}</span>
+      <span className="flex min-h-0 flex-1 flex-col gap-0.5 px-3 pt-2 pb-2.5">
+        <span className={cn('line-clamp-2 text-[1.02rem] font-bold text-ink sm:text-lg', leadingFor(main))}>{main}</span>
+        {isDeal ? (
+          <span className="line-clamp-2 text-sm text-ink-soft">{item.dealItems.map((d) => `${d.quantity}× ${names(d.name, locale).main}`).join(' + ')}</span>
         ) : (
           other && <span className={cn('truncate text-sm text-ink-soft', leadingFor(other))}>{other}</span>
         )}
 
-        <span className="mt-auto">
+        <span className="mt-auto flex items-center justify-between gap-2 pt-1.5">
           {soldOut ? (
-            <span className="rounded-lg bg-danger-tint px-2 py-0.5 text-base font-extrabold text-danger">{t('soldOut')}</span>
+            <StatusChip tone="danger" icon="x" size="sm">
+              {t('soldOut')}
+            </StatusChip>
           ) : (
-            <span className="flex flex-wrap items-center gap-x-2">
-              <span className="num text-xl font-black whitespace-nowrap">{formatMoney(item.price)}</span>
-              {fewLeft !== null && <span className="rounded-md bg-warn-tint px-1.5 text-sm font-bold text-ink">{t('fewLeft', { count: fewLeft })}</span>}
-            </span>
+            <>
+              <span className="num text-lg font-extrabold whitespace-nowrap text-ink sm:text-xl">{formatMoney(item.price)}</span>
+              {hasOptions ? (
+                <span className="flex min-h-8 items-center gap-1 rounded-full bg-info-tint px-2.5 text-sm font-bold text-info ring-1 ring-info/25 ring-inset">
+                  <Icon name="sliders" size={14} stroke={2.5} />
+                  {t('choose')}
+                </span>
+              ) : (
+                <span aria-hidden className="grid size-9 place-items-center rounded-full bg-go text-white shadow-[inset_0_-2px_0_rgb(0_0_0/0.18)]">
+                  <Icon name="plus" size={20} stroke={3} />
+                </span>
+              )}
+            </>
           )}
         </span>
       </span>
-
-      {inOrder && (
-        // key={count}: the badge pops every time the number changes.
-        <span
-          key={count}
-          aria-hidden
-          className="num absolute end-1.5 top-3.5 grid size-10 place-items-center rounded-full border-2 border-card bg-go text-lg font-black text-white animate-in duration-200 zoom-in-50"
-        >
-          {count}
-        </span>
-      )}
     </button>
   );
 }

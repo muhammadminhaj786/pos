@@ -12,7 +12,7 @@ export default async function Page({ params }: PageProps<'/[locale]/receipt/[ord
   return (
     <main className="flex h-dvh flex-col print:h-auto">
       <div className="print:hidden">
-        <TopBar title={t('title')} />
+        <TopBar title={t('title')} help="receipt" />
       </div>
       {isFeatureEnabled('receiptPrinting') ? (
         // orderId is only known at request time → read it inside Suspense (Cache Components).

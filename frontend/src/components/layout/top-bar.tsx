@@ -1,25 +1,25 @@
 import { Suspense } from 'react';
-import { useTranslations } from 'next-intl';
-import { Icon } from '@/components/ui/icon';
 import { Brand } from './brand';
+import { HelpButton, type HelpTopic } from './help-button';
 import { LanguageSwitcher } from './language-switcher';
 import { StaffMenu } from './staff-menu';
 
-/** Same bar on every screen: brand · title · language · staff · help (help never moves). */
-export function TopBar({ title }: { title: string }) {
-  const t = useTranslations('common');
+/**
+ * Same bar on every screen, same order: brand · where you are · language · who is logged in · help.
+ * On phones the restaurant name, language list and staff buttons fold into small buttons so the title stays readable.
+ */
+export function TopBar({ title, help }: { title: string; help: HelpTopic }) {
   return (
-    <header className="flex h-16 shrink-0 items-center gap-4 bg-topbar px-4 text-white">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 bg-topbar px-2.5 text-white sm:gap-3 sm:px-4">
       <Brand />
-      <h1 className="flex-1 text-center text-2xl font-bold">{title}</h1>
+      <span aria-hidden className="hidden h-7 w-px bg-white/20 md:block" />
+      <h1 className="min-w-0 flex-1 truncate text-lg font-bold sm:text-xl">{title}</h1>
       {/* Reads the URL (usePathname) → must stream inside Suspense with Cache Components. */}
-      <Suspense fallback={<div className="h-13 w-56 rounded-xl bg-white/10" />}>
+      <Suspense fallback={<div className="h-11 w-11 rounded-xl bg-white/10 lg:w-56" />}>
         <LanguageSwitcher />
       </Suspense>
       <StaffMenu />
-      <button type="button" className="flex min-h-11 items-center gap-2 rounded-xl bg-warn px-4 font-bold text-ink">
-        <Icon name="help" size={22} /> {t('help')}
-      </button>
+      <HelpButton topic={help} />
     </header>
   );
 }

@@ -19,7 +19,7 @@ export default async function TablesPage({ searchParams }: PageProps<'/[locale]/
 
   return (
     <main className="flex h-dvh flex-col">
-      <TopBar title={t('title')} />
+      <TopBar title={t('title')} help="tables" />
       {/* The ?type= part is only known at request time → stream inside Suspense (Cache Components). */}
       <Suspense fallback={<div className="flex-1" />}>
         <Board searchParams={searchParams} />
@@ -31,7 +31,7 @@ export default async function TablesPage({ searchParams }: PageProps<'/[locale]/
 async function Board({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const type = pickType((await searchParams).type);
   return (
-    <div className="flex min-h-0 flex-1 gap-5 p-5">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 sm:gap-4 sm:p-4 lg:flex-row lg:gap-5 lg:p-5">
       <OrderTypeTabs active={type} />
       <TablesBoard type={type} />
     </div>

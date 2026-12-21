@@ -81,7 +81,7 @@ export function UdharAdmin() {
   const shownLedger = ledger && ledger.customer.id === chosen ? ledger : null;
 
   return (
-    <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-5 lg:grid-cols-[minmax(320px,1fr)_2fr]">
+    <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-3 sm:p-5 lg:grid-cols-[minmax(320px,1fr)_2fr]">
       <section className="grid content-start gap-3">
         <div className="rounded-2xl bg-topbar p-4 text-white">
           <span className="block text-lg">{t('totalOwed')}</span>
@@ -104,7 +104,7 @@ export function UdharAdmin() {
                 type="button"
                 onClick={() => setChosen(c.id)}
                 aria-current={c.id === chosen ? 'true' : undefined}
-                className={`flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-start ${c.id === chosen ? 'border-go bg-ok-tint' : 'border-edge bg-card'}`}
+                className={`flex w-full items-center gap-3 rounded-2xl border-[1.5px] p-3 text-start ${c.id === chosen ? 'border-go bg-ok-tint ring-2 ring-go/20' : 'border-edge bg-card'}`}
               >
                 <span className="min-w-0 flex-1">
                   <b className="block truncate text-lg">{c.name}</b>
@@ -128,7 +128,7 @@ export function UdharAdmin() {
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="me-auto text-2xl font-black">
+              <h2 className="me-auto text-2xl font-extrabold">
                 {shownLedger.customer.name} · <span className="num">{formatMoney(shownLedger.customer.balance)}</span>
               </h2>
               <Button size="xs" variant="go" icon="cash" disabled={shownLedger.customer.balance <= 0} onClick={() => setAction({ kind: 'receive', customer: shownLedger.customer })}>
@@ -144,7 +144,7 @@ export function UdharAdmin() {
             {shownLedger.entries.length === 0 && <p className="p-6 text-center text-ink-soft">{t('noEntries')}</p>}
             <ul className="grid gap-1">
               {shownLedger.entries.map((e) => (
-                <li key={e.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-3 rounded-xl border-2 border-edge bg-card px-3 py-2">
+                <li key={e.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-3 rounded-xl bg-card px-3 py-2 shadow-(--shadow-soft) ring-1 ring-line">
                   <span className="min-w-0">
                     <b className="block">
                       {t(`kind.${e.kind}`)}
@@ -214,7 +214,7 @@ function UdharDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onCancel()}>
       <DialogContent className="gap-4 rounded-3xl p-6 sm:max-w-md">
-        <DialogTitle className="text-2xl font-black">{t(`${kind}Title`, { name: customer.name })}</DialogTitle>
+        <DialogTitle className="text-2xl font-extrabold">{t(`${kind}Title`, { name: customer.name })}</DialogTitle>
         <p className="text-lg">{t(`${kind}Help`, { amount: formatMoney(customer.balance) })}</p>
         <Input className={`${field} num`} dir="ltr" inputMode="numeric" autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} />
         {kind === 'receive' && (
@@ -227,7 +227,7 @@ function UdharDialog({
           </div>
         )}
         {kind !== 'limit' && <Input className={field} placeholder={t('note')} value={note} onChange={(e) => setNote(e.target.value)} />}
-        {error && <p className="rounded-xl bg-danger-tint p-3 text-lg font-bold text-danger">{error}</p>}
+        {error && <p className="rounded-2xl border border-danger/35 bg-danger-tint px-4 py-3 text-base font-bold text-danger">{error}</p>}
         <div className="flex gap-3">
           <Button className="flex-1" onClick={onCancel}>
             {common('cancel')}

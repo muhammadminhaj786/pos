@@ -50,11 +50,11 @@ export function RemoveLineDialog({
         <span aria-hidden className="mx-auto grid size-24 place-items-center rounded-full bg-danger-tint text-danger">
           <Icon name="trash" size={48} />
         </span>
-        <AlertDialogTitle className="text-center text-3xl font-black">{t('removeTitle')}</AlertDialogTitle>
+        <AlertDialogTitle className="text-center text-3xl font-extrabold">{t('removeTitle')}</AlertDialogTitle>
 
         {line && n && (
           <AlertDialogDescription asChild>
-            <div className="flex items-center gap-4 rounded-2xl border-2 border-line p-4 text-ink">
+            <div className="flex items-center gap-4 rounded-2xl border border-line p-4 text-ink">
               <ItemPicture item={line.item} label={n.main} color={color} className="size-16" emojiClassName="text-4xl" />
               <div className="min-w-0 flex-1">
                 <p className="text-2xl font-extrabold text-ink">
@@ -62,7 +62,7 @@ export function RemoveLineDialog({
                 </p>
                 <p className="text-lg text-ink-soft">{choiceText(line, locale) || n.other}</p>
               </div>
-              <span className="num text-2xl font-black">{formatMoney(line.unitPrice * line.quantity)}</span>
+              <span className="num text-2xl font-extrabold">{formatMoney(line.unitPrice * line.quantity)}</span>
             </div>
           </AlertDialogDescription>
         )}

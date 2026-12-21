@@ -47,7 +47,7 @@ export function ItemOptionsDialog({
         <div className="flex items-center gap-4">
           <ItemPicture item={item} label={n.main} color={color} className="size-24 rounded-2xl" emojiClassName="text-6xl" />
           <div className="min-w-0 flex-1">
-            <DialogTitle className="text-3xl leading-snug font-black">{n.main}</DialogTitle>
+            <DialogTitle className="text-3xl leading-snug font-extrabold">{n.main}</DialogTitle>
             <DialogDescription className="text-xl text-ink-soft">{n.other ?? formatMoney(item.price)}</DialogDescription>
           </div>
           <DialogClose asChild>
@@ -78,8 +78,8 @@ export function ItemOptionsDialog({
                       aria-checked={on}
                       onClick={() => toggle(group, c.id)}
                       className={cn(
-                        'relative flex min-h-20 flex-col items-center justify-center rounded-2xl border-2 px-3 py-2 outline-none focus-visible:ring-4 focus-visible:ring-info',
-                        on ? 'border-go bg-ok-tint shadow-[inset_0_0_0_2px_var(--color-go)]' : 'border-edge bg-card',
+                        'relative flex min-h-20 flex-col items-center justify-center rounded-2xl border-[1.5px] px-3 py-2 outline-none focus-visible:ring-4 focus-visible:ring-info',
+                        on ? 'border-go bg-ok-tint ring-2 ring-go/30' : 'border-edge/60 bg-card shadow-(--shadow-soft)',
                       )}
                     >
                       {on && (
@@ -108,7 +108,7 @@ export function ItemOptionsDialog({
           <Button size="icon" aria-label={t('oneLess')} disabled={qty <= 1} onClick={() => setQty((q) => q - 1)}>
             <Icon name="minus" stroke={3} />
           </Button>
-          <span className="num w-14 text-center text-4xl font-black">{qty}</span>
+          <span className="num w-14 text-center text-4xl font-extrabold">{qty}</span>
           <Button size="icon" aria-label={t('oneMore')} disabled={qty >= 99} onClick={() => setQty((q) => q + 1)}>
             <Icon name="plus" stroke={3} />
           </Button>

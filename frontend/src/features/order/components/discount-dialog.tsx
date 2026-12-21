@@ -35,7 +35,7 @@ export function DiscountDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onCancel()}>
       <DialogContent className="gap-4 rounded-3xl p-6 sm:max-w-lg">
-        <DialogTitle className="text-3xl font-black">{t('title')}</DialogTitle>
+        <DialogTitle className="text-3xl font-extrabold">{t('title')}</DialogTitle>
         <div className="grid grid-cols-2 gap-2">
           {(['percent', 'amount'] as const).map((k) => (
             <Button
@@ -63,7 +63,7 @@ export function DiscountDialog({
         )}
         <label className="grid gap-1 text-lg font-bold">
           {kind === 'percent' ? t('percentLabel') : t('amountLabel')}
-          <Input className="num h-14 rounded-xl border-2 border-edge bg-card px-4 text-2xl md:text-2xl" dir="ltr" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value.replace(/\D/g, ''))} />
+          <Input className="num h-14 rounded-xl border-[1.5px] border-edge/60 bg-card px-4 text-2xl md:text-2xl" dir="ltr" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value.replace(/\D/g, ''))} />
         </label>
         <div className="grid gap-1 rounded-xl bg-paper p-3 text-lg">
           <div className="flex justify-between">
@@ -74,7 +74,7 @@ export function DiscountDialog({
             <span>{t('off')}</span>
             <span className="num">−{formatMoney(preview.discount)}</span>
           </div>
-          <div className="flex justify-between text-2xl font-black">
+          <div className="flex justify-between text-2xl font-extrabold">
             <span>{t('after')}</span>
             <span className="num">{formatMoney(preview.total)}</span>
           </div>

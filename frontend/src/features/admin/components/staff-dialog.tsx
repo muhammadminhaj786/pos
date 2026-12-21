@@ -51,7 +51,7 @@ export function StaffDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onCancel()}>
       <DialogContent className="max-h-[95dvh] gap-4 overflow-y-auto rounded-3xl p-6 sm:max-w-lg">
-        <DialogTitle className="text-2xl font-black">{member ? t('editStaff') : t('addStaff')}</DialogTitle>
+        <DialogTitle className="text-2xl font-extrabold">{member ? t('editStaff') : t('addStaff')}</DialogTitle>
         <label className="grid gap-1 font-bold">
           {t('staffName')}
           <Input className={field} value={name} onChange={(e) => setName(e.target.value)} />
@@ -81,7 +81,7 @@ export function StaffDialog({
         </label>
         <label className="grid gap-1 font-bold">
           {t('colour')}
-          <input type="color" className="h-12 w-full rounded-xl border-2 border-edge bg-card" value={color} onChange={(e) => setColor(e.target.value)} />
+          <input type="color" className="h-12 w-full rounded-xl border-[1.5px] border-edge/60 bg-card" value={color} onChange={(e) => setColor(e.target.value)} />
         </label>
         {member && (
           <label className="flex items-center gap-3 font-bold">
@@ -89,7 +89,7 @@ export function StaffDialog({
             {t('leftJob')}
           </label>
         )}
-        {error && <p className="rounded-xl bg-danger-tint p-3 text-lg font-bold text-danger">{error}</p>}
+        {error && <p className="rounded-2xl border border-danger/35 bg-danger-tint px-4 py-3 text-base font-bold text-danger">{error}</p>}
         <div className="flex gap-3">
           <Button className="flex-1" onClick={onCancel}>
             {common('cancel')}

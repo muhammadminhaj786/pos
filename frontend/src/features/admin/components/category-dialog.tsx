@@ -42,7 +42,7 @@ export function CategoryDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onCancel()}>
       <DialogContent className="max-h-[95dvh] gap-4 overflow-y-auto rounded-3xl p-6 sm:max-w-lg">
-        <DialogTitle className="text-2xl font-black">{category ? t('editCategory') : t('addCategory')}</DialogTitle>
+        <DialogTitle className="text-2xl font-extrabold">{category ? t('editCategory') : t('addCategory')}</DialogTitle>
         <label className="grid gap-1 font-bold">
           {t('nameEn')}
           <Input className={field} dir="ltr" value={en} onChange={(e) => setEn(e.target.value)} />
@@ -58,10 +58,10 @@ export function CategoryDialog({
           </label>
           <label className="grid gap-1 font-bold">
             {t('colour')}
-            <input type="color" className="h-12 w-full rounded-xl border-2 border-edge bg-card" value={color} onChange={(e) => setColor(e.target.value)} />
+            <input type="color" className="h-12 w-full rounded-xl border-[1.5px] border-edge/60 bg-card" value={color} onChange={(e) => setColor(e.target.value)} />
           </label>
         </div>
-        {error && <p className="rounded-xl bg-danger-tint p-3 text-lg font-bold text-danger">{error}</p>}
+        {error && <p className="rounded-2xl border border-danger/35 bg-danger-tint px-4 py-3 text-base font-bold text-danger">{error}</p>}
         <div className="flex gap-3">
           <Button className="flex-1" onClick={onCancel}>
             {common('cancel')}

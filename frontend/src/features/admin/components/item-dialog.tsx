@@ -114,7 +114,7 @@ export function ItemDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onCancel()}>
       <DialogContent className="max-h-[95dvh] gap-4 overflow-y-auto rounded-3xl p-6 sm:max-w-2xl">
-        <DialogTitle className="text-2xl font-black">{item ? t('editItem') : t('addItem')}</DialogTitle>
+        <DialogTitle className="text-2xl font-extrabold">{item ? t('editItem') : t('addItem')}</DialogTitle>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1 font-bold">
@@ -150,10 +150,10 @@ export function ItemDialog({
         </div>
 
         <section className="grid gap-3">
-          <h3 className="text-xl font-black">{t('options')}</h3>
+          <h3 className="text-xl font-extrabold">{t('options')}</h3>
           <p className="text-ink-soft">{t('optionsHelp')}</p>
           {groups.map((g, gi) => (
-            <fieldset key={gi} className="grid gap-2 rounded-2xl border-2 border-edge p-3">
+            <fieldset key={gi} className="grid gap-2 rounded-2xl border-[1.5px] border-edge/60 p-3">
               <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto_auto]">
                 <Input className={field} dir="ltr" placeholder={t('groupNameEn')} aria-label={t('groupNameEn')} value={g.en} onChange={(e) => setGroup(gi, { en: e.target.value })} />
                 <Input className={field} dir="rtl" placeholder={t('nameUr')} aria-label={t('nameUr')} value={g.ur} onChange={(e) => setGroup(gi, { ur: e.target.value })} />
@@ -187,7 +187,7 @@ export function ItemDialog({
 
         {isFeatureEnabled('deals') && !usedInDeal && (
           <section className="grid gap-3">
-            <h3 className="text-xl font-black">{t('deal')}</h3>
+            <h3 className="text-xl font-extrabold">{t('deal')}</h3>
             <p className="text-ink-soft">{t('dealHelp')}</p>
             {deal.map((d, i) => (
               <div key={i} className="grid gap-2 sm:grid-cols-[1fr_6rem_auto]">
@@ -211,7 +211,7 @@ export function ItemDialog({
           </section>
         )}
 
-        {error && <p className="rounded-xl bg-danger-tint p-3 text-lg font-bold text-danger">{error}</p>}
+        {error && <p className="rounded-2xl border border-danger/35 bg-danger-tint px-4 py-3 text-base font-bold text-danger">{error}</p>}
         <div className="flex gap-3">
           <Button className="flex-1" onClick={onCancel}>
             {common('cancel')}

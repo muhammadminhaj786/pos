@@ -9,7 +9,7 @@ export default async function KitchenPage() {
   const t = await getTranslations('kitchen');
   return (
     <main className="flex h-dvh flex-col">
-      <TopBar title={t('title')} />
+      <TopBar title={t('title')} help="kitchen" />
       {isFeatureEnabled('kitchenDisplay') ? <KitchenBoard /> : <p className="p-10 text-center text-2xl">{t('turnedOff')}</p>}
     </main>
   );

@@ -105,7 +105,7 @@ export function ManagerPinDialog({
       }}
     >
       <DialogContent className="max-h-[95dvh] gap-4 overflow-y-auto rounded-3xl p-6 sm:max-w-xl">
-        <DialogTitle className="text-center text-3xl font-black">{title}</DialogTitle>
+        <DialogTitle className="text-center text-3xl font-extrabold">{title}</DialogTitle>
         {description && <DialogDescription className="text-center text-lg">{description}</DialogDescription>}
 
         {reasons && (
@@ -115,7 +115,7 @@ export function ManagerPinDialog({
                 key={r}
                 type="button"
                 onClick={() => setReason(r)}
-                className={cn('min-h-14 rounded-xl border-2 px-3 text-lg font-bold', reason === r ? 'border-go bg-ok-tint' : 'border-edge bg-card')}
+                className={cn('min-h-14 rounded-xl border-[1.5px] px-3 text-lg font-bold', reason === r ? 'border-go bg-ok-tint ring-2 ring-go/20' : 'border-edge bg-card')}
               >
                 {r}
               </button>
@@ -133,7 +133,7 @@ export function ManagerPinDialog({
                     key={m.id}
                     type="button"
                     onClick={() => setManagerId(m.id)}
-                    className={cn('min-h-12 rounded-xl border-2 px-4 font-bold', managerId === m.id ? 'border-go bg-ok-tint' : 'border-edge')}
+                    className={cn('min-h-12 rounded-xl border-[1.5px] px-4 font-bold', managerId === m.id ? 'border-go bg-ok-tint ring-2 ring-go/20' : 'border-edge/60')}
                   >
                     {m.name}
                   </button>
@@ -145,7 +145,7 @@ export function ManagerPinDialog({
           </>
         )}
 
-        {error && <p role="alert" className="rounded-xl border-2 border-danger bg-danger-tint p-3 text-lg font-bold text-danger">{error}</p>}
+        {error && <p role="alert" className="rounded-2xl border border-danger/35 bg-danger-tint px-4 py-3 text-base font-bold text-danger">{error}</p>}
 
         <div className="grid grid-cols-2 gap-3">
           <Button size="lg" onClick={() => { reset(); onCancel(); }}>

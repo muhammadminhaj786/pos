@@ -4,4 +4,5 @@ import { pickText, type Locale, type LocalizedText } from '@pos/shared/i18n';
 export const localName = (text: LocalizedText, locale: string) =>
   pickText(text, locale as Locale, locale === 'en' ? undefined : 'ur');
 
-export const field = 'h-12 w-full rounded-xl border-2 border-edge bg-card px-3 text-lg';
+/** Text boxes on manager screens (the Input component carries the look). */
+export const field = 'h-12 w-full text-lg';

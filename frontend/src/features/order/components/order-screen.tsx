@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Icon } from '@/components/ui/icon';
+import { cn } from '@/lib/utils';
 import { orderTotals, type DiscountInput } from '@pos/shared';
 import { formatMoney, isFeatureEnabled, posConfig } from '@pos/shared/config';
 import type { MenuItem } from '@pos/shared/schemas';
@@ -71,7 +74,14 @@ export function OrderScreen({
   const itemById = useMemo(() => new Map(menu.items.map((i) => [i.id, i])), [menu.items]);
   const colorOf = useMemo(() => new Map(menu.categories.map((c) => [c.id, c.color])), [menu.categories]);
   const colorFor = (categoryId: string | undefined) => (categoryId && colorOf.get(categoryId)) ?? '#57534E';
-  const visible = menu.items.filter((i) => i.categoryId === activeId);
+  const [query, setQuery] = useState('');
+  /** Phones and small tablets: the order opens over the menu. Large screens always show it on the side. */
+  const [panelOpen, setPanelOpen] = useState(false);
+  const q = query.trim().toLowerCase();
+  // Search looks at every language's name, so staff can type "biryani" or "بریانی".
+  const visible = q
+    ? menu.items.filter((i) => Object.values(i.name).some((n) => typeof n === 'string' && n.toLowerCase().includes(q)))
+    : menu.items.filter((i) => i.categoryId === activeId);
 
   const tableNo = target.type === 'dine_in' ? target.tableNo : null;
 
@@ -230,18 +240,73 @@ export function OrderScreen({
   });
 
   return (
-    <div className="flex min-h-0 flex-1 gap-3 p-3">
-      <CategoryRail categories={menu.categories} activeId={activeId} counts={perCategory} onSelect={setActiveId} />
+    <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row lg:gap-4 lg:p-4">
+      <CategoryRail
+        categories={menu.categories}
+        activeId={q ? undefined : activeId}
+        counts={perCategory}
+        onSelect={(id) => {
+          setQuery('');
+          setActiveId(id);
+        }}
+      />
 
-      <section aria-label={t('order.categories')} className="min-h-0 flex-1 overflow-y-auto pe-1">
-        <div className="grid auto-rows-[224px] grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3 pb-1">
-          {visible.map((item) => (
-            <ItemCard key={item.id} item={item} color={colorFor(item.categoryId)} count={cart.perItem.get(item.id) ?? 0} onTap={() => tap(item)} />
-          ))}
+      <section aria-label={t('order.categories')} className="flex min-h-0 flex-1 flex-col gap-3">
+        <label className="relative block shrink-0">
+          <span className="sr-only">{t('order.search')}</span>
+          <Icon name="search" size={20} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-ink-soft" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('order.search')}
+            className="h-12 w-full rounded-xl border-[1.5px] border-line bg-card ps-11 pe-12 text-lg text-ink shadow-(--shadow-soft) outline-none placeholder:text-ink-soft/80 focus-visible:border-go focus-visible:ring-4 focus-visible:ring-go/15 [&::-webkit-search-cancel-button]:hidden"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label={t('order.clearSearch')}
+              className="absolute end-1.5 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-ink-soft hover:bg-line/60"
+            >
+              <Icon name="x" size={20} />
+            </button>
+          )}
+        </label>
+        {q && visible.length > 0 && <p className="-mt-1 text-sm font-bold text-ink-soft">{t('order.results', { count: visible.length })}</p>}
+
+        <div className="min-h-0 flex-1 overflow-y-auto pb-24 lg:pb-1">
+          {visible.length === 0 ? (
+            <EmptyState emoji="🔍" title={t('order.noResults', { query: query.trim() })} hint={t('order.noResultsHint')} />
+          ) : (
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))] sm:gap-3">
+              {visible.map((item) => (
+                <ItemCard key={item.id} item={item} color={colorFor(item.categoryId)} count={cart.perItem.get(item.id) ?? 0} onTap={() => tap(item)} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
+      {/* Phones and small tablets: a bar at the bottom with the count and total; tap to see the order. */}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-(--shadow-sheet) backdrop-blur lg:hidden">
+        <button
+          type="button"
+          onClick={() => setPanelOpen(true)}
+          className="flex min-h-14 w-full items-center gap-3 rounded-xl bg-ink px-4 text-white outline-none focus-visible:ring-4 focus-visible:ring-info/40"
+        >
+          <span key={count} className="num grid size-9 place-items-center rounded-full bg-white text-lg font-extrabold text-ink animate-in duration-200 zoom-in-75">
+            {count}
+          </span>
+          <span className="flex-1 text-start text-lg font-bold">{t('order.viewOrder')}</span>
+          <span className="num text-xl font-extrabold">{formatMoney(total)}</span>
+          <Icon name="chevron" size={22} className="rtl:rotate-180" />
+        </button>
+      </div>
+
       <OrderPanel
+        className={cn('lg:static lg:z-auto lg:flex lg:w-[360px] xl:w-[400px]', panelOpen ? 'fixed inset-0 z-40 flex rounded-none lg:rounded-2xl' : 'hidden')}
+        onClose={() => setPanelOpen(false)}
         title={panelTitle}
         order={order}
         lines={cart.lines}

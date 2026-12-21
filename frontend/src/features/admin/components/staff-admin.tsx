@@ -39,15 +39,15 @@ export function StaffAdmin() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-5">
       <div className="flex items-center">
-        <h2 className="me-auto text-2xl font-black">{t('nav.staff')}</h2>
+        <h2 className="me-auto text-2xl font-extrabold">{t('nav.staff')}</h2>
         <Button size="sm" variant="go" icon="plus" onClick={() => open(null)}>
           {t('addStaff')}
         </Button>
       </div>
       <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {staff.map((m) => (
-          <li key={m.id} className={`flex items-center gap-3 rounded-2xl border-2 border-edge bg-card p-3 ${m.isActive ? '' : 'opacity-60'}`}>
-            <span className="grid size-12 place-items-center rounded-full text-xl font-black text-white" style={{ background: m.avatarColor }} aria-hidden>
+          <li key={m.id} className={`flex items-center gap-3 rounded-2xl bg-card p-3 shadow-(--shadow-soft) ring-1 ring-line ${m.isActive ? '' : 'opacity-60'}`}>
+            <span className="grid size-12 place-items-center rounded-full text-xl font-extrabold text-white" style={{ background: m.avatarColor }} aria-hidden>
               {m.name.slice(0, 1)}
             </span>
             <span className="flex-1">

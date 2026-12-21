@@ -25,9 +25,9 @@ export function ConfirmDialog({
   return (
     <Dialog open onOpenChange={(o) => !o && onCancel()}>
       <DialogContent className="gap-4 rounded-3xl p-6 sm:max-w-md">
-        <DialogTitle className="text-2xl font-black">{title}</DialogTitle>
+        <DialogTitle className="text-2xl font-extrabold">{title}</DialogTitle>
         {body && <DialogDescription className="text-lg">{body}</DialogDescription>}
-        {error && <p className="rounded-xl bg-danger-tint p-3 text-lg font-bold text-danger">{error}</p>}
+        {error && <p className="rounded-2xl border border-danger/35 bg-danger-tint px-4 py-3 text-base font-bold text-danger">{error}</p>}
         <div className="flex gap-3">
           <Button className="flex-1" onClick={onCancel}>
             {common('cancel')}

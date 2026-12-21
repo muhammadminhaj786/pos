@@ -65,17 +65,25 @@ export default defineConfig({
   // Keep the rules: primary = the one main button, danger = remove only.
   // You'll get a warning in the terminal if a colour makes text hard to read.
   theme: {
-    // Raskoh brand: black, gold and cream, taken from the logo (frontend/public/brand/raskoh-logo.jpg).
-    background: '#F6F1E6', // cream paper
-    surface: '#FFFDF8',
-    text: '#1A1611',
-    textSoft: '#5C5242',
-    border: '#8C7B58', // gold-grey button outlines
-    divider: '#E4D9C0',
-    primary: '#86631F', // deep logo gold: white text on it stays readable (5.5:1)
-    successBg: '#F5E9C9', // light gold: chosen items and options
+    // "Warm Ledger" (design/redesign.md): Raskoh's black, bronze and cream from the logo,
+    // with earthy status colours. Every pair is checked for contrast (WCAG AA or better).
+    background: '#F5EFE3', // cream paper
+    surface: '#FFFCF7', // cards and panels
+    text: '#1D1A16', // warm charcoal (15:1 on the background)
+    textSoft: '#5F5648', // second lines (7:1 on cards)
+    border: '#8F7E5C', // outlines of buttons and boxes you type in
+    divider: '#E7DDCA', // card edges and separators
+    primary: '#7A5214', // deep bronze from the logo: the one main button (white text 6.9:1)
+    successBg: '#F4E6C4', // light gold: chosen items and options
+    ready: '#2D6A45', // pine green: food is ready
+    readyBg: '#E2EEE1',
+    danger: '#A8371F', // brick red: remove and cancel only
+    dangerBg: '#F9E3DB',
+    warning: '#D69A2D', // turmeric: busy, waiting, few left (always with dark text)
+    warningBg: '#FBEED2',
+    info: '#2B5D7A', // deep teal: the table asked for the bill
+    infoBg: '#E0EBF1',
     topBar: '#000000', // same black as the logo, so the logo sits on the bar seamlessly
-    // danger, warning and info keep their defaults: red = remove, amber = busy, blue = needs bill.
   },
 
   // ── Features (true = on, false = off) ─────────────────────

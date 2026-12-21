@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react';
 import { useErrorText } from '@/lib/use-error-text';
 import { getActiveOrders, getTables } from '../api/tables';
 import type { ActiveOrder, BoardType, DiningTable } from '../types';
+import { Notice } from '@/components/ui/notice';
+import { Skeleton } from '@/components/ui/skeleton';
 import { OrderList } from './order-list';
-import { TableGrid } from './table-grid';
+import { TableGrid, TableLegend } from './table-grid';
 
 /** How often the board refreshes, so tablets see each other's orders. */
 const REFRESH_MS = 10_000;
@@ -45,16 +47,19 @@ export function TablesBoard({ type }: { type: BoardType }) {
   }, [type]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
-      {error && <p role="alert" className="rounded-xl border-2 border-danger bg-danger-tint p-3 text-lg font-bold text-danger">{error}</p>}
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-4">
+      {error && <Notice>{error}</Notice>}
       {!board ? (
-        <div className="grid flex-1 grid-cols-4 gap-4">
+        <div className="grid content-start gap-3 [grid-template-columns:repeat(auto-fill,minmax(150px,1fr))] sm:gap-4 sm:[grid-template-columns:repeat(auto-fill,minmax(180px,1fr))]" aria-busy>
           {Array.from({ length: 8 }, (_, i) => (
-            <div key={i} className="animate-pulse rounded-2xl bg-line/50" />
+            <Skeleton key={i} className="min-h-36 rounded-2xl bg-line/70 sm:min-h-40" />
           ))}
         </div>
       ) : type === 'dine_in' ? (
-        <TableGrid tables={board.tables} />
+        <>
+          <TableLegend tables={board.tables} />
+          <TableGrid tables={board.tables} />
+        </>
       ) : (
         <OrderList type={type} orders={board.orders} now={board.at} />
       )}

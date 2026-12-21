@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { Receipt } from '@pos/shared';
 import { pickText, type Locale, type LocalizedText } from '@pos/shared/i18n';
 import { Button } from '@/components/ui/button';
+import { Notice } from '@/components/ui/notice';
 import { useRouter } from '@/i18n/navigation';
 import { useErrorText } from '@/lib/use-error-text';
 import { getReceipt } from '../api/receipt';
@@ -50,7 +51,7 @@ export function ReceiptView({ orderId }: { orderId: string }) {
   }, [orderId]);
 
   return (
-    <div className="flex flex-1 flex-col items-center gap-4 overflow-auto bg-surface p-4 print:block print:bg-white print:p-0">
+    <div className="flex flex-1 flex-col items-center gap-4 overflow-auto bg-paper p-3 sm:p-6 print:block print:bg-white print:p-0">
       <style>{'@page { size: 80mm auto; margin: 3mm; } @media print { body { background: white; } }'}</style>
       <div className="flex gap-3 print:hidden">
         <Button icon="back" onClick={() => router.back()}>
@@ -62,13 +63,11 @@ export function ReceiptView({ orderId }: { orderId: string }) {
       </div>
 
       {error ? (
-        <p role="alert" className="text-xl font-bold text-danger">
-          {errorText(error)}
-        </p>
+        <Notice className="w-full max-w-md">{errorText(error)}</Notice>
       ) : !receipt ? (
         <p className="text-xl text-ink-soft">{t('loading')}</p>
       ) : (
-        <article dir="ltr" className="w-[80mm] bg-white p-3 font-mono text-[13px] leading-snug text-black shadow print:w-full print:shadow-none">
+        <article dir="ltr" className="w-[80mm] bg-white p-3 font-mono text-[13px] leading-snug text-black shadow-(--shadow-lift) ring-1 ring-line print:w-full print:ring-0 print:shadow-none">
           <header className="text-center">
             <h1 className="text-lg font-bold">{receipt.restaurant}</h1>
             {receipt.address && <p>{receipt.address}</p>}

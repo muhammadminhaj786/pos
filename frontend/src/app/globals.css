@@ -22,7 +22,10 @@
  * 2) shadcn names (components/ui/*, added with `pnpm dlx shadcn@latest add <name>`)
  *    background, foreground, primary, destructive, muted, accent, border, ring, … (mapped in :root below)
  *
- * Rule: green = go (one per screen), red = remove only, amber = warning with dark text.
+ * Rules (design/redesign.md):
+ *  - primary (bronze for Raskoh) = the ONE main action per screen. Red = remove / cancel only.
+ *  - ready (green) = food is ready. Amber = busy / waiting, always with dark text.
+ *  - Colour is never alone: every status also has a word and an icon.
  */
 @theme inline {
   /* POS names */
@@ -42,6 +45,13 @@
   --color-info: var(--pos-info);
   --color-info-tint: var(--pos-info-bg);
   --color-topbar: var(--pos-top-bar);
+  --color-ready: var(--pos-ready);
+  --color-ready-tint: var(--pos-ready-bg);
+
+  /* Warm, soft elevation (no hard black shadows on cream). */
+  --shadow-soft: 0 1px 2px rgb(56 38 10 / 0.06), 0 2px 8px rgb(56 38 10 / 0.05);
+  --shadow-lift: 0 2px 4px rgb(56 38 10 / 0.07), 0 10px 24px rgb(56 38 10 / 0.09);
+  --shadow-sheet: 0 -6px 30px rgb(29 26 22 / 0.18);
 
   /* shadcn names */
   --color-background: var(--background);
@@ -83,6 +93,7 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
+  /* Atkinson Hyperlegible Next: made by the Braille Institute so similar letters and numbers (1 l I, 8 B, 0 O) never mix up. */
   --font-sans: var(--font-latin), 'Segoe UI', system-ui, sans-serif;
   --font-heading: var(--font-sans);
   /* Latin first: English names/numbers use Noto Sans, Arabic-script letters fall through to Nastaliq. */
@@ -116,7 +127,7 @@
   --chart-3: var(--pos-warning);
   --chart-4: var(--pos-danger);
   --chart-5: var(--pos-text-soft);
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --sidebar: var(--pos-surface);
   --sidebar-foreground: var(--pos-text);
   --sidebar-primary: var(--pos-primary);
@@ -136,6 +147,30 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Quiet scrollbars on desktop browsers; touch devices hide them anyway. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--pos-divider) transparent;
+}
+
+/* Rows that scroll sideways (category chips, filters) without a visible bar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Respect "reduce motion" on the device. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

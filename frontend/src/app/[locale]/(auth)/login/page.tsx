@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { initLocale } from '@/i18n/server';
+import { Notice } from '@/components/ui/notice';
 import { TopBar } from '@/components/layout/top-bar';
 import { getStaff, LoginForm, type StaffTile } from '@/features/auth';
 
@@ -13,7 +14,7 @@ async function StaffLoader() {
     failed = true;
   }
   const t = await getTranslations('common');
-  if (failed) return <p role="alert" className="m-6 rounded-xl border-2 border-danger bg-danger-tint p-4 text-xl font-bold text-danger">{t('serverDown')}</p>;
+  if (failed) return <Notice className="m-4 sm:m-6">{t('serverDown')}</Notice>;
   return <LoginForm staff={staff} />;
 }
 
@@ -23,7 +24,7 @@ export default async function LoginPage() {
 
   return (
     <main className="flex flex-1 flex-col">
-      <TopBar title={t('title')} />
+      <TopBar title={t('title')} help="login" />
       <Suspense>
         <StaffLoader />
       </Suspense>

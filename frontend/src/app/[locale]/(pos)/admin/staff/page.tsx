@@ -8,7 +8,7 @@ export default async function AdminStaffPage() {
   const t = await getTranslations('admin');
   return (
     <main className="flex h-dvh flex-col">
-      <TopBar title={t('title')} />
+      <TopBar title={t('title')} help="admin" />
       <AdminNav active="staff" />
       <ManagerOnly>
         <StaffAdmin />

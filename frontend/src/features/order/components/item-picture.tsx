@@ -27,7 +27,7 @@ export function ItemPicture({
       ) : item.emoji ? (
         <span className={cn('font-emoji leading-none', emojiClassName)}>{item.emoji}</span>
       ) : (
-        <span className="grid size-14 place-items-center rounded-full text-3xl font-black text-white" style={{ background: color }}>
+        <span className="grid size-14 place-items-center rounded-full text-3xl font-extrabold text-white shadow-(--shadow-soft)" style={{ background: color }}>
           {label.trim()[0]}
         </span>
       )}

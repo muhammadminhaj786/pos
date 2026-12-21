@@ -4,7 +4,11 @@ import type { Locale } from '@pos/shared/i18n';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Link } from '@/i18n/navigation';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Notice } from '@/components/ui/notice';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { StatusChip, type ChipTone } from '@/components/ui/status-chip';
+import type { IconName } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
 import { leadingFor, names } from '../lib/names';
 import type { LocalizedText } from '@pos/shared/i18n';
@@ -54,7 +58,13 @@ export function OrderPanel({
   onCancelOrder,
   customer,
   onEditCustomer,
+  className,
+  onClose,
 }: {
+  /** Display and position come from the order screen (side panel, or full screen on phones). */
+  className?: string;
+  /** Phones: back to the menu. */
+  onClose?: () => void;
   title: string;
   /** The order already saved on the server (earlier rounds), or null for a new one. */
   order: ServerOrder | null;
@@ -94,48 +104,62 @@ export function OrderPanel({
   const canSend = (lines.length > 0 || unsentSaved) && busy === null && !sent;
   const canPay = !empty && busy === null && !sent;
   const readyWaiting = saved.filter((l) => l.status === 'ready' && !l.servedAt).length;
-  const statusText = { new: t('order.notSent'), sent: t('order.withKitchen'), ready: t('order.ready'), void: '' } as const;
+  const status: Record<ServerLine['status'], { text: string; tone: ChipTone; icon: IconName }> = {
+    new: { text: t('order.notSent'), tone: 'busy', icon: 'clock' },
+    sent: { text: t('order.withKitchen'), tone: 'neutral', icon: 'chef' },
+    ready: { text: t('order.ready'), tone: 'ready', icon: 'check' },
+    void: { text: '', tone: 'neutral', icon: 'x' },
+  };
 
   return (
-    <aside className="flex w-[400px] shrink-0 flex-col overflow-hidden rounded-2xl border-2 border-line bg-card">
-      <header className="flex items-baseline justify-between gap-3 border-b-2 border-line px-5 py-3">
-        <h2 className="text-2xl font-black">
-          {title}
-          {order && <span className="num ms-2 text-lg font-bold text-ink-soft">#{String(order.number).padStart(4, '0')}</span>}
-        </h2>
-        <span className="text-lg text-ink-soft">{t('order.items', { count })}</span>
+    <aside aria-label={title} className={cn('min-h-0 shrink-0 flex-col overflow-hidden bg-card lg:shadow-(--shadow-soft) lg:ring-1 lg:ring-line', className)}>
+      <header className="flex items-center gap-2 border-b border-line px-3 py-3 lg:px-5">
+        {onClose && (
+          <Button variant="ghost" size="icon-sm" className="lg:hidden" aria-label={t('order.backToMenu')} onClick={onClose}>
+            <Icon name="back" className="rtl:rotate-180" />
+          </Button>
+        )}
+        <div className="min-w-0 flex-1">
+          <h2 className="flex items-center gap-2 text-xl font-bold">
+            <span className="truncate">{title}</span>
+            {order && <span className="num rounded-md bg-line/70 px-1.5 text-sm font-bold text-ink-soft">#{String(order.number).padStart(4, '0')}</span>}
+          </h2>
+          <p className="text-sm text-ink-soft">{t('order.items', { count })}</p>
+        </div>
       </header>
 
       {customer !== undefined && (
         <button
           type="button"
           onClick={onEditCustomer}
-          className="flex items-center gap-3 border-b-2 border-line px-4 py-2 text-start"
+          className="mx-3 mt-3 flex items-center gap-3 rounded-xl bg-paper px-3 py-2.5 text-start ring-1 ring-line hover:ring-edge/60"
         >
-          <Icon name="bike" size={24} />
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card ring-1 ring-line">
+            <Icon name="bike" size={22} />
+          </span>
           {customer ? (
             <span className="min-w-0 flex-1">
-              <b className="block text-lg">
+              <b className="block truncate text-base">
                 {customer.name} · <span className="num" dir="ltr">{customer.phone}</span>
               </b>
-              {customer.address && <span className="block truncate text-ink-soft">{customer.address}</span>}
+              {customer.address && <span className="block truncate text-sm text-ink-soft">{customer.address}</span>}
             </span>
           ) : (
-            <span className="flex-1 text-lg font-bold text-ink-soft">{t('customer.add')}</span>
+            <span className="flex-1 text-base font-bold text-ink-soft">{t('customer.add')}</span>
           )}
-          <span className="font-bold text-go">{t('customer.edit')}</span>
+          <span className="text-sm font-bold text-go">{t('customer.edit')}</span>
         </button>
       )}
 
       {order && (
-        <div className="flex items-center gap-2 border-b-2 border-line px-3 py-2">
+        <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2.5">
           {order.type === 'dine_in' &&
             (order.billRequestedAt ? (
-              <span className="flex min-h-10 items-center gap-1 rounded-lg bg-info-tint px-3 font-bold text-info">
-                <Icon name="bell" size={20} /> {t('order.billAsked')}
-              </span>
+              <StatusChip tone="bill" icon="bell">
+                {t('order.billAsked')}
+              </StatusChip>
             ) : (
-              <Button size="xs" icon="bell" disabled={busy !== null} onClick={onRequestBill}>
+              <Button size="xs" variant="quiet" icon="bell" disabled={busy !== null} onClick={onRequestBill}>
                 {t('order.askBill')}
               </Button>
             ))}
@@ -145,50 +169,49 @@ export function OrderPanel({
             </Button>
           )}
           {onOpenItem && (
-            <Button size="xs" icon="plus" disabled={busy !== null} onClick={onOpenItem}>
+            <Button size="xs" variant="quiet" icon="plus" disabled={busy !== null} onClick={onOpenItem}>
               {t('openItem.button')}
             </Button>
           )}
           {onDiscount && !order.discount && (
-            <Button size="xs" disabled={busy !== null} onClick={onDiscount}>
+            <Button size="xs" variant="quiet" icon="tag" disabled={busy !== null} onClick={onDiscount}>
               {t('discount.button')}
             </Button>
           )}
           {isFeatureEnabled('receiptPrinting') && (
-            <Button size="xs" asChild>
-              <Link href={`/receipt/${order.id}`}>{t('order.printBill')}</Link>
+            <Button size="xs" variant="quiet" asChild>
+              <Link href={`/receipt/${order.id}`}>
+                <Icon name="printer" /> {t('order.printBill')}
+              </Link>
             </Button>
           )}
-          <Button size="xs" variant="dangerOutline" icon="x" className="ms-auto" disabled={busy !== null} onClick={onCancelOrder}>
+          <Button size="xs" variant="ghost" icon="x" className="ms-auto text-danger hover:bg-danger-tint hover:text-danger" disabled={busy !== null} onClick={onCancelOrder}>
             {t('order.cancelOrder')}
           </Button>
         </div>
       )}
 
       {empty ? (
-        <div className="grid flex-1 place-content-center gap-2 p-6 text-center">
-          <span aria-hidden className="font-emoji text-6xl">🍽️</span>
-          <p className="text-2xl font-extrabold">{t('order.emptyTitle')}</p>
-          <p className="text-lg text-ink-soft">{t('order.emptyHint')}</p>
-        </div>
+        <EmptyState emoji="🍽️" title={t('order.emptyTitle')} hint={t('order.emptyHint')} className="flex-1 content-center" />
       ) : (
         <ScrollArea className="min-h-0 flex-1">
-          <ul>
+          <ul className="divide-y divide-line px-1">
             {saved.map((line) => {
               const n = names(line.name, locale);
               const opts = choiceText(line, locale);
+              const st = status[line.status];
               return (
-                <li key={line.id} className="flex items-center gap-2 border-b-2 border-dashed border-line bg-paper/60 px-3 py-2.5">
-                  <span className="num w-12 text-center text-2xl font-black">{line.quantity}×</span>
-                  <div className="min-w-0 flex-1 ps-1">
-                    <p className={cn('text-lg font-extrabold', leadingFor(n.main))}>{n.main}</p>
-                    {opts && <p className={cn('text-base text-ink-soft', leadingFor(opts))}>{opts}</p>}
-                    <p className={cn('w-fit rounded px-1 text-sm font-bold', line.status === 'ready' ? 'text-go' : line.status === 'new' ? 'bg-warn-tint text-ink' : 'text-ink-soft')}>
-                      {statusText[line.status]}
-                    </p>
+                <li key={line.id} className="flex items-center gap-3 px-2.5 py-3">
+                  <span className="num grid h-10 min-w-10 shrink-0 place-items-center rounded-lg bg-paper px-1 text-lg font-extrabold ring-1 ring-line">{line.quantity}×</span>
+                  <div className="min-w-0 flex-1">
+                    <p className={cn('text-base font-bold', leadingFor(n.main))}>{n.main}</p>
+                    {opts && <p className={cn('text-sm text-ink-soft', leadingFor(opts))}>{opts}</p>}
+                    <StatusChip tone={st.tone} icon={st.icon} size="sm" className="mt-1">
+                      {st.text}
+                    </StatusChip>
                   </div>
-                  <span className="num text-lg font-extrabold whitespace-nowrap">{formatMoney(line.unitPrice * line.quantity)}</span>
-                  <Button size="icon-sm" variant="dangerOutline" aria-label={t('order.remove')} disabled={busy !== null} onClick={() => onAskRemoveSaved(line)}>
+                  <span className="num text-base font-bold whitespace-nowrap">{formatMoney(line.unitPrice * line.quantity)}</span>
+                  <Button size="icon-xs" variant="ghost" className="text-danger hover:bg-danger-tint hover:text-danger" aria-label={t('order.remove')} disabled={busy !== null} onClick={() => onAskRemoveSaved(line)}>
                     <Icon name="trash" />
                   </Button>
                 </li>
@@ -198,33 +221,33 @@ export function OrderPanel({
               const n = names(line.item.name, locale);
               const opts = choiceText(line, locale);
               return (
-                <li
-                  key={line.key}
-                  className={cn(
-                    'flex items-center gap-2 border-b-2 border-dashed border-line px-3 py-2.5 transition-colors',
-                    line.key === lastKey && 'bg-ok-tint',
-                  )}
-                >
-                  {/* − at 1 asks before removing, so a quick double tap never deletes food. */}
-                  <Button
-                    size="icon-sm"
-                    aria-label={t('order.oneLess')}
-                    onClick={() => (line.quantity === 1 ? onAskRemove(line) : onStep(line.key, -1))}
-                  >
-                    <Icon name="minus" stroke={3} />
-                  </Button>
-                  <span className="num w-9 text-center text-2xl font-black">{line.quantity}</span>
-                  <Button size="icon-sm" aria-label={t('order.oneMore')} onClick={() => onStep(line.key, 1)}>
-                    <Icon name="plus" stroke={3} />
-                  </Button>
-
-                  <div className="min-w-0 flex-1 ps-1">
-                    <p className={cn('text-lg font-extrabold', leadingFor(n.main))}>{n.main}</p>
-                    {opts && <p className={cn('text-base text-ink-soft', leadingFor(opts))}>{opts}</p>}
+                <li key={line.key} className={cn('flex items-center gap-3 rounded-xl px-2.5 py-3 transition-colors duration-500', line.key === lastKey && 'bg-ok-tint/70')}>
+                  <div className="min-w-0 flex-1">
+                    <p className={cn('text-base font-bold', leadingFor(n.main))}>{n.main}</p>
+                    {opts && <p className={cn('text-sm text-ink-soft', leadingFor(opts))}>{opts}</p>}
+                    <p className="num mt-0.5 text-base font-bold">{formatMoney(line.unitPrice * line.quantity)}</p>
                   </div>
-
-                  <span className="num text-lg font-extrabold whitespace-nowrap">{formatMoney(line.unitPrice * line.quantity)}</span>
-                  <Button size="icon-sm" variant="dangerOutline" aria-label={t('order.remove')} onClick={() => onAskRemove(line)}>
+                  {/* One pill: − number +. At 1, − asks before removing, so a quick double tap never deletes food. */}
+                  <div className="flex shrink-0 items-center rounded-full bg-paper p-1 ring-1 ring-line" dir="ltr">
+                    <button
+                      type="button"
+                      aria-label={t('order.oneLess')}
+                      onClick={() => (line.quantity === 1 ? onAskRemove(line) : onStep(line.key, -1))}
+                      className="grid size-10 place-items-center rounded-full bg-card text-ink shadow-(--shadow-soft) ring-1 ring-line active:scale-95"
+                    >
+                      <Icon name="minus" size={18} stroke={3} />
+                    </button>
+                    <span className="num w-9 text-center text-lg font-extrabold">{line.quantity}</span>
+                    <button
+                      type="button"
+                      aria-label={t('order.oneMore')}
+                      onClick={() => onStep(line.key, 1)}
+                      className="grid size-10 place-items-center rounded-full bg-go text-white shadow-[inset_0_-2px_0_rgb(0_0_0/0.18)] active:scale-95"
+                    >
+                      <Icon name="plus" size={18} stroke={3} />
+                    </button>
+                  </div>
+                  <Button size="icon-xs" variant="ghost" className="text-danger hover:bg-danger-tint hover:text-danger" aria-label={t('order.remove')} onClick={() => onAskRemove(line)}>
                     <Icon name="trash" />
                   </Button>
                 </li>
@@ -234,32 +257,29 @@ export function OrderPanel({
         </ScrollArea>
       )}
 
-      <footer className="space-y-3 border-t-4 border-ink px-5 pt-3 pb-5">
-        {error && (
-          <p role="alert" className="rounded-xl border-2 border-danger bg-danger-tint p-3 text-lg font-bold text-danger">
-            {error}
-          </p>
-        )}
+      <footer className="space-y-3 border-t border-line bg-paper/60 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:px-5">
+        {error && <Notice>{error}</Notice>}
         {order?.discount && (
-          <div className="grid gap-1 text-lg">
-            <div className="flex justify-between">
+          <div className="grid gap-1 text-base">
+            <div className="flex justify-between text-ink-soft">
               <span>{t('discount.before')}</span>
               <span className="num">{formatMoney(subtotal)}</span>
             </div>
             <div className="flex items-center justify-between gap-2 font-bold">
-              <span>
+              <span className="flex flex-wrap items-center gap-x-1.5">
+                <Icon name="tag" size={16} className="text-go" />
                 {order.discount.kind === 'percent' ? t('discount.linePercent', { value: order.discount.value }) : t('discount.lineAmount')}
-                <span className="ms-1 font-normal text-ink-soft">· {order.discount.reason}</span>
+                <span className="font-normal text-ink-soft">· {order.discount.reason}</span>
               </span>
               <span className="num">−{formatMoney(discountAmount)}</span>
             </div>
-            <Button size="xs" className="justify-self-start" disabled={busy !== null} onClick={onRemoveDiscount}>
+            <Button size="xs" variant="ghost" className="justify-self-start text-ink-soft" disabled={busy !== null} onClick={onRemoveDiscount}>
               {t('discount.remove')}
             </Button>
           </div>
         )}
         {taxAmount > 0 && (
-          <div className="grid gap-1 text-lg">
+          <div className="grid gap-1 text-base text-ink-soft">
             {!order?.discount && (
               <div className="flex justify-between">
                 <span>{t('discount.before')}</span>
@@ -273,14 +293,14 @@ export function OrderPanel({
           </div>
         )}
         <div className="flex items-baseline justify-between">
-          <span className="text-2xl font-bold">{t('common.total')}</span>
-          <span className="num text-4xl font-black">{formatMoney(total)}</span>
+          <span className="text-lg font-bold text-ink-soft">{t('common.total')}</span>
+          <span className="num text-3xl font-extrabold tracking-tight">{formatMoney(total)}</span>
         </div>
-        <div className="grid grid-cols-[1fr_1.7fr] gap-3">
+        <div className="grid grid-cols-[1fr_1.6fr] gap-2.5">
           <Button icon="cash" disabled={!canPay} onClick={onPay}>
             {t('order.pay')}
           </Button>
-          <Button variant="go" icon={sent ? 'check' : 'send'} disabled={!canSend} onClick={onSend}>
+          <Button variant="go" icon={sent ? 'check' : 'send'} disabled={!canSend} onClick={onSend} className="[&_svg]:rtl:rotate-180">
             {busy === 'send' ? t('order.sending') : sent ? t('order.sent') : t('order.sendToKitchen')}
           </Button>
         </div>

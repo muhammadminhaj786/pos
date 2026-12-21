@@ -81,16 +81,16 @@ export function MenuAdmin() {
     run(() => (editing?.kind === 'item' && editing.item ? adminApi.updateItem(editing.item.id, draft) : adminApi.createItem(draft)));
 
   return (
-    <div className="flex min-h-0 flex-1 gap-5 p-5">
-      <aside className="flex w-72 shrink-0 flex-col gap-2 overflow-y-auto">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 sm:gap-4 sm:p-5 lg:flex-row lg:gap-5">
+      <aside className="no-scrollbar -mx-3 flex shrink-0 gap-2 overflow-x-auto px-3 pb-1 lg:mx-0 lg:w-72 lg:flex-col lg:overflow-x-visible lg:overflow-y-auto lg:px-0">
         {categories.map((c) => (
           <button
             key={c.id}
             type="button"
             onClick={() => setChosenId(c.id)}
             aria-pressed={c.id === chosen?.id}
-            className={`flex min-h-14 items-center gap-3 rounded-xl border-2 px-4 text-start text-lg font-bold ${
-              c.id === chosen?.id ? 'border-ink bg-card' : 'border-edge bg-paper'
+            className={`flex min-h-14 shrink-0 items-center gap-3 rounded-xl border-[1.5px] px-4 text-start text-lg font-bold whitespace-nowrap lg:whitespace-normal ${
+              c.id === chosen?.id ? 'border-ink bg-card shadow-(--shadow-lift)' : 'border-line bg-card shadow-(--shadow-soft)'
             }`}
             style={{ borderInlineStartColor: c.color, borderInlineStartWidth: 8 }}
           >
@@ -105,11 +105,11 @@ export function MenuAdmin() {
       </aside>
 
       <section className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto">
-        {error !== null && !editing && <p className="rounded-xl bg-danger-tint p-3 text-lg font-bold text-danger">{errorText(error)}</p>}
+        {error !== null && !editing && <p className="rounded-2xl border border-danger/35 bg-danger-tint px-4 py-3 text-base font-bold text-danger">{errorText(error)}</p>}
         {chosen ? (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="me-auto text-2xl font-black">
+              <h2 className="me-auto text-2xl font-extrabold">
                 {chosen.icon} {localName(chosen.name, locale)}
               </h2>
               <Button size="xs" onClick={() => open({ kind: 'category', category: chosen })}>
@@ -125,7 +125,7 @@ export function MenuAdmin() {
             {shown.length === 0 && <p className="p-6 text-center text-lg text-ink-soft">{t('noItems')}</p>}
             <ul className="grid gap-2">
               {shown.map((item) => (
-                <li key={item.id} className={`flex flex-wrap items-center gap-3 rounded-2xl border-2 border-edge bg-card p-3 ${item.isAvailable ? '' : 'opacity-70'}`}>
+                <li key={item.id} className={`flex flex-wrap items-center gap-3 rounded-2xl bg-card p-3 shadow-(--shadow-soft) ring-1 ring-line ${item.isAvailable ? '' : 'opacity-70'}`}>
                   <span className="text-3xl" aria-hidden>
                     {item.emoji ?? '🍽️'}
                   </span>

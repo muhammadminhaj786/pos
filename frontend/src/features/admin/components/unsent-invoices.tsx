@@ -43,8 +43,8 @@ export function UnsentInvoices() {
 
   if (!rows && !error) return null;
   return (
-    <section className="grid gap-2 rounded-2xl border-2 border-line bg-card p-4">
-      <h2 className="text-2xl font-black">{rows?.length ? t('title', { count: rows.length }) : t('allSent')}</h2>
+    <section className="grid gap-2 rounded-2xl border border-line bg-card p-4">
+      <h2 className="text-2xl font-extrabold">{rows?.length ? t('title', { count: rows.length }) : t('allSent')}</h2>
       {error != null && (
         <p role="alert" className="font-bold text-danger">
           {errorText(error)}
