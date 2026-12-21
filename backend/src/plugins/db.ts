@@ -4,7 +4,7 @@ import { seedDemoData } from '../db/demo-data.ts';
 
 /** Connects Mongoose before routes start, and disconnects on shutdown. */
 export default fp(
-  async (app, opts: { uri: string; inMemory: boolean }) => {
+  async (app, opts: { uri: string; inMemory: boolean; seedDemo?: boolean }) => {
     try {
       const conn = await connectDatabase(opts);
       app.addHook('onClose', () => conn.close());
@@ -14,6 +14,7 @@ export default fp(
         app.log.warn('Using IN-MEMORY MongoDB with demo data (lost on restart). Set USE_MEMORY_DB=false for real data.');
       } else {
         app.log.info('Connected to MongoDB');
+        if (opts.seedDemo && (await seedDemoData())) app.log.warn('SEED_DEMO_DATA: empty database filled with the demo menu and staff');
       }
     } catch (err) {
       app.log.fatal(

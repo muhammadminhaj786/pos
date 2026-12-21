@@ -46,7 +46,7 @@ export async function buildApp(env: Env = defaultEnv, opts: FastifyServerOptions
   await app.register(sensible);
   await app.register(securityPlugin, { corsOrigins: env.CORS_ORIGINS });
   await app.register(errorHandler);
-  await app.register(dbPlugin, { uri: env.MONGODB_URI, inMemory: env.USE_MEMORY_DB });
+  await app.register(dbPlugin, { uri: env.MONGODB_URI, inMemory: env.USE_MEMORY_DB, seedDemo: env.SEED_DEMO_DATA });
   await app.register(authPlugin, { secret: env.SESSION_SECRET });
   await app.register(idempotencyPlugin);
 

@@ -17,6 +17,11 @@ const envSchema = z.object({
    * Data is lost on restart. Never allowed in production.
    */
   USE_MEMORY_DB: bool,
+  /**
+   * Fill an empty real database with the demo menu and staff on startup (hosted demos,
+   * where `pnpm db:seed` cannot be run). Does nothing once any staff member exists.
+   */
+  SEED_DEMO_DATA: bool,
   /** Signs login sessions. Any long random string; changing it logs everyone out. Required in production. */
   SESSION_SECRET: z.preprocess((v) => (v === '' ? undefined : v), z.string().min(32).optional()),
   /** How long a login lasts (one shift). */
