@@ -35,7 +35,9 @@ export async function buildApp(env: Env = defaultEnv, opts: FastifyServerOptions
         ? { level: env.LOG_LEVEL, transport: { target: 'pino-pretty' } }
         : { level: env.LOG_LEVEL },
     // In-memory MongoDB may download its binary (~80 MB) on first run — give it time.
-    pluginTimeout: env.USE_MEMORY_DB ? 180_000 : 10_000,
+    // A hosted database far from the server (Vercel to Atlas) can take more than 10 s to connect and
+    // check its indexes on a cold start, longer still the first time it fills in the demo data.
+    pluginTimeout: env.USE_MEMORY_DB ? 180_000 : 30_000,
     ...opts,
   }).withTypeProvider<ZodTypeProvider>();
 
