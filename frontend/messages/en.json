@@ -319,7 +319,16 @@
     "short": "{amount} short",
     "over": "{amount} extra",
     "pastCloses": "Closed days",
-    "udharCash": "Udhar paid back in cash"
+    "udharCash": "Udhar paid back in cash",
+    "view": {
+      "day": "Day",
+      "month": "Month"
+    },
+    "monthBefore": "Month before",
+    "monthAfter": "Next month",
+    "thisMonth": "This month",
+    "noSalesMonth": "No sales in this month.",
+    "byDay": "Sales by day"
   },
   "kitchen": {
     "title": "Kitchen",

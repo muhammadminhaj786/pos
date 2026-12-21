@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { useErrorText } from '@/lib/use-error-text';
 import * as adminApi from '../api/admin';
 import { field, localName } from '../lib/text';
-import type { DayClose, DayCloseStatus } from '../types';
+import type { DayClose, DayCloseStatus, Summary } from '../types';
 import { UnsentInvoices } from './unsent-invoices';
 
 const { timeZone, dayStartsAtHour } = posConfig.business;
@@ -19,10 +19,117 @@ const shiftDate = (date: string, days: number) => {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 };
+/** "2026-12" → first and last day; the current month stops at today. */
+const monthSpan = (month: string) => {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  const last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  const today = todayDate();
+  return { from: `${month}-01`, to: last < today ? last : today };
+};
+const shiftMonth = (month: string, by: number) => {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 7);
+};
 const wholeRupees = (s: string) => (/^\d+$/.test(s.trim()) ? Number(s.trim()) : null);
 
-/** Manager: one business day's sales, and closing the day (cash expected vs counted). */
+/** Manager: sales for one day (with closing the day) or for a whole month. */
 export function ReportsAdmin() {
+  const t = useTranslations('reports');
+  const [view, setView] = useState<'day' | 'month'>('day');
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex shrink-0 gap-1 px-3 pt-3 sm:px-5 sm:pt-5">
+        <div className="flex gap-1 rounded-xl bg-line/60 p-1">
+          {(['day', 'month'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={v === view}
+              onClick={() => setView(v)}
+              className={`min-h-11 rounded-lg px-5 text-base font-bold ${v === view ? 'bg-card text-ink shadow-(--shadow-soft)' : 'text-ink-soft hover:text-ink'}`}
+            >
+              {t(`view.${v}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+      {view === 'day' ? <DayView /> : <MonthView />}
+    </div>
+  );
+}
+
+/** One month: totals, how people paid, order types, most sold, and sales day by day. */
+function MonthView() {
+  const t = useTranslations('reports');
+  const errorText = useErrorText();
+  const thisMonth = todayDate().slice(0, 7);
+  const [month, pickMonth] = useState(thisMonth);
+  const [data, setData] = useState<{ month: string; summary: Summary } | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const setMonth = (next: string | ((m: string) => string)) => {
+    setError(null);
+    pickMonth(next);
+  };
+
+  useEffect(() => {
+    let live = true;
+    const { from, to } = monthSpan(month);
+    adminApi
+      .getSpanSummary(from, to)
+      .then((summary) => live && setData({ month, summary }))
+      .catch((e) => live && setError(e));
+    return () => {
+      live = false;
+    };
+  }, [month]);
+
+  const maxDay = Math.max(1, ...(data?.summary.byDay ?? []).map((d) => d.amount));
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-3 sm:p-5">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button size="sm" onClick={() => setMonth((m) => shiftMonth(m, -1))}>
+          {t('monthBefore')}
+        </Button>
+        <Input type="month" className={`${field} num w-48`} dir="ltr" value={month} max={thisMonth} onChange={(e) => e.target.value && setMonth(e.target.value)} />
+        <Button size="sm" disabled={month >= thisMonth} onClick={() => setMonth((m) => shiftMonth(m, 1))}>
+          {t('monthAfter')}
+        </Button>
+        {month !== thisMonth && (
+          <Button size="sm" onClick={() => setMonth(thisMonth)}>
+            {t('thisMonth')}
+          </Button>
+        )}
+      </div>
+      {error !== null && <p className="rounded-2xl border border-danger/35 bg-danger-tint px-4 py-3 text-base font-bold text-danger">{errorText(error)}</p>}
+      {!data || data.month !== month ? (
+        error === null && <p className="p-10 text-center text-xl">{t('loading')}</p>
+      ) : (
+        <>
+          <SalesReport s={data.summary} span="month" />
+          {data.summary.byDay.length > 0 && (
+            <section className="rounded-2xl bg-card p-4 shadow-(--shadow-soft) ring-1 ring-line">
+              <h3 className="mb-2 text-xl font-extrabold">{t('byDay')}</h3>
+              <ul className="grid gap-1">
+                {data.summary.byDay.map((d) => (
+                  <li key={d.date} className="flex items-center gap-3">
+                    <span className="num w-14 text-end">{d.date.slice(8)}</span>
+                    <span className="h-5 rounded bg-go" style={{ width: `${Math.max(2, (d.amount / maxDay) * 65)}%` }} aria-hidden />
+                    <span className="num whitespace-nowrap text-ink-soft">
+                      {formatMoney(d.amount)} · ×{d.count}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** One business day's sales, and closing the day (cash expected vs counted). */
+function DayView() {
   const t = useTranslations('reports');
   const errorText = useErrorText();
   const [date, setDate] = useState(todayDate);
@@ -66,7 +173,7 @@ export function ReportsAdmin() {
         <p className="p-10 text-center text-xl">{t('loading')}</p>
       ) : (
         <div className="grid gap-4 xl:grid-cols-[1fr_26rem]">
-          <DayReport status={data.status} />
+          <SalesReport s={data.status.summary} span="day" />
           <div className="grid content-start gap-4">
             <CloseDayPanel key={date} status={data.status} onClosed={() => setVersion((v) => v + 1)} />
             <PastCloses closes={data.closes} onPick={setDate} />
@@ -86,10 +193,9 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: 'go
   );
 }
 
-function DayReport({ status }: { status: DayCloseStatus }) {
+function SalesReport({ s, span }: { s: Summary; span: 'day' | 'month' }) {
   const t = useTranslations('reports');
   const locale = useLocale();
-  const s = status.summary;
   // A method shows when it is switched on in pos.config.ts, or when some bill in this report used it.
   const methods = (['cash', 'card', 'bank', 'wallet', 'credit'] as const).filter((m) => s.byMethod[m].count > 0 || (m !== 'credit' && isFeatureEnabled(`${m}Payment` as const)));
   const maxHour = Math.max(1, ...s.byHour.map((h) => h.amount));
@@ -141,7 +247,7 @@ function DayReport({ status }: { status: DayCloseStatus }) {
       <section className="rounded-2xl bg-card p-4 shadow-(--shadow-soft) ring-1 ring-line">
         <h3 className="mb-2 text-xl font-extrabold">{t('topItems')}</h3>
         {s.topItems.length === 0 ? (
-          <p className="text-ink-soft">{t('noSales')}</p>
+          <p className="text-ink-soft">{span === 'day' ? t('noSales') : t('noSalesMonth')}</p>
         ) : (
           <ol className="grid gap-1 text-lg">
             {s.topItems.map((it) => (

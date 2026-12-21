@@ -33,6 +33,8 @@ export const updateStaff = (id: string, body: StaffPatch) => api<AdminStaff>(`/s
 
 // ── Reports and closing the day ────────────────────────
 export const getSummary = (date: string) => api<Summary>(`/reports/summary?date=${date}`);
+/** A span of business days, e.g. a whole month. */
+export const getSpanSummary = (from: string, to: string) => api<Summary>(`/reports/summary?from=${from}&to=${to}`);
 export const getDayClose = (date: string) => api<DayCloseStatus>(`/reports/day-close?date=${date}`);
 export const listDayCloses = () => api<DayClose[]>('/reports/day-closes');
 export const closeDay = (body: { date: string; openingCash: number; countedCash: number; note?: string; closeWithOpenOrders: boolean }) =>

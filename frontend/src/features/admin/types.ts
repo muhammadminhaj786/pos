@@ -40,6 +40,7 @@ export type Summary = {
   creditCollected: Record<'cash' | 'card' | 'bank' | 'wallet', Money>;
   byType: Record<'dine_in' | 'takeaway' | 'delivery', Money>;
   byHour: ({ hour: number } & Money)[];
+  byDay: ({ date: string } & Money)[];
   topItems: { menuItemId: string; name: LocalizedText; quantity: number; amount: number }[];
   voids: { orders: number; ordersValue: number; lines: number; linesValue: number };
   open: Money;

@@ -41,6 +41,11 @@ test('day report: sales by method and type, top items, voids, open orders', asyn
   prev.setUTCDate(prev.getUTCDate() - 1);
   const y = (await get(app, usman, `/reports/summary?date=${prev.toISOString().slice(0, 10)}`)).body;
   assert.equal(y.orders, 0);
+
+  // A month (a span of days): same totals, and sales listed day by day.
+  const m = (await get(app, usman, `/reports/summary?from=${day.slice(0, 7)}-01&to=${day}`)).body;
+  assert.equal(m.sales, 1350);
+  assert.deepEqual(m.byDay, [{ date: day, count: 2, amount: 1350 }]);
 });
 
 test('closing the day: expected vs counted cash, open orders warning, once per day', async (t) => {

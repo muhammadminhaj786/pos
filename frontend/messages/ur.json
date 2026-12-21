@@ -319,7 +319,16 @@
     "short": "{amount} کم",
     "over": "{amount} زیادہ",
     "pastCloses": "بند کیے گئے دن",
-    "udharCash": "نقد میں واپس آیا ادھار"
+    "udharCash": "نقد میں واپس آیا ادھار",
+    "view": {
+      "day": "دن",
+      "month": "مہینہ"
+    },
+    "monthBefore": "پچھلا مہینہ",
+    "monthAfter": "اگلا مہینہ",
+    "thisMonth": "یہ مہینہ",
+    "noSalesMonth": "اس مہینے کوئی سیل نہیں ہوئی۔",
+    "byDay": "دن کے حساب سے سیل"
   },
   "kitchen": {
     "title": "کچن",

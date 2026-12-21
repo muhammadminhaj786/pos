@@ -68,6 +68,7 @@ async function summarize(q: ReportQuery) {
     delivery: { count: 0, amount: 0 },
   };
   const byHour = new Map<number, { count: number; amount: number }>();
+  const byDay = new Map<string, { count: number; amount: number }>();
   const items = new Map<string, { menuItemId: string; name: LocalizedText; quantity: number; amount: number }>();
   let sales = 0;
   let discounts = 0;
@@ -90,6 +91,11 @@ async function summarize(q: ReportQuery) {
     h.count += 1;
     h.amount += o.total;
     byHour.set(hour, h);
+    const day = businessDate(p.paidAt, timeZone, dayStartsAtHour);
+    const d = byDay.get(day) ?? { count: 0, amount: 0 };
+    d.count += 1;
+    d.amount += o.total;
+    byDay.set(day, d);
     for (const l of o.lines) {
       if (l.status === 'void') continue;
       // Open items have no menu item: group them by their typed name.
@@ -125,6 +131,8 @@ async function summarize(q: ReportQuery) {
     creditCollected,
     byType,
     byHour: [...byHour.entries()].sort(([a], [b]) => a - b).map(([hour, v]) => ({ hour, ...v })),
+    /** Business days that had sales, oldest first (for a month or any span). */
+    byDay: [...byDay.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, v]) => ({ date, ...v })),
     topItems: [...items.values()].sort((a, b) => b.quantity - a.quantity || b.amount - a.amount).slice(0, 10),
     voids: {
       orders: voided.length,
