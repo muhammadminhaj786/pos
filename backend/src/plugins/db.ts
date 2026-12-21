@@ -2,6 +2,9 @@ import fp from 'fastify-plugin';
 import { connectDatabase } from '../db/connection.ts';
 import { seedDemoData } from '../db/demo-data.ts';
 
+/** The address without its user name and password, safe to write to logs. */
+const redactUri = (uri: string) => uri.replace(/\/\/[^@/]*@/, '//***@');
+
 /** Connects Mongoose before routes start, and disconnects on shutdown. */
 export default fp(
   async (app, opts: { uri: string; inMemory: boolean; seedDemo?: boolean }) => {
@@ -18,7 +21,7 @@ export default fp(
       }
     } catch (err) {
       app.log.fatal(
-        `Cannot connect to MongoDB at ${opts.uri}. Start MongoDB, fix MONGODB_URI, or set USE_MEMORY_DB=true for dev.`,
+        `Cannot connect to MongoDB at ${redactUri(opts.uri)}. Start MongoDB, fix MONGODB_URI, or set USE_MEMORY_DB=true for dev.`,
       );
       throw err;
     }
