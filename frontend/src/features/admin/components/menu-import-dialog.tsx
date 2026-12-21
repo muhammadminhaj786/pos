@@ -103,8 +103,9 @@ export function MenuImportDialog({
         key: nextKey.current++,
         // Same price as now: nothing to change, so it starts unticked.
         include: !match || match.price !== p.price,
-        en: p.en || (match?.name.en ?? ''),
-        ur: p.ur || (match?.name.ur ?? ''),
+        // A dish already on the menu keeps its own names (only the price changes), so show those, not the reading.
+        en: match ? match.name.en : p.en,
+        ur: match ? (match.name.ur ?? '') : p.ur,
         price: String(p.price),
         otherPrices: p.otherPrices,
         match,
@@ -317,7 +318,7 @@ export function MenuImportDialog({
                       {r.match ? (
                         <>
                           <span className="me-auto text-ink-soft">{t('matched', { name: localName(r.match.name, locale) })}</span>
-                          <Button size="xs" onClick={() => setRow(r.key, { match: null, group: fallbackGroup, include: true })}>
+                          <Button size="xs" onClick={() => setRow(r.key, { match: null, en: '', ur: '', group: fallbackGroup, include: true })}>
                             {t('notThisDish')}
                           </Button>
                         </>
