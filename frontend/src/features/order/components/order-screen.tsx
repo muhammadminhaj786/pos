@@ -85,6 +85,12 @@ export function OrderScreen({
 
   const tableNo = target.type === 'dine_in' ? target.tableNo : null;
 
+  // Load the list screen ahead of time, so going back after "Send" is instant.
+  const listHref = backTo(target);
+  useEffect(() => {
+    router.prefetch(listHref);
+  }, [router, listHref]);
+
   const reload = useCallback(async () => setOrder(await fetchOpenOrder(tableNo, orderId)), [tableNo, orderId]);
 
   useEffect(() => {
@@ -164,8 +170,10 @@ export function OrderScreen({
         router.push(`/payment/${saved.id}`);
         return; // keep buttons locked while the next screen loads
       }
+      // Saved: free the buttons at once (Pay works straight away), show "Sent" briefly, then back to the list.
       setSent(true);
-      setTimeout(() => router.push(backTo(target)), 900); // show "Sent" briefly, then back to the list
+      setBusy(null);
+      setTimeout(() => router.push(backTo(target)), 900);
       return;
     } catch (e) {
       setError(errorText(e));

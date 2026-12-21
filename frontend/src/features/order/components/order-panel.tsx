@@ -102,7 +102,8 @@ export function OrderPanel({
   const unsentSaved = saved.some((l) => l.status === 'new');
   const empty = lines.length === 0 && saved.length === 0;
   const canSend = (lines.length > 0 || unsentSaved) && busy === null && !sent;
-  const canPay = !empty && busy === null && !sent;
+  // Still open after sending: the order can be paid while the screen goes back to the list.
+  const canPay = !empty && busy === null;
   const readyWaiting = saved.filter((l) => l.status === 'ready' && !l.servedAt).length;
   const status: Record<ServerLine['status'], { text: string; tone: ChipTone; icon: IconName }> = {
     new: { text: t('order.notSent'), tone: 'busy', icon: 'clock' },
@@ -301,7 +302,7 @@ export function OrderPanel({
             {t('order.pay')}
           </Button>
           <Button variant="go" icon={sent ? 'check' : 'send'} disabled={!canSend} onClick={onSend} className="[&_svg]:rtl:rotate-180">
-            {busy === 'send' ? t('order.sending') : sent ? t('order.sent') : t('order.sendToKitchen')}
+            {sent ? t('order.sent') : busy === 'send' ? t('order.sending') : t('order.sendToKitchen')}
           </Button>
         </div>
       </footer>

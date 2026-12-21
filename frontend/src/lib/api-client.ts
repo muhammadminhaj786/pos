@@ -19,6 +19,8 @@ type Options = Omit<RequestInit, 'body'> & { body?: unknown };
 /** How long a write keeps trying after the connection drops (features.offlineMode). */
 const RETRY_FOR_MS = 3 * 60_000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** One try gives up after this long, so a button never stays on "Sending…" when the network or server hangs. */
+const REQUEST_TIMEOUT_MS = 20_000;
 
 export async function api<T>(path: string, { body, headers, ...init }: Options = {}): Promise<T> {
   const isWrite = (init.method ?? 'GET').toUpperCase() !== 'GET';
@@ -36,6 +38,7 @@ export async function api<T>(path: string, { body, headers, ...init }: Options =
         ...headers,
       },
       body: body ? JSON.stringify(body) : undefined,
+      signal: init.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
 
   let res: Response | null = null;
