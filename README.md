@@ -2,7 +2,7 @@
 
 Touchscreen POS for restaurants. It is built for staff with little schooling: big buttons, pictures, colour plus icon plus word on everything, and 3 languages (English, Urdu, Balochi). Pashto and Punjabi are planned.
 
-The designs are in [`design/`](design/). Start with `design/00-style-guide.png`.
+The designs are in [`design/`](design/). The current look ("Warm Ledger": colours, type, components and phone layouts) is described in [`design/redesign.md`](design/redesign.md); the PNGs show the first version.
 
 ## Stack
 
