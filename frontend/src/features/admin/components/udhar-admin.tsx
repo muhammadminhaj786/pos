@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { formatMoney } from '@pos/shared/config';
+import { formatMoney, isFeatureEnabled } from '@pos/shared/config';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -200,13 +200,13 @@ function UdharDialog({
   action: NonNullable<Action>;
   error: string | null;
   onCancel: () => void;
-  onSave: (amount: number, extra: { method: 'cash' | 'card' | 'wallet'; note: string }) => Promise<void>;
+  onSave: (amount: number, extra: { method: 'cash' | 'card' | 'bank' | 'wallet'; note: string }) => Promise<void>;
 }) {
   const t = useTranslations('udhar');
   const common = useTranslations('common');
   const { kind, customer } = action;
   const [amount, setAmount] = useState(kind === 'limit' ? String(customer.creditLimit) : kind === 'receive' ? String(customer.balance) : '');
-  const [method, setMethod] = useState<'cash' | 'card' | 'wallet'>('cash');
+  const [method, setMethod] = useState<'cash' | 'card' | 'bank' | 'wallet'>('cash');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const ok = whole(amount, kind === 'adjust') && Number(amount) !== (kind === 'limit' ? -1 : 0) && (kind !== 'adjust' || note.trim().length >= 2);
@@ -219,7 +219,7 @@ function UdharDialog({
         <Input className={`${field} num`} dir="ltr" inputMode="numeric" autoFocus value={amount} onChange={(e) => setAmount(e.target.value)} />
         {kind === 'receive' && (
           <div className="flex gap-2">
-            {(['cash', 'card', 'wallet'] as const).map((m) => (
+            {(['cash', 'card', 'bank', 'wallet'] as const).filter((m) => isFeatureEnabled(`${m}Payment` as const)).map((m) => (
               <Button key={m} size="xs" className="flex-1" variant={m === method ? 'go' : 'outline'} onClick={() => setMethod(m)}>
                 {t(`method.${m}`)}
               </Button>

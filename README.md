@@ -87,7 +87,7 @@ This codebase is a **white-label wrapper**. One file at the repo root, [`pos.con
 | Switch | What it does | Default in this repo |
 |---|---|---|
 | `dineIn` / `takeaway` / `delivery` | Order types. Delivery saves the customer (phone, address) for next time. | on |
-| `cashPayment` / `cardPayment` / `walletPayment` | Payment methods the API accepts | on |
+| `cashPayment` / `cardPayment` / `bankPayment` / `walletPayment` | Payment methods the API accepts | on |
 | `managerPinForVoid` | Removing food already sent to the kitchen needs a manager PIN | on |
 | `kitchenDisplay` | Kitchen screen at `/kitchen` (log in as a kitchen staff member) | on |
 | `discounts` | Money off a bill (percent or amount), always approved by a manager | on |

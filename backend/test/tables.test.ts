@@ -25,6 +25,6 @@ test('tables: free until an order opens, blue when the bill is asked, free again
   await post(app, ali, `/orders/${order.id}/request-bill`);
   assert.equal((await get(app, ali, '/tables')).body[3].status, 'wantsBill');
 
-  await post(app, ali, `/orders/${order.id}/pay`, { method: 'card', received: 900 });
+  await post(app, ali, `/orders/${order.id}/pay`, { method: 'wallet', received: 900 });
   assert.equal((await get(app, ali, '/tables')).body[3].status, 'free');
 });

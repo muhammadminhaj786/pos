@@ -38,7 +38,7 @@ export const closeDay = (body: { date: string; openingCash: number; countedCash:
 // ── Udhar (credit) ─────────────────────────────────────
 export const listCreditAccounts = () => api<{ totalOwed: number; customers: CreditCustomer[] }>('/credit/customers');
 export const getLedger = (id: string) => api<{ customer: CreditCustomer; entries: CreditEntry[] }>(`/credit/customers/${id}`);
-export const receiveCredit = (id: string, body: { amount: number; method: 'cash' | 'card' | 'wallet'; note?: string }) =>
+export const receiveCredit = (id: string, body: { amount: number; method: 'cash' | 'card' | 'bank' | 'wallet'; note?: string }) =>
   api<unknown>(`/credit/customers/${id}/payments`, { method: 'POST', body });
 export const setCreditLimit = (id: string, creditLimit: number) =>
   api<CreditCustomer>(`/credit/customers/${id}/limit`, { method: 'POST', body: { creditLimit } });

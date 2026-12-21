@@ -102,12 +102,31 @@
   "payment": {
     "title": "Take payment",
     "cash": "Cash",
+    "bank": "Bank",
+    "wallet": "Easypaisa",
     "card": "Card",
-    "wallet": "Mobile",
+    "cashHint": "Notes into the drawer",
+    "bankHint": "Transfer to the shop's account",
+    "walletHint": "Sent to the shop's Easypaisa",
+    "cardHint": "Card machine",
     "toPay": "To pay",
-    "received": "Received",
-    "giveBack": "Give back",
-    "finish": "Finish & Print"
+    "howPaying": "How is the customer paying?",
+    "bill": "Bill",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "tax": "Tax",
+    "confirm": "Confirm {amount} paid",
+    "pickFirst": "Pick how they paid",
+    "saving": "Saving…",
+    "paidTitle": "Paid",
+    "paidBy": "{amount} paid by {method}",
+    "alreadyPaid": "This bill is already paid.",
+    "printBill": "Print bill",
+    "next": "Next order",
+    "backToOrder": "Back to order",
+    "changed": "The bill changed. Check the new total, then confirm again.",
+    "cancelled": "This order was cancelled, so there is nothing to pay.",
+    "selected": "Selected"
   },
   "manager": {
     "askManager": "Manager, enter your PIN"
@@ -235,7 +254,8 @@
     "method": {
       "cash": "Cash",
       "card": "Card",
-      "wallet": "JazzCash / Easypaisa",
+      "bank": "Bank",
+      "wallet": "Easypaisa",
       "credit": "Udhar"
     },
     "type": {
@@ -335,7 +355,8 @@
     "method": {
       "cash": "Cash",
       "card": "Card",
-      "wallet": "JazzCash/Easypaisa"
+      "bank": "Bank",
+      "wallet": "Easypaisa"
     },
     "receiveTitle": "{name} pays back",
     "receiveHelp": "They owe {amount}.",
@@ -403,8 +424,9 @@
       "3": "Tap Back to tables to return to the floor."
     },
     "payment": {
-      "1": "This screen is still being built.",
-      "2": "Tap Back to return to the tables."
+      "1": "Tap how the customer paid: Cash, Bank or Easypaisa.",
+      "2": "Tap the big Confirm button. The bill is closed and the table is free.",
+      "3": "Then print the bill, or tap Next order."
     },
     "receipt": {
       "1": "Check the bill on the paper picture.",

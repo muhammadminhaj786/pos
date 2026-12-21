@@ -5,7 +5,7 @@ export type FiscalInvoice = {
   /** Our own unique number for this bill (the authority's USIN). */
   usin: string;
   paidAt: Date;
-  method: 'cash' | 'card' | 'wallet' | 'credit';
+  method: 'cash' | 'card' | 'bank' | 'wallet' | 'credit';
   buyer?: { name?: string; phone?: string };
   subtotal: number;
   discount: number;
@@ -26,7 +26,7 @@ export interface FiscalAdapter {
 export class FiscalError extends Error {}
 
 /** PaymentMode codes in the FBR POS format: 1 cash, 2 card, 3 gift voucher, 4 loyalty card, 5 mixed, 6 cheque. */
-const PAYMENT_MODE: Record<FiscalInvoice['method'], number> = { cash: 1, card: 2, wallet: 2, credit: 1 };
+const PAYMENT_MODE: Record<FiscalInvoice['method'], number> = { cash: 1, card: 2, bank: 2, wallet: 2, credit: 1 };
 
 /** Spreads an order-level amount (discount or tax) over the lines so the line figures add up to it exactly. */
 function spread(total: number, weights: number[]) {

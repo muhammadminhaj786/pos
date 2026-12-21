@@ -46,6 +46,7 @@ const featuresSchema = z.strictObject({
   // Payment methods
   cashPayment: z.boolean().default(true),
   cardPayment: z.boolean().default(true),
+  bankPayment: z.boolean().default(false), // bank transfer (IBFT / Raast)
   walletPayment: z.boolean().default(true),
   // Rules
   managerPinForVoid: z.boolean().default(true),
@@ -129,7 +130,7 @@ export const posConfigSchema = z
     if (!f.dineIn && !f.takeaway && !f.delivery) {
       ctx.addIssue({ code: 'custom', path: ['features'], message: 'Turn on at least one of dineIn / takeaway / delivery' });
     }
-    if (!f.cashPayment && !f.cardPayment && !f.walletPayment) {
+    if (!f.cashPayment && !f.cardPayment && !f.bankPayment && !f.walletPayment) {
       ctx.addIssue({ code: 'custom', path: ['features'], message: 'Turn on at least one payment method' });
     }
   });

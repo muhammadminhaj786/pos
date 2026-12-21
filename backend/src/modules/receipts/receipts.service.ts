@@ -4,7 +4,7 @@ import { OrderModel } from '../../db/models/index.ts';
 import { notFound } from '../../lib/errors.ts';
 import { requireFeature } from '../orders/orders.service.ts';
 
-const METHOD_NAMES: Record<string, string> = { cash: 'Cash', card: 'Card', wallet: 'JazzCash/Easypaisa', credit: 'Udhar' };
+const METHOD_NAMES: Record<string, string> = { cash: 'Cash', card: 'Card', bank: 'Bank transfer', wallet: 'Easypaisa/JazzCash', credit: 'Udhar' };
 
 const when = (d: Date) =>
   new Intl.DateTimeFormat('en-GB', {

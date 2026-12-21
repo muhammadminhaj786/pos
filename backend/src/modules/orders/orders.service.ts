@@ -29,6 +29,7 @@ const ORDER_TYPE_FEATURE: Record<OrderType, FeatureKey> = { dine_in: 'dineIn', t
 const PAYMENT_FEATURE: Record<PaymentMethod, FeatureKey> = {
   cash: 'cashPayment',
   card: 'cardPayment',
+  bank: 'bankPayment',
   wallet: 'walletPayment',
   credit: 'creditUdhar',
 };

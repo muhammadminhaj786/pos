@@ -118,7 +118,7 @@ test('tax on the bill, invoice sent, failure kept and retried', async (t) => {
   // A refusal is kept with the reason, and the background retry sends it later.
   mode = 'refuse';
   const second = (await post(app, ali, '/orders', { type: 'takeaway', lines: [{ menuItemId: biryani.id, quantity: 1 }], send: true })).body;
-  const refused = await post(app, sara, `/orders/${second.id}/pay`, { method: 'card', received: second.total });
+  const refused = await post(app, sara, `/orders/${second.id}/pay`, { method: 'bank', received: second.total });
   assert.match(refused.body.fiscal.lastError, /Invalid POSID/);
   mode = 'ok';
   assert.deepEqual(await fiscalService.retryDue(), { tried: 1, sent: 1 });

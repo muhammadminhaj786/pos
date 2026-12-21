@@ -9,7 +9,7 @@ import { creditService } from '../credit/credit.service.ts';
 
 const { timeZone, dayStartsAtHour } = posConfig.business;
 
-type Method = 'cash' | 'card' | 'wallet' | 'credit';
+type Method = 'cash' | 'card' | 'bank' | 'wallet' | 'credit';
 type OrderType = 'dine_in' | 'takeaway' | 'delivery';
 
 /** The fields a report reads. Discount and tax are optional: older orders have neither. */
@@ -41,6 +41,7 @@ export function reportRange(q: ReportQuery) {
 const emptyMethods = (): Record<Method, { count: number; amount: number }> => ({
   cash: { count: 0, amount: 0 },
   card: { count: 0, amount: 0 },
+  bank: { count: 0, amount: 0 },
   wallet: { count: 0, amount: 0 },
   credit: { count: 0, amount: 0 },
 });

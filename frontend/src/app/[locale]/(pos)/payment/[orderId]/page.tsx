@@ -1,31 +1,26 @@
+import { Suspense } from 'react';
+import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { initLocale } from '@/i18n/server';
 import { TopBar } from '@/components/layout/top-bar';
-import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Icon } from '@/components/ui/icon';
-import { Link } from '@/i18n/navigation';
+import { PaymentScreen } from '@/features/payment';
+import { initLocale } from '@/i18n/server';
 
-// Placeholder route — see src/features/payment/README.md
-// When this page reads `orderId`, wrap that part in <Suspense> (see order/[tableNo]/page.tsx).
-export default async function Page() {
+export default async function Page({ params }: PageProps<'/[locale]/payment/[orderId]'>) {
   await initLocale();
-  const t = await getTranslations();
+  const t = await getTranslations('payment');
   return (
-    <main className="flex h-dvh flex-col">
-      <TopBar title={t('payment.title')} help="payment" />
-      <EmptyState
-        emoji="🧾"
-        title={t('common.comingSoon')}
-        className="flex-1 content-center"
-        action={
-          <Button asChild size="lg">
-            <Link href="/tables">
-              <Icon name="back" className="rtl:rotate-180" /> {t('common.back')}
-            </Link>
-          </Button>
-        }
-      />
+    <main className="flex h-dvh flex-col bg-paper">
+      <TopBar title={t('title')} help="payment" />
+      {/* orderId is only known at request time → read it inside Suspense (Cache Components). */}
+      <Suspense fallback={null}>
+        <PaymentLoader params={params} />
+      </Suspense>
     </main>
   );
+}
+
+async function PaymentLoader({ params }: { params: Promise<{ orderId: string }> }) {
+  const { orderId } = await params;
+  if (!/^[0-9a-f]{24}$/i.test(orderId)) notFound();
+  return <PaymentScreen orderId={orderId} />;
 }

@@ -104,3 +104,17 @@ Sources: [Medhi, Sagar & Toyama: Text-free UI for illiterate users](https://www.
 - Lightspeed: [Capterra](https://www.capterra.com/p/211849/Lightspeed-Resturant/reviews/?page=3)
 - Pakistan / FBR: [FBR seals restaurants](https://www.fbr.gov.pk/pr/rto-islamabad-seals-five-restaurants-for-issu/174176) · [PIDE: FBR POS challenges](https://pide.org.pk/research/fbrs-pos-integration-digitalisation-of-business-transactions-and-associated-challenges/) · [Daily Times: FBR system anomalies](https://dailytimes.com.pk/1275959/fbr-system-anomalies-creating-trouble-for-documented-retailers/) · [Punjab billing rules](https://propakistani.pk/2026/08/18/punjab-issues-new-billing-rules-for-restaurants/)
 - Screenshot sources: each `pos-screens/<vendor>/notes.md`.
+
+## 6. Menu card v2 and the payment screen (2026-12-21)
+
+Meer found the cards too small and the "Choose" button cut off on wide screens. What changed, and why:
+
+| Decision | Why |
+| --- | --- |
+| **Columns follow the menu area, not the screen** (container queries): 3 across on a 1280 px tablet, 2 on a phone, up to 5–6 on a big monitor. Cards stay about 200–260 px wide. | Fewer, larger tiles are easier to hit and read; owners found tiny tiles "hard to reach" (Square community). Test text and touch sizes on the real devices (Toast). |
+| **Photo edge to edge, 4:3, on every card.** Dishes with no photo get a drawn plate over their food-group colour. | High-quality, appetising photos sell; keep the look consistent across items (Toast, Square community). |
+| **Name ~1.3 rem bold, price the biggest number on the card.** | Legible type, strong contrast and a clear hierarchy (Toast, Shopify POS UI). |
+| **Full-width action strip at the bottom: + Add / Choose / Finished.** | Add right on the item saves a trip (Toptal); a strip never gets cut off the way the small pill did. |
+| **Payment: three big choices (Cash, Bank, Easypaisa), Cash picked first, one Confirm button that repeats the amount.** | Keep checkout simple, "less is more" (Shopify POS UI). No change pad: Meer asked for "select, that's it". |
+
+Sources: [Toast: digital menu](https://pos.toasttab.com/blog/on-the-line/digital-menu) · [Toptal: food app design](https://www.toptal.com/designers/ux/food-app-design) · [Shopify: POS UI](https://www.shopify.com/retail/pos-ui) · [Square community: menu tiles](https://community.squareup.com/t5/Food-Beverage/How-do-you-set-up-your-menu-tiles-Graphics-colors-etc/m-p/846742/highlight/true)

@@ -122,11 +122,11 @@ export const creditService = {
 
   /** Udhar paid back between two moments, per method. Cash goes in the drawer count at day close. */
   async collected(from: Date, to: Date) {
-    const rows = await CreditEntryModel.aggregate<{ _id: 'cash' | 'card' | 'wallet'; amount: number; count: number }>([
+    const rows = await CreditEntryModel.aggregate<{ _id: 'cash' | 'card' | 'bank' | 'wallet'; amount: number; count: number }>([
       { $match: { kind: 'payment', createdAt: { $gte: from, $lt: to } } },
       { $group: { _id: '$method', amount: { $sum: { $multiply: ['$amount', -1] } }, count: { $sum: 1 } } },
     ]);
-    const out = { cash: { count: 0, amount: 0 }, card: { count: 0, amount: 0 }, wallet: { count: 0, amount: 0 } };
+    const out = { cash: { count: 0, amount: 0 }, card: { count: 0, amount: 0 }, bank: { count: 0, amount: 0 }, wallet: { count: 0, amount: 0 } };
     for (const r of rows) out[r._id] = { count: r.count, amount: r.amount };
     return out;
   },

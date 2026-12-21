@@ -94,8 +94,9 @@ export default defineConfig({
     delivery: true,
 
     cashPayment: true,
-    cardPayment: true,
-    walletPayment: true, // JazzCash / Easypaisa
+    cardPayment: false, // card machine (off: Raskoh takes Cash, Bank and Easypaisa)
+    bankPayment: true, // bank transfer (IBFT / Raast)
+    walletPayment: true, // Easypaisa / JazzCash
 
     managerPinForVoid: true, // removing food already sent to kitchen needs a manager
 

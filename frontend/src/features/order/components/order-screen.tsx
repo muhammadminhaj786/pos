@@ -283,11 +283,13 @@ export function OrderScreen({
         </label>
         {q && visible.length > 0 && <p className="-mt-1 text-sm font-bold text-ink-soft">{t('order.results', { count: visible.length })}</p>}
 
-        <div className="min-h-0 flex-1 overflow-y-auto pb-24 lg:pb-1">
+        <div className="@container min-h-0 flex-1 overflow-y-auto pb-24 lg:pb-1">
           {visible.length === 0 ? (
             <EmptyState emoji="🔍" title={t('order.noResults', { query: query.trim() })} hint={t('order.noResultsHint')} />
           ) : (
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(168px,1fr))] sm:gap-3">
+            // Columns follow the space the menu really has (the order panel takes part of the screen):
+            // cards stay about 200–260 px wide, big enough to read from arm's length.
+            <div className="grid grid-cols-2 gap-3 @min-[600px]:grid-cols-3 @min-[600px]:gap-4 @min-[880px]:grid-cols-4 @min-[1150px]:grid-cols-5 @min-[1450px]:grid-cols-6">
               {visible.map((item) => (
                 <ItemCard key={item.id} item={item} color={colorFor(item.categoryId)} count={cart.perItem.get(item.id) ?? 0} onTap={() => tap(item)} />
               ))}
@@ -387,7 +389,7 @@ export function OrderScreen({
       />
 
       <DiscountDialog
-        key={choosingDiscount ? 'open' : 'closed'}
+        key={choosingDiscount ? 'discount-open' : 'discount-closed'}
         open={choosingDiscount}
         subtotal={totals.subtotal}
         onCancel={() => setChoosingDiscount(false)}
@@ -419,7 +421,7 @@ export function OrderScreen({
       />
 
       <OpenItemDialog
-        key={addingOpenItem ? 'open' : 'closed'}
+        key={addingOpenItem ? 'open-item-open' : 'open-item-closed'}
         open={addingOpenItem}
         onCancel={() => setAddingOpenItem(false)}
         onNext={(item) => {

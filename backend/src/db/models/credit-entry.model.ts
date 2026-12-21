@@ -16,7 +16,7 @@ const creditEntrySchema = new Schema(
     orderId: { type: Schema.Types.ObjectId, ref: 'Order' },
     orderNumber: Number,
     /** How a payment came in. Cash payments count in the drawer at day close. */
-    method: { type: String, enum: ['cash', 'card', 'wallet'] },
+    method: { type: String, enum: ['cash', 'card', 'bank', 'wallet'] },
     note: String,
     staffId: { type: Schema.Types.ObjectId, ref: 'Staff' },
     staffName: String,

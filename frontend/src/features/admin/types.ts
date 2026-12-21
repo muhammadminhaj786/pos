@@ -17,7 +17,7 @@ export type CreditEntry = {
   amount: number;
   balanceAfter: number;
   orderNumber?: number;
-  method?: 'cash' | 'card' | 'wallet';
+  method?: 'cash' | 'card' | 'bank' | 'wallet';
   note?: string;
   staffName?: string;
   createdAt: string;
@@ -35,9 +35,9 @@ export type Summary = {
   discounts: number;
   tax: number;
   average: number;
-  byMethod: Record<'cash' | 'card' | 'wallet' | 'credit', Money>;
+  byMethod: Record<'cash' | 'card' | 'bank' | 'wallet' | 'credit', Money>;
   /** Udhar paid back (not a sale; cash goes in the drawer). */
-  creditCollected: Record<'cash' | 'card' | 'wallet', Money>;
+  creditCollected: Record<'cash' | 'card' | 'bank' | 'wallet', Money>;
   byType: Record<'dine_in' | 'takeaway' | 'delivery', Money>;
   byHour: ({ hour: number } & Money)[];
   topItems: { menuItemId: string; name: LocalizedText; quantity: number; amount: number }[];

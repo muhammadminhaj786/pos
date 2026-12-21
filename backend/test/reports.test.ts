@@ -13,7 +13,9 @@ test('day report: sales by method and type, top items, voids, open orders', asyn
   const a = (await post(app, ali, '/orders', { type: 'dine_in', tableNo: 1, lines: [{ menuItemId: biryani.id, quantity: 2 }], send: true })).body;
   await post(app, sara, `/orders/${a.id}/pay`, { method: 'cash', received: 1000 });
   const b = (await post(app, ali, '/orders', { type: 'takeaway', lines: [{ menuItemId: biryani.id, quantity: 1 }], send: true })).body;
-  await post(app, sara, `/orders/${b.id}/pay`, { method: 'card', received: 450 });
+  // Card is switched off in pos.config.ts (Raskoh takes Cash, Bank and Easypaisa).
+  assert.equal((await post(app, sara, `/orders/${b.id}/pay`, { method: 'card', received: 450 })).body.error.code, 'FEATURE_DISABLED');
+  await post(app, sara, `/orders/${b.id}/pay`, { method: 'bank', received: 450 });
   // Still eating: shows as open, not as sales.
   await post(app, ali, '/orders', { type: 'dine_in', tableNo: 2, lines: [{ menuItemId: biryani.id, quantity: 1 }], send: true });
   // Cancelled before the kitchen had it.
@@ -26,7 +28,8 @@ test('day report: sales by method and type, top items, voids, open orders', asyn
   assert.equal(r.sales, 1350);
   assert.equal(r.average, 675);
   assert.deepEqual(r.byMethod.cash, { count: 1, amount: 900 });
-  assert.deepEqual(r.byMethod.card, { count: 1, amount: 450 });
+  assert.deepEqual(r.byMethod.bank, { count: 1, amount: 450 });
+  assert.deepEqual(r.byMethod.card, { count: 0, amount: 0 });
   assert.equal(r.byType.dine_in.amount, 900);
   assert.equal(r.topItems[0].quantity, 3);
   assert.equal(r.voids.orders, 1);

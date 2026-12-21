@@ -11,7 +11,7 @@ export const creditEntryKindSchema = z.enum(['sale', 'payment', 'adjust']);
 /** The customer pays back some or all of what they owe. */
 export const creditPaymentSchema = z.object({
   amount: rupeesSchema.min(1),
-  method: z.enum(['cash', 'card', 'wallet']),
+  method: z.enum(['cash', 'card', 'bank', 'wallet']),
   note: z.string().trim().max(200).optional(),
 });
 

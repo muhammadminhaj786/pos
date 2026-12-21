@@ -90,7 +90,8 @@ function DayReport({ status }: { status: DayCloseStatus }) {
   const t = useTranslations('reports');
   const locale = useLocale();
   const s = status.summary;
-  const methods = (['cash', 'card', 'wallet', 'credit'] as const).filter((m) => m !== 'credit' || s.byMethod.credit.count > 0);
+  // A method shows when it is switched on in pos.config.ts, or when some bill in this report used it.
+  const methods = (['cash', 'card', 'bank', 'wallet', 'credit'] as const).filter((m) => s.byMethod[m].count > 0 || (m !== 'credit' && isFeatureEnabled(`${m}Payment` as const)));
   const maxHour = Math.max(1, ...s.byHour.map((h) => h.amount));
 
   return (
