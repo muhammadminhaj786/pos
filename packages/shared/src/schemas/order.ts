@@ -22,6 +22,12 @@ export const orderLineInputSchema = z.object({
   note: z.string().max(120).optional(),
 });
 
+/**
+ * Offline mode: a random id the tablet made when it saved the order without internet.
+ * The server keeps it on the order, so sending the same saved order twice never makes two orders.
+ */
+export const offlineRefSchema = z.string().regex(/^[A-Za-z0-9_-]{8,64}$/);
+
 export const createOrderSchema = z.object({
   type: orderTypeSchema,
   tableNo: z.number().int().positive().optional(),
@@ -30,6 +36,10 @@ export const createOrderSchema = z.object({
   send: z.boolean().optional(),
   /** Delivery: required (name, phone, address). Takeaway: optional, e.g. to call when ready. */
   customer: customerInputSchema.optional(),
+  /** Offline mode: the id the tablet gave this order while it had no internet. */
+  offlineRef: offlineRefSchema.optional(),
+  /** Offline mode: when the order was really taken (the order is saved with this time). */
+  takenAt: z.iso.datetime({ offset: true }).optional(),
 });
 
 export const setCustomerSchema = z.object({ customer: customerInputSchema });
@@ -38,6 +48,8 @@ export const setCustomerSchema = z.object({ customer: customerInputSchema });
 export const addLinesSchema = z.object({
   lines: z.array(orderLineInputSchema).min(1),
   send: z.boolean().optional(),
+  /** Offline mode: the id of the round saved on the tablet without internet (added only once). */
+  offlineRef: offlineRefSchema.optional(),
 });
 
 const managerFields = {

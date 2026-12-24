@@ -97,7 +97,7 @@ This codebase is a **white-label wrapper**. One file at the repo root, [`pos.con
 | `openItem` | Sell something not on the menu (typed name and price), approved by a manager | on |
 | `creditUdhar` | Udhar: put a bill on a customer's account, take payments back, credit limits, ledger (Admin → Udhar) | **off** |
 | `taxIntegration` | Send each paid bill to FBR / PRA / SRB. See [Tax authority invoices](#tax-authority-invoices). | **off** |
-| `offlineMode` | Retry orders and payments through short connection drops; reopen app and menu offline. See [Offline mode](#offline-mode). | **off** |
+| `offlineMode` | Take orders with no internet: saved on the tablet, a Pre Bill slip is printed, and the orders are sent when the connection is back. See [Offline mode](#offline-mode). | **on** (Raskoh) |
 
 The file is validated at startup (`packages/shared/src/config/schema.ts`). A typo such as `delivry: false`, or a default language that isn't enabled, stops the app with a message saying what to fix. Restart `pnpm dev` after changing it.
 
@@ -198,9 +198,14 @@ Different tax rates for card and cash payments are not supported yet: one `tax.p
 What is built for drops between the tablet and the server:
 
 - **Every write carries an `Idempotency-Key`** (always on). If the answer is lost and the tablet sends again, the server returns the first answer: no second order, no second payment. Answers are kept 24 hours.
-- **`features.offlineMode`:** a write that cannot reach the server keeps trying for up to 3 minutes with the same key, while an amber bar asks staff not to press again. A service worker (`frontend/public/sw.js`) lets the app and the menu reopen while the connection is down. Service workers only run on `https://` or `localhost` and in a production build.
-
-Not built: taking new orders while the server stays unreachable for long (that needs a database on each tablet that syncs later).
+- **`features.offlineMode`:**
+  - A write that cannot reach the server keeps trying for up to 30 seconds with the same key, while an amber bar asks staff not to press again.
+  - If it still fails, the order screen saves the food on the tablet (`lib/offline/outbox.ts`, in `localStorage`) and shows the **Pre Bill** slip (80 mm, printed through the browser's print dialog, so any printer works). The slip carries an offline number such as `OFF-0007`.
+  - **Offline orders screen** (`/<lang>/offline`): pick a table, takeaway or delivery, tap dishes from the menu saved on the tablet, then *Save and print slip*. The service worker (`frontend/public/sw.js`) keeps this screen on the tablet, and sends the tablet here whenever another screen can't load for lack of internet (`?from=` keeps the table).
+  - **Sync** (`lib/offline/sync.ts`): when the server answers again, saved orders are sent oldest first. Each one carries an `offlineRef`; the server keeps it on the order (`offlineRefs`, unique), so a resend never makes a double order. The order keeps the time it was really taken. If another tablet opened the same table meanwhile, the food is added to that order; if the open order was paid or cancelled, the food becomes a new order. Anything else the server refuses (e.g. a dish taken off the menu) is marked *Refused* with the reason.
+  - The **Online / Offline** button in the top bar shows how many saved orders are waiting, and lets staff send them now, reprint a slip, or open the offline screen.
+  - Payments are not taken offline: an order saved offline is paid after it reached the server.
+  - Service workers only run on `https://` or `localhost` and in a production build. A tablet must have opened the app once while online (that stores the offline screen and the menu).
 
 ## Menu photo import
 
@@ -249,5 +254,5 @@ All `/api/v1` routes except the menu, the staff list and login need `Authorizati
 - [x] Safe resends and an offline app shell
 - [ ] Payment screen (`design/05`, `06`; see `features/payment/README.md`). The order screen's Pay button already opens `/payment/<orderId>`, and `POST /orders/:id/pay` is ready.
 - [ ] Tax QR code on the bill; separate card and cash tax rates
-- [ ] Full offline ordering (local database on the tablet, synced later)
+- [x] Offline ordering: orders saved on the tablet with a Pre Bill slip, synced later
 - [ ] Native-speaker review of the Urdu and Balochi text

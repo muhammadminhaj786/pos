@@ -10,7 +10,7 @@ export default async function Page({ params }: PageProps<'/[locale]/payment/[ord
   const t = await getTranslations('payment');
   return (
     <main className="flex h-dvh flex-col bg-paper">
-      <TopBar title={t('title')} help="payment" />
+      <TopBar title={t('title')} help="payment" back={{ href: '/tables' }} />
       {/* orderId is only known at request time → read it inside Suspense (Cache Components). */}
       <Suspense fallback={null}>
         <PaymentLoader params={params} />

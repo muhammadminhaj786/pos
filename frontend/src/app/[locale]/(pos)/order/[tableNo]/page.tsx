@@ -56,7 +56,7 @@ async function OrderLoader({
 
   return (
     <>
-      <TopBar title={title} help="order" />
+      <TopBar title={title} help="order" back={{ href: isTable ? '/tables' : `/tables?type=${target.type}` }} />
       {menu ? (
         <OrderScreen menu={menu} target={target} orderId={orderId} panelTitle={panelTitle} />
       ) : (

@@ -10,11 +10,20 @@ import { formatMoney, isFeatureEnabled, posConfig } from '@pos/shared/config';
 import type { MenuItem } from '@pos/shared/schemas';
 import { isManagerLoggedIn, ManagerPinDialog, type ManagerApproval } from '@/features/auth';
 import { useRouter } from '@/i18n/navigation';
+import { PreBillSheet, type SlipData } from '@/components/print/pre-bill';
+import { Notice } from '@/components/ui/notice';
 import { ApiError } from '@/lib/api-client';
+import { newRequestKey } from '@/lib/connection';
+import { deviceName } from '@/lib/offline/device';
+import { saveMenu } from '@/lib/offline/menu-cache';
+import { outbox } from '@/lib/offline/outbox';
+import { getSessionStaff } from '@/lib/session';
 import { useErrorText } from '@/lib/use-error-text';
 import { setOrderCustomer } from '../api/customers';
 import { addLines, addOpenItem, createOrder, findTableOrder, getOrder, pickedUp, removeDiscount, removeLine, requestBill, sendOrder, setDiscount, voidOrder } from '../api/orders';
+import { useBackCloses } from '../hooks/use-back-closes';
 import { useCart } from '../hooks/use-cart';
+import { cartOutboxLines, orderSlip } from '../lib/slip';
 import type { CustomerDraft, Menu, OrderTarget, ServerLine, ServerOrder } from '../types';
 import { CategoryRail } from './category-rail';
 import { CustomerDialog } from './customer-dialog';
@@ -70,6 +79,8 @@ export function OrderScreen({
   /** Takeaway / delivery: typed before the order exists, then kept on the order. */
   const [draftCustomer, setDraftCustomer] = useState<CustomerDraft | null>(null);
   const [editingCustomer, setEditingCustomer] = useState(false);
+  /** The Pre Bill slip on screen: printed on request, or after an order was saved offline. */
+  const [slip, setSlip] = useState<{ data: SlipData; savedOffline: boolean; payLater?: boolean } | null>(null);
 
   const itemById = useMemo(() => new Map(menu.items.map((i) => [i.id, i])), [menu.items]);
   const colorOf = useMemo(() => new Map(menu.categories.map((c) => [c.id, c.color])), [menu.categories]);
@@ -84,6 +95,13 @@ export function OrderScreen({
     : menu.items.filter((i) => i.categoryId === activeId);
 
   const tableNo = target.type === 'dine_in' ? target.tableNo : null;
+
+  // Offline mode: keep this menu on the tablet, so orders can still be taken without internet.
+  useEffect(() => {
+    if (isFeatureEnabled('offlineMode')) saveMenu(menu);
+  }, [menu]);
+  // Phones: the order sheet closes with the phone's back button too.
+  useBackCloses(panelOpen, () => setPanelOpen(false));
 
   // Load the list screen ahead of time, so going back after "Send" is instant.
   const listHref = backTo(target);
@@ -141,14 +159,18 @@ export function OrderScreen({
     else cart.add(item);
   };
 
-  /** Saves the cart (a new order, or more food on the open one). Returns the saved order. */
-  const saveCart = async (send: boolean): Promise<ServerOrder> => {
+  /**
+   * Saves the cart (a new order, or more food on the open one). Returns the saved order.
+   * `ref` is the round's offline id: if the connection drops and the round is saved on the tablet,
+   * sending it later with the same id can never add the food twice.
+   */
+  const saveCart = async (send: boolean, ref: string): Promise<ServerOrder> => {
     if (cart.lines.length === 0) {
       if (!order) throw new Error('nothing to save');
       return send && order.lines.some((l) => l.status === 'new') ? sendOrder(order.id) : order;
     }
     try {
-      return order ? await addLines(order.id, cart.lines, send) : await createOrder(target, cart.lines, send, draftCustomer);
+      return order ? await addLines(order.id, cart.lines, send, ref) : await createOrder(target, cart.lines, send, draftCustomer, ref);
     } catch (e) {
       // Another tablet opened this table a moment ago: load that order and keep this cart, so one more tap adds to it.
       if (e instanceof ApiError && e.code === 'TABLE_HAS_ORDER') await reload();
@@ -161,9 +183,10 @@ export function OrderScreen({
     if (needsCustomer) return setEditingCustomer(true);
     setBusy(next);
     setError(null);
+    const ref = `off_${newRequestKey()}`;
     try {
       // Paying also sends new food: once it is on a paid bill, the kitchen must make it.
-      const saved = await saveCart(true);
+      const saved = await saveCart(true, ref);
       cart.clear();
       setOrder(saved);
       if (next === 'pay') {
@@ -176,9 +199,42 @@ export function OrderScreen({
       setTimeout(() => router.push(backTo(target)), 900);
       return;
     } catch (e) {
+      // No connection: keep the food on this tablet, print the slip, send it when the internet is back.
+      if (isFeatureEnabled('offlineMode') && e instanceof ApiError && e.code === 'NETWORK' && cart.lines.length > 0) {
+        saveOffline(ref, next === 'pay');
+        setBusy(null);
+        return;
+      }
       setError(errorText(e));
     }
     setBusy(null);
+  };
+
+  /** Offline mode: queue the cart (with the open order, if any) and show the Pre Bill slip. */
+  const saveOffline = (ref: string, payLater: boolean) => {
+    const staff = getSessionStaff();
+    const entry = outbox.add({
+      ref,
+      target,
+      orderId: order?.id,
+      orderNumber: order?.number,
+      customer: order ? undefined : draftCustomer,
+      lines: cartOutboxLines(cart.lines),
+      total: cart.total,
+      staff: staff ? { id: staff.id, name: staff.name } : null,
+    });
+    setSlip({
+      data: orderSlip({ order, cart: cart.lines, target, waiter: staff?.name ?? '-', user: deviceName(), offlineNo: entry.slipNo, customer: order?.customer ?? draftCustomer }),
+      savedOffline: true,
+      payLater,
+    });
+    cart.clear();
+    setPanelOpen(false);
+  };
+
+  const showPreBill = () => {
+    const staff = getSessionStaff();
+    setSlip({ data: orderSlip({ order, cart: cart.lines, target, waiter: staff?.name ?? '-', user: deviceName() }), savedOffline: false });
   };
 
   const askBill = async () => {
@@ -336,6 +392,7 @@ export function OrderScreen({
         onDiscount={isFeatureEnabled('discounts') ? () => setChoosingDiscount(true) : undefined}
         onOpenItem={isFeatureEnabled('openItem') ? () => setAddingOpenItem(true) : undefined}
         onRemoveDiscount={takeOffDiscount}
+        onPreBill={isFeatureEnabled('receiptPrinting') ? showPreBill : undefined}
         subtotal={totals.subtotal}
         discountAmount={totals.discount}
         taxAmount={totals.tax}
@@ -343,6 +400,25 @@ export function OrderScreen({
         customer={target.type === 'dine_in' ? undefined : customer}
         onEditCustomer={() => setEditingCustomer(true)}
       />
+
+      {slip && (
+        <PreBillSheet
+          data={slip.data}
+          title={t('offline.slipTitle')}
+          note={
+            slip.savedOffline ? (
+              <Notice tone="warning" title={t('offline.savedTitle')}>
+                {slip.payLater ? t('offline.savedPayLater') : t('offline.savedHint')}
+              </Notice>
+            ) : undefined
+          }
+          onDone={() => {
+            const offline = slip.savedOffline;
+            setSlip(null);
+            if (offline) router.push(backTo(target));
+          }}
+        />
+      )}
 
       {editingCustomer && (
         <CustomerDialog

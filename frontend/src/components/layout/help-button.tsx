@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Icon } from '@/components/ui/icon';
 
-export type HelpTopic = 'login' | 'tables' | 'order' | 'kitchen' | 'admin' | 'payment' | 'receipt';
+export type HelpTopic = 'login' | 'tables' | 'order' | 'kitchen' | 'admin' | 'payment' | 'receipt' | 'offline';
 
 /**
  * The Help button in the top bar. Opens short numbered steps for the screen you are on,

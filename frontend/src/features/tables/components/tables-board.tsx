@@ -1,6 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { isFeatureEnabled } from '@pos/shared/config';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { Link } from '@/i18n/navigation';
 import { useErrorText } from '@/lib/use-error-text';
 import { getActiveOrders, getTables } from '../api/tables';
 import type { ActiveOrder, BoardType, DiningTable } from '../types';
@@ -23,6 +28,7 @@ async function load(type: BoardType): Promise<Board> {
 /** Live tables (dine-in) or the open takeaway / delivery orders. */
 export function TablesBoard({ type }: { type: BoardType }) {
   const errorText = useErrorText();
+  const t = useTranslations('offline');
   const [board, setBoard] = useState<Board | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,7 +54,19 @@ export function TablesBoard({ type }: { type: BoardType }) {
 
   return (
     <div className="-m-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-1 pb-4">
-      {error && <Notice>{error}</Notice>}
+      {error && (
+        <Notice>
+          {error}
+          {/* Offline mode: the restaurant keeps taking orders while the server can't be reached. */}
+          {isFeatureEnabled('offlineMode') && (
+            <Button size="sm" asChild className="mt-2 flex w-fit">
+              <Link href="/offline">
+                <Icon name="wifiOff" /> {t('takeOffline')}
+              </Link>
+            </Button>
+          )}
+        </Notice>
+      )}
       {!board ? (
         <div className="grid content-start gap-3 [grid-template-columns:repeat(auto-fill,minmax(150px,1fr))] sm:gap-4 sm:[grid-template-columns:repeat(auto-fill,minmax(180px,1fr))]" aria-busy>
           {Array.from({ length: 8 }, (_, i) => (

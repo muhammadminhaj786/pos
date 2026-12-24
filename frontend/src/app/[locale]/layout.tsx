@@ -5,6 +5,8 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { LOCALE_META } from '@pos/shared/i18n';
 import { posConfig, restaurantName } from '@pos/shared/config';
+import { Suspense } from 'react';
+import { NavTracker } from '@/components/layout/back-button';
 import { OfflineSupport } from '@/components/layout/offline-support';
 import { DirectionProvider } from '@/components/ui/direction';
 import { routing } from '@/i18n/routing';
@@ -51,6 +53,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         <DirectionProvider dir={meta.dir}>
           <NextIntlClientProvider>
             <OfflineSupport />
+            {/* Reads the URL (usePathname) → inside Suspense with Cache Components. */}
+            <Suspense fallback={null}>
+              <NavTracker />
+            </Suspense>
             {children}
           </NextIntlClientProvider>
         </DirectionProvider>

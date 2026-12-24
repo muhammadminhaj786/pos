@@ -1,6 +1,7 @@
 import { isFeatureEnabled } from '@pos/shared/config';
 import { connection, newRequestKey } from './connection';
 import { env } from './env';
+import { network } from './offline/network';
 import { clearSession, getSessionToken } from './session';
 
 /** Matches the backend error-handler shape: { error: { code, message } } */
@@ -16,8 +17,11 @@ export class ApiError extends Error {
 
 type Options = Omit<RequestInit, 'body'> & { body?: unknown };
 
-/** How long a write keeps trying after the connection drops (features.offlineMode). */
-const RETRY_FOR_MS = 3 * 60_000;
+/**
+ * How long a write keeps trying after the connection drops (features.offlineMode). Short, because
+ * after that the order screen offers to save the order on the tablet and print the slip.
+ */
+const RETRY_FOR_MS = 30_000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** One try gives up after this long, so a button never stays on "Sending…" when the network or server hangs. */
 const REQUEST_TIMEOUT_MS = 20_000;
@@ -53,7 +57,10 @@ export async function api<T>(path: string, { body, headers, ...init }: Options =
     } catch {
       res = null;
     }
-    if (res || !keepTrying) break;
+    if (res) network.markReachable();
+    else network.markUnreachable();
+    // Wi-Fi is off: no point waiting, let the screen save the order offline straight away.
+    if (res || !keepTrying || (typeof navigator !== 'undefined' && navigator.onLine === false)) break;
     started ||= Date.now();
     if (Date.now() - started > RETRY_FOR_MS) break;
     connection.set('retrying');

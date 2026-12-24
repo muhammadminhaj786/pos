@@ -122,6 +122,17 @@ async function mutate(orderId: string, change: (order: OrderDoc) => void | Promi
   }
 }
 
+/**
+ * Offline mode: an order taken without internet keeps the time it was really taken, so reports and
+ * the kitchen see it in the right place. A time in the future or more than 3 days old is ignored.
+ */
+function takenAtOrNull(iso: string): { createdAt: Date; takenOfflineAt: Date } | null {
+  const at = new Date(iso);
+  const now = Date.now();
+  if (Number.isNaN(at.getTime()) || at.getTime() > now + 5 * 60_000 || at.getTime() < now - 3 * 24 * 3600_000) return null;
+  return { createdAt: at, takenOfflineAt: at };
+}
+
 const isDuplicateKey = (e: unknown) => e instanceof mongo.MongoServerError && e.code === 11000;
 
 /**
@@ -144,6 +155,11 @@ export const ordersService = {
 
   async create(input: CreateOrderInput, staff: SessionStaff) {
     requireFeature(ORDER_TYPE_FEATURE[input.type]);
+    // Offline mode: this saved order already reached the server (the answer was lost) → same order back.
+    if (input.offlineRef) {
+      const seen = await OrderModel.findOne({ offlineRefs: input.offlineRef });
+      if (seen) return toApiOrder(seen);
+    }
     const isTable = input.type === 'dine_in';
     if (isTable && !input.tableNo) throw badRequest('TABLE_REQUIRED', 'Dine-in orders need a table number');
     if (input.type === 'delivery' && !input.customer?.address) {
@@ -167,12 +183,18 @@ export const ordersService = {
         customer: { name: input.customer.name, phone: input.customer.phone, address: input.customer.address },
       }),
       lines,
+      ...(input.offlineRef ? { offlineRefs: [input.offlineRef], ...(input.takenAt ? takenAtOrNull(input.takenAt) : null) } : null),
     });
     refresh(order);
     try {
       await order.save();
     } catch (e) {
       await stockService.giveBack(lines);
+      // The same offline order arrived twice at the same moment: the first one won, return it.
+      if (input.offlineRef && isDuplicateKey(e) && (e as { keyPattern?: Record<string, unknown> }).keyPattern?.offlineRefs) {
+        const first = await OrderModel.findOne({ offlineRefs: input.offlineRef });
+        if (first) return toApiOrder(first);
+      }
       if (isDuplicateKey(e)) {
         throw new AppError(409, 'TABLE_HAS_ORDER', `Table ${input.tableNo} already has an open order`);
       }
@@ -183,13 +205,25 @@ export const ordersService = {
 
   /** A second round for the same table, or more food before the first was sent. */
   async addLines(orderId: string, input: AddLinesInput, staff: SessionStaff) {
+    const ref = input.offlineRef;
+    // Offline mode: this round was already added (the answer was lost on the way back).
+    if (ref) {
+      const order = await load(orderId);
+      if (order.offlineRefs?.includes(ref)) return toApiOrder(order);
+    }
     const lines = await priceLines(input.lines, staff.id, input.send === true);
     await stockService.take(lines);
+    let duplicate = false;
     try {
-      return await mutate(orderId, (order) => {
+      const saved = await mutate(orderId, (order) => {
+        duplicate = Boolean(ref && order.offlineRefs?.includes(ref));
+        if (duplicate) return; // added by a request that raced this one
         requireActive(order);
         order.lines.push(...lines);
+        if (ref) order.set('offlineRefs', [...(order.offlineRefs ?? []), ref]);
       });
+      if (duplicate) await stockService.giveBack(lines);
+      return saved;
     } catch (e) {
       await stockService.giveBack(lines);
       throw e;

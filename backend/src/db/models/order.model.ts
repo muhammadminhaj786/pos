@@ -116,6 +116,13 @@ const orderSchema = new Schema(
      */
     tableLock: { type: Number, default: undefined },
     payment: { type: paymentSchema, default: null },
+    /**
+     * Offline mode: ids of the rounds a tablet saved without internet and sent later.
+     * A round whose id is already here is not added again (no double orders after a resend).
+     */
+    offlineRefs: { type: [String], default: undefined },
+    /** Offline mode: the order was first saved on a tablet without internet at this time. */
+    takenOfflineAt: { type: Date, default: undefined },
     /** Money off the whole bill, approved by a manager. `amount` is the rupees taken off (kept in step by refresh). */
     discount: {
       type: new Schema(
@@ -141,6 +148,8 @@ orderSchema.index({ status: 1, tableNo: 1 });
 orderSchema.index({ 'payment.paidAt': 1 });
 orderSchema.index({ status: 1, type: 1 });
 orderSchema.index({ createdAt: -1 });
+// One saved offline round can belong to one order only, even if two requests race.
+orderSchema.index({ offlineRefs: 1 }, { unique: true, sparse: true });
 orderSchema.index({ 'fiscal.status': 1 }, { sparse: true });
 orderSchema.index({ 'lines.status': 1, createdAt: -1 });
 

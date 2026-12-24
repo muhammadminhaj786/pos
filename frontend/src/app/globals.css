@@ -193,3 +193,17 @@ html[data-script='arabic'] body {
   direction: ltr;
   unicode-bidi: isolate;
 }
+
+/* Pre Bill slip (components/print/pre-bill.tsx): while the slip is open, printing prints only the slip. */
+@media print {
+  body.pos-printing-slip > *:not(#pos-slip-print) {
+    display: none !important;
+  }
+  body.pos-printing-slip {
+    background: white !important;
+  }
+}
+.pre-bill {
+  font-family: var(--font-sans);
+  line-height: 1.35;
+}

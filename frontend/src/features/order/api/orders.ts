@@ -6,11 +6,12 @@ import type { CartLine, CustomerDraft, OrderTarget, ServerOrder } from '../types
 const toInput = (lines: CartLine[]) =>
   lines.map((l) => ({ menuItemId: l.item.id, quantity: l.quantity, choiceIds: l.choices.map((c) => c.id) }));
 
-export const createOrder = (target: OrderTarget, lines: CartLine[], send: boolean, customer?: CustomerDraft | null) =>
-  api<ServerOrder>('/orders', { method: 'POST', body: { ...target, lines: toInput(lines), send, ...(customer && { customer }) } });
+/** `offlineRef`: the round's id, so a copy saved offline and sent later is never added twice. */
+export const createOrder = (target: OrderTarget, lines: CartLine[], send: boolean, customer?: CustomerDraft | null, offlineRef?: string) =>
+  api<ServerOrder>('/orders', { method: 'POST', body: { ...target, lines: toInput(lines), send, ...(customer && { customer }), ...(offlineRef && { offlineRef }) } });
 
-export const addLines = (orderId: string, lines: CartLine[], send: boolean) =>
-  api<ServerOrder>(`/orders/${orderId}/lines`, { method: 'POST', body: { lines: toInput(lines), send } });
+export const addLines = (orderId: string, lines: CartLine[], send: boolean, offlineRef?: string) =>
+  api<ServerOrder>(`/orders/${orderId}/lines`, { method: 'POST', body: { lines: toInput(lines), send, ...(offlineRef && { offlineRef }) } });
 
 export const getOrder = (orderId: string) => api<ServerOrder>(`/orders/${orderId}`);
 

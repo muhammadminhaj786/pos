@@ -52,6 +52,7 @@ export function OrderPanel({
   onOpenItem,
   onDiscount,
   onRemoveDiscount,
+  onPreBill,
   subtotal,
   discountAmount,
   taxAmount,
@@ -87,6 +88,8 @@ export function OrderPanel({
   /** undefined = discounts are turned off. */
   onDiscount?: () => void;
   onRemoveDiscount: () => void;
+  /** Shows the Pre Bill slip for this order (undefined = bill printing is off). */
+  onPreBill?: () => void;
   subtotal: number;
   discountAmount: number;
   /** Sales tax in rupees (pos.config.ts → tax). 0 hides the line. */
@@ -177,6 +180,11 @@ export function OrderPanel({
           {onDiscount && !order.discount && (
             <Button size="xs" variant="quiet" icon="tag" disabled={busy !== null} onClick={onDiscount}>
               {t('discount.button')}
+            </Button>
+          )}
+          {onPreBill && (
+            <Button size="xs" variant="quiet" icon="printer" disabled={busy !== null} onClick={onPreBill}>
+              {t('offline.preBill')}
             </Button>
           )}
           {isFeatureEnabled('receiptPrinting') && (
