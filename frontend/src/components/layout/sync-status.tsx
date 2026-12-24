@@ -52,6 +52,8 @@ function SyncStatusButton() {
         className={cn(
           'flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-2.5 font-bold outline-none focus-visible:ring-4 focus-visible:ring-white/40',
           offline ? 'bg-warn text-ink' : failed ? 'bg-danger text-white' : 'bg-white/10 text-white hover:bg-white/15',
+          // Phones: only shown when something needs attention (offline, or orders waiting), to keep the bar readable.
+          !offline && !pending && !failed && 'max-sm:hidden',
         )}
       >
         <Icon name={offline ? 'wifiOff' : 'wifi'} size={19} />

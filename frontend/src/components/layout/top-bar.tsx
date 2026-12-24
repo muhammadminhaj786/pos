@@ -16,7 +16,10 @@ export function TopBar({ title, help, back }: { title: string; help: HelpTopic; 
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 bg-topbar px-2.5 text-white sm:gap-3 sm:px-4">
       {back && <BackButton href={back.href} hideFor={back.hideFor} />}
-      <Brand />
+      {/* Phones: the Back button takes the logo's place, so the screen title still fits. */}
+      <div className={back ? 'contents max-sm:hidden' : 'contents'}>
+        <Brand />
+      </div>
       <span aria-hidden className="hidden h-7 w-px bg-white/20 md:block" />
       <h1 className="min-w-0 flex-1 truncate text-lg font-bold sm:text-xl">{title}</h1>
       <SyncStatus />

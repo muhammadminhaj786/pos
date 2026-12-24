@@ -36,6 +36,11 @@ test('offline mode: an order saved on a tablet is made once, keeps its time, and
   assert.equal(old.statusCode, 201);
   assert.ok(new Date(old.json().createdAt).getTime() > Date.now() - 60_000);
 
+  // Two copies arriving at the same moment still make one order.
+  const twin = { type: 'takeaway', lines: [{ menuItemId: biryani.id, quantity: 1 }], offlineRef: 'off-ref-0004' };
+  const [a, b] = await Promise.all([post(ali, '/orders', twin), post(sara, '/orders', twin)]);
+  assert.equal(a.json().id, b.json().id);
+
   // A bad id is refused.
   const bad = await post(ali, '/orders', { type: 'takeaway', lines: [{ menuItemId: biryani.id, quantity: 1 }], offlineRef: 'x y' });
   assert.equal(bad.statusCode, 400);
