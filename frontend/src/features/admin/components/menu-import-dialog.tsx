@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore, type ChangeEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { findMatch, nameSimilarity, parseMenuLines, type ParsedRow } from '@pos/shared';
 import type { MenuImport, MenuImportResult } from '@pos/shared/schemas';
@@ -40,6 +40,21 @@ type Step =
   | { kind: 'done'; result: MenuImportResult };
 
 const isWhole = (s: string) => /^\d{1,7}$/.test(s.trim());
+
+/** A phone or tablet (touch screen): there "Take photo" opens the camera. A computer with a mouse only gets "Choose photo". */
+const TOUCH = '(pointer: coarse)';
+const subscribeTouch = (onChange: () => void) => {
+  const mq = window.matchMedia(TOUCH);
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
+};
+const useHasCamera = () =>
+  useSyncExternalStore(
+    subscribeTouch,
+    () => window.matchMedia(TOUCH).matches,
+    () => false,
+  );
+
 const NEW = 'new:';
 
 /** Existing category that a printed heading names ("BBQ", "Sweets", "میٹھا"), if any. */
@@ -77,6 +92,8 @@ export function MenuImportDialog({
   const common = useTranslations('common');
   const errorText = useErrorText();
   const fileInput = useRef<HTMLInputElement>(null);
+  const cameraInput = useRef<HTMLInputElement>(null);
+  const hasCamera = useHasCamera();
   const [step, setStep] = useState<Step>({ kind: 'pick' });
   const [rows, setRows] = useState<Row[]>([]);
   const [newGroups, setNewGroups] = useState<NewGroup[]>([]);
@@ -133,6 +150,12 @@ export function MenuImportDialog({
       setReadFailed(true);
       setStep({ kind: 'pick' });
     }
+  };
+
+  const pickFile = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (file) void read(file);
   };
 
   const setRow = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
@@ -205,23 +228,38 @@ export function MenuImportDialog({
               <li>{t('tipUrdu')}</li>
             </ul>
             {readFailed && <Notice title={t('readFailedTitle')}>{t('readFailed')}</Notice>}
+            {/* Both inputs are hidden; the buttons below open them. capture="environment" opens the back camera on a phone. */}
+            <input
+              ref={cameraInput}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden
+              data-testid="menu-photo-camera"
+              onChange={pickFile}
+            />
             <input
               ref={fileInput}
               type="file"
               accept="image/*"
               className="sr-only"
-              aria-label={t('choosePhoto')}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = '';
-                if (file) void read(file);
-              }}
+              tabIndex={-1}
+              aria-hidden
+              data-testid="menu-photo-file"
+              onChange={pickFile}
             />
+            {hasCamera && (
+              <Button variant="go" icon="camera" onClick={() => cameraInput.current?.click()}>
+                {t('takePhoto')}
+              </Button>
+            )}
             <div className="flex flex-wrap gap-3">
               <Button className="flex-1" onClick={onClose}>
                 {common('cancel')}
               </Button>
-              <Button variant="go" className="flex-1" icon="camera" onClick={() => fileInput.current?.click()}>
+              <Button variant={hasCamera ? 'outline' : 'go'} className="flex-1" icon="image" onClick={() => fileInput.current?.click()}>
                 {t('choosePhoto')}
               </Button>
             </div>
